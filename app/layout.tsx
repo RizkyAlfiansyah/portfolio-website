@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Space_Grotesk } from "next/font/google";
+import { Bebas_Neue, DM_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -8,9 +8,17 @@ const instrumentSans = Instrument_Sans({
   display: "swap"
 });
 
-const spaceGrotesk = Space_Grotesk({
+const bebasNeue = Bebas_Neue({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-display",
+  display: "swap"
+});
+
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap"
 });
 
@@ -68,7 +76,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" suppressHydrationWarning className={`${instrumentSans.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${instrumentSans.variable} ${bebasNeue.variable} ${dmMono.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{

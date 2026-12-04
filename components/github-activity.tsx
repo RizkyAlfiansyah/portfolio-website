@@ -23,7 +23,6 @@ export function GithubActivity({ username }: GithubActivityProps) {
       setStatus("loading");
       setSvgStatus("loading");
       try {
-        // profile + repos
         const [profileRes, reposRes] = await Promise.all([
           fetch(`https://api.github.com/users/${username}`, {
             headers: { Accept: "application/vnd.github+json", "User-Agent": "portfolio-app" },
@@ -62,7 +61,6 @@ export function GithubActivity({ username }: GithubActivityProps) {
         if (mounted) {
           setSvgStatus("error");
           setFallback(true);
-          // still mark profile/repo load as completed even if svg fails
           setStatus("idle");
         }
       }
@@ -74,43 +72,41 @@ export function GithubActivity({ username }: GithubActivityProps) {
   }, [username]);
 
   if (status === "loading" && !svg) {
-    return <p className="text-sm text-muted-light dark:text-muted-dark">Loading contributions…</p>;
+    return (
+      <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-light dark:text-muted-dark">
+        Loading contributions…
+      </p>
+    );
   }
 
   return (
-    <div className="space-y-4 *:border-none">
+    <div className="space-y-4">
       {profile ? (
-        <div className="rounded-2xl">
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-base-dark px-3 py-1 dark:border-white">
-              Repositories: {profile.publicRepos}
-            </span>
-            <span className="rounded-full border border-base-dark px-3 py-1 dark:border-white">
-              Followers: {profile.followers}
-            </span>
-            <span className="rounded-full border border-base-dark px-3 py-1 dark:border-white">
-              Following: {profile.following}
-            </span>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="chip">Repositories: {profile.publicRepos}</span>
+          <span className="chip">Followers: {profile.followers}</span>
+          <span className="chip">Following: {profile.following}</span>
         </div>
       ) : null}
 
       {svgStatus === "error" || fallback ? (
-        <div className="rounded-2xl border border-line-light dark:border-line-dark">
+        <div className="overflow-x-auto border-2 border-line-light bg-base-light p-3 dark:border-line-dark dark:bg-base-dark">
           <img
             src={`https://ghchart.rshah.org/${username}`}
             alt="GitHub contributions chart"
-            className="w-full max-w-3xl rounded-xl"
+            className="w-full max-w-3xl"
             loading="lazy"
           />
         </div>
       ) : svg ? (
         <div
-          className="overflow-auto rounded-2xl border border-line-light bg-white/5 dark:border-line-dark"
+          className="overflow-x-auto border-2 border-line-light bg-base-light p-3 dark:border-line-dark dark:bg-base-dark"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : (
-        <p className="text-sm text-muted-light dark:text-muted-dark">No contribution data.</p>
+        <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-light dark:text-muted-dark">
+          No contribution data.
+        </p>
       )}
     </div>
   );

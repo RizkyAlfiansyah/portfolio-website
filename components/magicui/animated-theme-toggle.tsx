@@ -13,7 +13,7 @@ type AnimatedThemeToggleProps = {
 };
 
 export function AnimatedThemeToggle({ className }: AnimatedThemeToggleProps) {
-  const [mode, setMode] = useState<ThemeMode>("light");
+  const [mode, setMode] = useState<ThemeMode>("dark");
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
@@ -38,13 +38,13 @@ export function AnimatedThemeToggle({ className }: AnimatedThemeToggleProps) {
       onClick={toggle}
       aria-label="Toggle theme"
       className={cn(
-        "relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-light bg-white/70 transition hover:opacity-90 dark:border-line-dark dark:bg-[#101312]/80",
+        "relative inline-flex h-11 w-11 items-center justify-center border-2 border-ink-light bg-card-light text-ink-light shadow-stamp transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-ink-dark dark:bg-card-dark dark:text-ink-dark",
         className
       )}
     >
       <span
         className={cn(
-          "absolute transition-all duration-500",
+          "absolute transition-all duration-300",
           mode === "dark" ? "scale-100 rotate-0 opacity-100" : "scale-0 -rotate-90 opacity-0"
         )}
       >
@@ -52,11 +52,11 @@ export function AnimatedThemeToggle({ className }: AnimatedThemeToggleProps) {
       </span>
       <span
         className={cn(
-          "absolute transition-all duration-500",
+          "absolute transition-all duration-300",
           mode === "dark" ? "scale-0 rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"
         )}
       >
-        <IconSun className="h-4 w-4 text-accent-light" />
+        <IconSun className="h-4 w-4 text-ink-light" />
       </span>
       <span className="sr-only">{mode === "dark" ? "Light mode" : "Dark mode"}</span>
     </button>

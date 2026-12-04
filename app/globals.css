@@ -4,10 +4,24 @@
 
 :root {
   color-scheme: light;
+  --bg: #f0ede8;
+  --card: #faf8f5;
+  --ink: #1a1a1a;
+  --muted: #57534e;
+  --line: #1a1a1a;
+  --accent: #e06d2d;
+  --stamp: #1a1a1a;
 }
 
 :root.dark {
   color-scheme: dark;
+  --bg: #141311;
+  --card: #1c1a17;
+  --ink: #f0ede8;
+  --muted: #a8a29e;
+  --line: #3a3733;
+  --accent: #e06d2d;
+  --stamp: #3a3733;
 }
 
 * {
@@ -16,52 +30,155 @@
 
 body {
   @apply bg-base-light text-ink-light font-body antialiased;
-  background-image: theme("backgroundImage.radial-spot"), theme("backgroundImage.grain");
-  background-attachment: fixed;
   overflow-x: hidden;
 }
 
 .dark body {
   @apply bg-base-dark text-ink-dark;
-  background-image: theme("backgroundImage.radial-spot"), theme("backgroundImage.grain");
+}
+
+main {
+  counter-reset: section;
 }
 
 ::selection {
-  background: rgba(15, 118, 110, 0.25);
+  background: #e06d2d;
+  color: #1a1a1a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.dark :focus-visible {
+  outline-color: var(--accent);
 }
 
 .section-grid {
-  @apply grid gap-8 lg:grid-cols-[280px_1fr];
+  @apply grid gap-8 border-t-2 border-line-light pt-10 dark:border-line-dark lg:grid-cols-[260px_1fr];
 }
 
 .card {
-  @apply rounded-2xl border border-line-light bg-white/70 p-4 md:p-6 shadow-sm backdrop-blur;
+  background-color: var(--card);
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 var(--stamp);
+  @apply p-5 md:p-6;
 }
 
-.dark .card {
-  @apply border-line-dark bg-[#111413]/70 p-4 md:p-6 shadow-none;
+.card-interactive {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent);
+  border-color: var(--ink);
+}
+
+.card-interactive:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--stamp);
 }
 
 .badge {
-  @apply inline-flex items-center gap-2 rounded-full border border-ink-light bg-transparent px-3 py-1 text-xs uppercase tracking-[0.22em] text-ink-light;
+  counter-increment: section;
+  border-bottom: 2px solid var(--accent);
+  @apply inline-flex items-center gap-1 pb-1 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-light dark:text-ink-dark;
 }
 
-.dark .badge {
-  @apply border-ink-dark bg-transparent text-ink-dark;
+.badge::before {
+  content: counter(section, decimal-leading-zero) " / ";
+  @apply font-mono text-ink-light dark:text-accent-dark;
+}
+
+.chip {
+  background-color: var(--card);
+  border: 2px solid var(--line);
+  box-shadow: 2px 2px 0 var(--stamp);
+  @apply inline-flex items-center gap-2 px-3 py-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-light dark:text-ink-dark;
+}
+
+a.chip {
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+a.chip:hover {
+  background-color: var(--accent);
+  color: #1a1a1a;
+  border-color: var(--ink);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--stamp);
+}
+
+.hard-btn {
+  background-color: var(--accent);
+  color: #1a1a1a;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--stamp);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+}
+
+.hard-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--stamp);
+}
+
+.hard-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--stamp);
 }
 
 .link {
-  @apply inline-flex items-center gap-2 text-sm font-medium text-accent-light transition;
+  @apply inline-flex items-center gap-2 font-mono text-sm font-medium text-ink-light underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a] dark:text-accent-dark dark:decoration-accent-dark dark:hover:bg-accent-dark dark:hover:text-[#1a1a1a];
 }
 
-.dark .link {
-  @apply text-accent-dark;
+.marquee {
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background-color: var(--card);
+  overflow: hidden;
+  width: 100%;
 }
 
-.link:hover {
-  @apply opacity-80;
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee-scroll 34s linear infinite;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 .typing {
   display: inline-block;
@@ -116,4 +233,24 @@ body {
   opacity: 0;
   filter: blur(6px);
   transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .typing {
+    width: auto !important;
+    border-right-color: transparent !important;
+  }
 }

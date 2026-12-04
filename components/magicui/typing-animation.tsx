@@ -21,6 +21,7 @@ export function TypingAnimation({
 
   useEffect(() => {
     if (!texts.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const total = durationMs + pauseMs;
     const timeout = window.setTimeout(() => {
       setIndex((prev) => (prev + 1) % texts.length);

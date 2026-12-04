@@ -11,8 +11,8 @@ type SkillIconProps = {
   fallbackLabel?: string;
 };
 
-const LIGHT_COLOR = "0f172a";
-const DARK_COLOR = "e2e8f0";
+const LIGHT_COLOR = "1a1a1a";
+const DARK_COLOR = "f0ede8";
 
 const BRAND_COLORS: Record<string, string> = {
   linkedin: "0A66C2"
@@ -48,7 +48,7 @@ export function SkillIcon({
     return (
       <span
         className={cn(
-          "inline-flex items-center justify-center rounded-full bg-ink-light/10 text-[9px] font-semibold text-ink-light dark:bg-ink-dark/10 dark:text-ink-dark",
+          "inline-flex items-center justify-center border border-line-light bg-base-light font-mono text-[9px] font-medium text-ink-light dark:border-line-dark dark:bg-base-dark dark:text-ink-dark",
           className
         )}
         style={{ width: size, height: size }}

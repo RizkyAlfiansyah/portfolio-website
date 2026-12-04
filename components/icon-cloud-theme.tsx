@@ -8,8 +8,8 @@ type IconCloudThemeProps = {
   className?: string;
 };
 
-const LIGHT_COLOR = "0f172a";
-const DARK_COLOR = "e2e8f0";
+const LIGHT_COLOR = "1a1a1a";
+const DARK_COLOR = "f0ede8";
 
 export function IconCloudTheme({ slugs, className }: IconCloudThemeProps) {
   const [isDark, setIsDark] = useState(false);

@@ -24,6 +24,7 @@ export function MorphingText({
 
   useEffect(() => {
     if (texts.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let morphTimeout: number | undefined;
     const holdMs = intervalMs + pauseMs;
     const cycleTimeout = window.setTimeout(() => {
