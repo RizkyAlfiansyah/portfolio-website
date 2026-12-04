@@ -255,7 +255,9 @@ export function IconCloud({ icons, images, className }: IconCloudProps) {
     const ctx = canvas?.getContext("2d")
     if (!canvas || !ctx) return
 
-    const animate = () => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    const renderFrame = () => {
       const canvasSize = sizeRef.current
       const radius = canvasSize * 0.35
       const sizeFactor = radius / 140
@@ -271,7 +273,7 @@ export function IconCloud({ icons, images, className }: IconCloudProps) {
 
       if (targetRotation) {
         const elapsed = performance.now() - targetRotation.startTime
-        const progress = Math.min(1, elapsed / targetRotation.duration)
+        const progress = prefersReducedMotion ? 1 : Math.min(1, elapsed / targetRotation.duration)
         const easedProgress = easeOutCubic(progress)
 
         rotationRef.current = {
@@ -286,7 +288,7 @@ export function IconCloud({ icons, images, className }: IconCloudProps) {
         if (progress >= 1) {
           setTargetRotation(null)
         }
-      } else if (!isDragging) {
+      } else if (!isDragging && !prefersReducedMotion) {
         rotationRef.current = {
           x: rotationRef.current.x + (dy / canvasSize) * speed,
           y: rotationRef.current.y + (dx / canvasSize) * speed,
@@ -334,6 +336,30 @@ export function IconCloud({ icons, images, className }: IconCloudProps) {
 
         ctx.restore()
       })
+    }
+
+    if (prefersReducedMotion) {
+      let ticks = 0
+      const settle = () => {
+        renderFrame()
+        const allLoaded =
+          imagesLoadedRef.current.length > 0 &&
+          imagesLoadedRef.current.every(Boolean)
+        if (!allLoaded && ticks < 40) {
+          ticks += 1
+          animationFrameRef.current = window.setTimeout(settle, 100)
+        }
+      }
+      settle()
+      return () => {
+        if (animationFrameRef.current) {
+          window.clearTimeout(animationFrameRef.current)
+        }
+      }
+    }
+
+    const animate = () => {
+      renderFrame()
       animationFrameRef.current = requestAnimationFrame(animate)
     }
 
@@ -353,7 +379,7 @@ export function IconCloud({ icons, images, className }: IconCloudProps) {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
-      className={cn("h-full w-full rounded-lg", className)}
+      className={cn("h-full w-full", className)}
       aria-label="Interactive 3D Icon Cloud"
       role="img"
     />

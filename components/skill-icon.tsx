@@ -62,7 +62,8 @@ export function SkillIcon({
   return (
     <img
       src={iconUrl(slug, isDark)}
-      alt={name}
+      alt=""
+      aria-hidden="true"
       width={size}
       height={size}
       className={className}

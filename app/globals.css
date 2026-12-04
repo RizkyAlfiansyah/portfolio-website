@@ -28,9 +28,19 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
 body {
   @apply bg-base-light text-ink-light font-body antialiased;
   overflow-x: hidden;
+}
+
+a[href],
+button {
+  cursor: pointer;
 }
 
 .dark body {
@@ -55,8 +65,20 @@ main {
   outline-color: var(--accent);
 }
 
-.section-grid {
-  @apply grid gap-8 border-t-2 border-line-light pt-10 dark:border-line-dark lg:grid-cols-[260px_1fr];
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 60;
+  background-color: var(--accent);
+  color: #1a1a1a;
+  border: 2px solid #1a1a1a;
+  box-shadow: 4px 4px 0 #1a1a1a;
+  @apply inline-flex min-h-[44px] items-center px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em];
+}
+
+.skip-link:focus {
+  top: 1rem;
 }
 
 .card {
@@ -66,19 +88,74 @@ main {
   @apply p-5 md:p-6;
 }
 
-.card-interactive {
+.project-frame {
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 var(--stamp);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
-.card-interactive:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--accent);
+.group:hover .project-frame,
+.group:focus-visible .project-frame {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 var(--accent);
   border-color: var(--ink);
 }
 
-.card-interactive:active {
-  transform: translate(2px, 2px);
+.group:active .project-frame {
+  transform: translate(1px, 1px);
   box-shadow: 2px 2px 0 var(--stamp);
+}
+
+.stamp-seal {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+  @apply inline-flex flex-col items-start px-3 py-1.5 font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.14em] text-ink-light dark:text-ink-dark;
+}
+
+.band-inverted {
+  --band-bg: #1a1a1a;
+  --band-surface: #252320;
+  --band-ink: #f0ede8;
+  --band-muted: #b5afa8;
+  --band-line: #3a3733;
+  --band-stamp: #e06d2d;
+  background-color: var(--band-bg);
+  color: var(--band-ink);
+}
+
+.dark .band-inverted {
+  --band-bg: #f0ede8;
+  --band-surface: #faf8f5;
+  --band-ink: #1a1a1a;
+  --band-muted: #57534e;
+  --band-line: #1a1a1a;
+  --band-stamp: #1a1a1a;
+}
+
+.band-inverted :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.dark .band-inverted :focus-visible {
+  outline-color: #1a1a1a;
+}
+
+.chip-inverted {
+  background-color: var(--band-surface);
+  color: var(--band-ink);
+  border: 2px solid var(--band-ink);
+  box-shadow: 3px 3px 0 var(--band-stamp);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+  @apply inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-[0.1em];
+}
+
+.chip-inverted:hover {
+  background-color: var(--accent);
+  color: #1a1a1a;
+  border-color: var(--band-ink);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--band-ink);
 }
 
 .badge {
@@ -92,6 +169,19 @@ main {
   @apply font-mono text-ink-light dark:text-accent-dark;
 }
 
+.band-inverted .badge,
+.dark .band-inverted .badge {
+  color: var(--band-ink);
+}
+
+.band-inverted .badge::before {
+  color: var(--accent);
+}
+
+.dark .band-inverted .badge::before {
+  color: var(--band-ink);
+}
+
 .chip {
   background-color: var(--card);
   border: 2px solid var(--line);
@@ -100,6 +190,7 @@ main {
 }
 
 a.chip {
+  @apply min-h-[44px] px-3.5 py-2;
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
@@ -117,7 +208,27 @@ a.chip:hover {
   border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 var(--stamp);
   transition: transform 140ms ease, box-shadow 140ms ease;
-  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+}
+
+.hard-btn-ghost {
+  background-color: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 var(--stamp);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+}
+
+.hard-btn-ghost:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent);
+  border-color: var(--ink);
+}
+
+.hard-btn-ghost:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--stamp);
 }
 
 .hard-btn:hover {
@@ -130,8 +241,24 @@ a.chip:hover {
   box-shadow: 2px 2px 0 var(--stamp);
 }
 
+.band-inverted .hard-btn,
+.dark .band-inverted .hard-btn {
+  border-color: var(--band-ink);
+  box-shadow: 4px 4px 0 var(--band-ink);
+}
+
+.band-inverted .hard-btn:hover,
+.dark .band-inverted .hard-btn:hover {
+  box-shadow: 6px 6px 0 var(--band-ink);
+}
+
+.band-inverted .hard-btn:active,
+.dark .band-inverted .hard-btn:active {
+  box-shadow: 2px 2px 0 var(--band-ink);
+}
+
 .link {
-  @apply inline-flex items-center gap-2 font-mono text-sm font-medium text-ink-light underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a] dark:text-accent-dark dark:decoration-accent-dark dark:hover:bg-accent-dark dark:hover:text-[#1a1a1a];
+  @apply inline-flex min-h-[44px] items-center gap-2 font-mono text-sm font-medium text-ink-light underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a] dark:text-accent-dark dark:decoration-accent-dark dark:hover:bg-accent-dark dark:hover:text-[#1a1a1a];
 }
 
 .marquee {

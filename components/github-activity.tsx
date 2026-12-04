@@ -90,17 +90,19 @@ export function GithubActivity({ username }: GithubActivityProps) {
       ) : null}
 
       {svgStatus === "error" || fallback ? (
-        <div className="overflow-x-auto border-2 border-line-light bg-base-light p-3 dark:border-line-dark dark:bg-base-dark">
+        <div className="overflow-x-auto border-2 border-line-light bg-card-light p-4 shadow-stamp dark:border-line-dark dark:bg-card-dark">
           <img
             src={`https://ghchart.rshah.org/${username}`}
             alt="GitHub contributions chart"
-            className="w-full max-w-3xl"
+            width={722}
+            height={112}
+            className="h-auto w-full max-w-full"
             loading="lazy"
           />
         </div>
       ) : svg ? (
         <div
-          className="overflow-x-auto border-2 border-line-light bg-base-light p-3 dark:border-line-dark dark:bg-base-dark"
+          className="overflow-x-auto border-2 border-line-light bg-card-light p-4 shadow-stamp dark:border-line-dark dark:bg-card-dark"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : (
