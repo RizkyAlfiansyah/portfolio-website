@@ -25,7 +25,7 @@ const dmMono = DM_Mono({
 
 const title = "Rizky Alfiansyah | Frontend Developer & AI Integration Specialist";
 const description =
-  "Rizky Alfiansyah, Frontend Developer & AI Integration Specialist in Denpasar, Bali. React and Next.js projects, ERP finance modules and LLM integrations.";
+  "I’m a Frontend Developer & AI Integration Specialist in Bali. I build scalable web apps with React, Next.js and TypeScript, integrate LLM APIs, design prompt workflows and parse structured AI outputs.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

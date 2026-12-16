@@ -8,19 +8,18 @@ export function ManifestoBand() {
       <div className="shell">
         <SectionLabel number="01">About</SectionLabel>
         <h2 id="manifesto-heading" className="mani__text">
-          I build tools for finance teams to send <span className="w mk">invoices,</span>
-          track expenses, manage transactions and run financial reports.
+          I build fast web apps and put <span className="w mk">language models</span> to work inside them.
         </h2>
         <div className="mt-8 grid gap-5 text-lg leading-relaxed text-[var(--band-muted)] md:grid-cols-2 md:gap-14">
           <p>
-            At Palm Code, I work on the finance module of an ERP system. I review screen designs
-            with the team and connect the interface to RESTful APIs. On other projects, I’ve used
-            third-party APIs like Google Maps and Airtable to put property listings on a map.
+            In DartClip, I send a video transcript to an LLM and turn the timestamps
+            it returns into suggested clips. Editors can review the highlights without
+            scrubbing through the whole recording.
           </p>
           <p>
-            I also build AI features into web apps. I design prompts, call LLM APIs and parse
-            the structured responses so the app can automate the next steps in a user’s workflow.
-            I’ve worked remotely with teams in Indonesia and the United States.
+            I design each screen around the task at hand. On WFC Spot, remote workers
+            can filter a map of Bali for cafés with Wi-Fi and power outlets. In Kaffah’s
+            ERP, staff can check how many sessions went into each mentor’s pay.
           </p>
         </div>
       </div>

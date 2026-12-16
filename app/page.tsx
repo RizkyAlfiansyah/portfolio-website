@@ -12,6 +12,7 @@ import { ProjectPending } from "@/components/project-pending";
 import Lanyard from "@/components/lanyard";
 import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/components/icons";
 import { getProjects } from "@/lib/projects";
+import { siteUrl } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -162,9 +163,10 @@ export default async function HomePage() {
                 <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">{typingTexts[1]}</span>
               </p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
-                I’m Ren, a frontend developer based in Bali. I’ve spent 4+ years building responsive,
-                scalable web apps with React.js, Next.js, TypeScript and Tailwind CSS. At Palm Code,
-                I build finance tools and integrate language models into everyday workflows.
+                I’m Ren, a frontend developer in Bali. I’ve spent 4+ years building fast, scalable
+                web products with React, Next.js and TypeScript, including wedding apps, interactive
+                maps and enterprise tools. To automate tasks with AI, I design prompts, call LLM
+                APIs and parse structured responses.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <CvLink />
@@ -318,7 +320,7 @@ export default async function HomePage() {
                 <p className="flex items-center gap-3"><IconMapPin className="h-4 w-4" />{location}</p>
               </div>
               <div className="flex flex-wrap gap-4">
-                <a className="icon-button" href="https://www.rencraft.site" title="Rencraft website" aria-label="Rencraft website"><ActionIcon name="external" /></a>
+                <a className="icon-button" href={siteUrl.href} title="Rencraft website" aria-label="Rencraft website"><ActionIcon name="external" /></a>
                 <a className="icon-button" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn"><IconLinkedInSimple className="h-5 w-5" /></a>
                 <a className="icon-button" href={githubUrl} title="GitHub" aria-label="GitHub"><ActionIcon name="code" /></a>
                 <CvLink />

@@ -1,1 +1,1 @@
-export const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.rencraft.site");
+export const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://rencraft.tech");
