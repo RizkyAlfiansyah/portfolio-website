@@ -25,7 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { title, slug, summary, tagline, coverImage } = result.project;
   const canonical = `/projects/${encodeURIComponent(slug)}`;
   const description = summary || tagline || title;
-  const images = coverImage?.url ? [coverImage] : ["/opengraph-image.png"];
+  const images = coverImage?.url
+    ? [{
+        url: coverImage.url,
+        alt: coverImage.alt || title,
+        ...(coverImage.width ? { width: coverImage.width } : {}),
+        ...(coverImage.height ? { height: coverImage.height } : {})
+      }]
+    : ["/opengraph-image.png"];
   return {
     title,
     description,

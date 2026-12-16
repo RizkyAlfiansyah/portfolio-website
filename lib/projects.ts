@@ -4,9 +4,9 @@ import { fallbackProjects } from "./projects-fallback";
 
 export type MediaAsset = {
   url: string;
-  alt: string;
-  width: number;
-  height: number;
+  alt: string | null;
+  width: number | null;
+  height: number | null;
   sizes?: Record<string, unknown>;
 };
 

@@ -47,7 +47,7 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
         </div>
       </div>
       <Tear position="bottom" fill="var(--band-cream-bg)" />
-      <dialog ref={dialog} className="lightbox band-ink" role="dialog" aria-modal="true" aria-label="Project screenshots"
+      <dialog ref={dialog} className="lightbox band-ink" aria-label="Project screenshots"
         onClose={(event) => {
           if (!event.currentTarget.open) setIndex(null);
         }}
