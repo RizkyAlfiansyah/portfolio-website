@@ -1,927 +1,338 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
-import { IconCloudTheme } from "@/components/icon-cloud-theme";
-import { MorphingText } from "@/components/magicui/morphing-text";
-import { TypingAnimation } from "@/components/magicui/typing-animation";
-import { SkillIcon } from "@/components/skill-icon";
 import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
 import { SkillsMarquee } from "@/components/skills-marquee";
-import { ModalKeyHandler } from "@/components/modal-key-handler";
+import { ProjectMeta, TechStack } from "@/components/project-meta";
+import { ProjectPending } from "@/components/project-pending";
 import Lanyard from "@/components/lanyard";
-import {
-  IconMail,
-  IconMapPin,
-  IconPhone,
-  IconInstagram,
-  IconThreads,
-  IconFacebook,
-  IconLinkedInSimple
-} from "@/components/icons";
+import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/components/icons";
+import { getProjects } from "@/lib/projects";
 
-const contact = {
-  address: "Ubung Kaja, Denpasar Utara, Denpasar, Bali, Indonesia",
-  phone: "+62 822-9013-9151",
-  email: "rizkkyaf@gmail.com"
-};
+export const revalidate = 300;
 
-const navLinks = [
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" }
-];
-
-const socialLinks = [
-  { name: "Instagram", icon: IconInstagram, href: "https://www.instagram.com/rizkyalfnsyah/" },
-  { name: "Threads", icon: IconThreads, href: "https://www.threads.com/@rizkyalfnsyah" },
-  { name: "LinkedIn", icon: IconLinkedInSimple, href: "https://www.linkedin.com/in/rizkyalfnsyah/" },
-  { name: "Facebook", icon: IconFacebook, href: "https://www.facebook.com/rizkyalfnsyah/" }
-];
+const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
+const githubUrl = "https://github.com/RizkyAlfiansyah";
+const location = "Denpasar, Bali, Indonesia";
+const typingTexts = ["Frontend Developer", "AI Integration Specialist"];
 
 const experiences = [
   {
-    role: "MID - Frontend Developer",
-    company: "Palm Code, Bali",
-    period: "May 2023 - Present",
+    role: "Frontend Developer",
+    company: "Palm Code, Bali, Indonesia",
+    period: "May 2023 – Present",
     highlights: [
-      "Reviewed and validated UI/UX designs before building them into web applications.",
-      "Integrated RESTful APIs with backend engineers in line with project documentation.",
-      "Structured frontend codebases using React.js, Next.js, TypeScript, and Tailwind CSS.",
-      "Built LLM API integrations covering prompt engineering, response parsing, and workflow automation."
+      "Build and maintain web apps with React.js, Next.js, TypeScript and Tailwind CSS.",
+      "Integrate LLM APIs, design prompts and parse structured responses to automate user workflows.",
+      "Develop ERP finance screens for invoicing, expense tracking, financial reporting and transaction management.",
+      "Review designs for accessibility and feasibility, then work with backend engineers to connect the screens to RESTful APIs."
     ]
   },
   {
     role: "Freelance Frontend Web Developer",
-    company: "Airestate, USA (Remote)",
-    period: "March 2024 - June 2024",
+    company: "Airestate, United States (Remote)",
+    period: "March 2024 – June 2024",
     highlights: [
-      "Built a real estate platform similar to Airbnb.",
-      "Initiated codebase using React.js, Tailwind CSS, Next.js, TypeScript, and Zustand.",
-      "Integrated Webflow component library into the Next.js app.",
-      "Integrated Google Maps API and Airtable API."
+      "Built property search and browsing in Next.js and TypeScript, using Zustand to manage search state.",
+      "Integrated a Webflow component library into the React frontend and styled it with Tailwind CSS.",
+      "Connected listings from Airtable to an interactive Google map."
     ]
   },
   {
     role: "Freelance Frontend Web Developer",
     company: "Kangean Energy Indonesia Ltd., Jakarta (Remote)",
-    period: "August 2023 - March 2024",
+    period: "August 2023 – March 2024",
     highlights: [
-      "Reviewed the ERP design and built it into a working application.",
-      "Initiated codebase using React.js, Tailwind CSS, Next.js, and TypeScript."
+      "Set up the ERP frontend with React.js, Next.js, TypeScript and Tailwind CSS.",
+      "Reviewed how staff would use each screen before turning the designs into responsive interfaces.",
+      "Checked API specifications with backend developers and connected the ERP data."
     ]
   },
   {
-    role: "Frontend Web Developer",
+    role: "Freelance Frontend Web Developer",
     company: "Accelego Kreasi Digital, Jakarta (Remote)",
-    period: "March 2023 - April 2023",
+    period: "February 2023 – April 2023",
     highlights: [
-      "Built an ERP inventory system for their product.",
-      "Implemented inventory management interfaces and workflows."
+      "Built reusable components with React.js, Next.js, Tailwind CSS and Ant Design.",
+      "Reviewed UI designs and built responsive inventory screens.",
+      "Checked API contracts against the documentation with backend engineers and integrated the endpoints."
     ]
   },
   {
     role: "Frontend Web Developer",
     company: "PT. Integrasi Inti Sinergi, Jakarta (Remote)",
-    period: "April 2022 - March 2023",
+    period: "April 2022 – April 2023",
     highlights: [
-      "Reviewed UI designs and built them into working web applications.",
-      "Integrated backend APIs based on project documentation.",
-      "Set up frontend codebases with React.js, Sass, and Next.js.",
-      "Maintained shipped applications and prioritized ongoing tasks.",
-      "Solved technical issues both independently and with the team."
+      "Built and maintained web applications with React.js, Next.js and Sass.",
+      "Organized components and styles so the team could update features after launch.",
+      "Worked with backend engineers to check API specifications and connect user flows."
     ]
   }
 ];
 
-const teaching = {
-  role: "React.js Instructor",
-  company: "Superprof.co.id (Remote)",
-  period: "2022 - 2024",
-  highlights: [
-    "Taught fundamentals of React.js.",
-    "Provided tasks and guidance to clients.",
-    "Explained how to start a React.js project.",
-    "Helped clients solve task problems."
-  ]
-};
-
-const internship = {
-  role: "Software Engineer Intern",
-  company: "Dinas Pendidikan Sulawesi Selatan, Makassar",
-  period: "December 2019 - January 2020",
-  highlights: [
-    "Designed software device solutions to solve client problems.",
-    "Checked eligibility software prototypes.",
-    "Modified existing codebases.",
-    "Developed a mobile presence app.",
-    "Initiated codebase using Kotlin and Firebase."
-  ]
-};
-
-const education = [
+const background = [
   {
-    degree: "Bachelor",
-    school: "Hasanuddin University, Makassar"
+    id: "teaching",
+    label: "Mentorship",
+    title: "Teaching",
+    role: "React.js Instructor (Part-Time)",
+    company: "Superprof, Makassar (Remote)",
+    period: "2022 – 2024",
+    text: "I helped students set up React projects, design reusable components and debug their assignments. I wrote practice exercises for each student’s skill level."
+  },
+  {
+    id: "internship",
+    label: "Early work",
+    title: "Internship",
+    role: "Software Engineer Intern",
+    company: "Dinas Pendidikan Sulawesi Selatan, Makassar",
+    period: "December 2019 – January 2020",
+    text: "I built a mobile attendance app with Kotlin and Firebase, checked the prototype against the department’s needs and fixed issues before rollout."
+  },
+  {
+    id: "education",
+    label: "Degree",
+    title: "Education",
+    role: "Bachelor of Informatics Engineering (Teknik Informatika)",
+    company: "Hasanuddin University, Makassar",
+    period: "August 2016 – June 2023"
   }
 ];
 
-const projects = [
-  {
-    name: "ERP Inventory System",
-    type: "Web Application",
-    is_private: true,
-    company: "Accelego Kreasi Digital",
-    description: "Built ERP inventory flows with responsive UI and data management dashboards.",
-    image: "/portfolio/ysl_inventory_accelego.png",
-    url: "#"
-  },
-  {
-    name: "Real Estate Platform",
-    type: "Web Application",
-    is_private: false,
-    company: "Airestate",
-    description: "Full-stack property search experience integrating maps, listings, and booking flows.",
-    image: "/portfolio/airestate.png",
-    url: "https://airestate.io"
-  },
-  {
-    name: "Personal Portfolio",
-    type: "Web Application",
-    is_private: false,
-    company: "Self",
-    description: "Personal portfolio site presenting projects, experience, and contact details.",
-    image: "/portfolio/portfolio.png",
-    url: "#"
-  },
-  {
-    name: "Attendance Management System",
-    type: "Mobile Application",
-    is_private: true,
-    company: "Dinas Pendidikan",
-    description: "Attendance management system with responsive UI and data management dashboards.",
-    image: "/portfolio/attendance.jpg",
-    url: "#"
-  },
-  {
-    name: "Actehair",
-    type: "Web Application",
-    is_private: false,
-    company: "Freelance",
-    description: "Product landing page for a hair serum with responsive layout and shopping flow.",
-    image: "/portfolio/actehair.png",
-    url: "https://actehair.vercel.app"
-  },
-  {
-    name: "E-Procurement System",
-    type: "Web Application",
-    is_private: true,
-    company: "Freelance",
-    description: "E-procurement system with responsive UI and data management dashboards.",
-    image: "/portfolio/e_procurement_kangean.png",
-    url: "#"
-  }
-];
+const skills = {
+  "Frontend Development": [
+    "React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS",
+    "Sass", "Ant Design", "Bootstrap", "Webflow Component Integration"
+  ],
+  "AI & Workflow Automation": [
+    "LLM API Integration", "Prompt Engineering", "Structured Response Parsing", "AI-Assisted Workflow Automation"
+  ],
+  "State Management & APIs": [
+    "Zustand", "Redux", "RESTful API Integration", "Google Maps API", "Airtable API", "Firebase"
+  ],
+  "Other Technologies & Tools": [
+    "Git", "Kotlin (Mobile)", "PHP", "Laravel", "Responsive Web Design", "UI/UX Design Validation"
+  ]
+};
 
-const slugs = [
-  "typescript",
-  "javascript",
-  "dart",
-  "java",
-  "react",
-  "flutter",
-  "android",
-  "html5",
-  "css",
-  "nodedotjs",
-  "express",
-  "nextdotjs",
-  "prisma",
-  "amazonaws",
-  "postgresql",
-  "firebase",
-  "nginx",
-  "vercel",
-  "testinglibrary",
-  "jest",
-  "cypress",
-  "docker",
-  "git",
-  "jira",
-  "github",
-  "gitlab",
-  "visualstudiocode",
-  "androidstudio",
-  "sonarqube",
-  "figma",
-  "tailwindcss",
-  "sass",
-  "zustand",
-  "tanstack",
-  "tanstackquery",
-  "tanstackform",
-  "googlemaps",
-  "airtable",
-  "webflow",
-  "kotlin",
-  "instagram",
-  "threads",
-  "linkedin",
-  "facebook",
-  "claude",
-  "googlegemini",
-  "cursor",
-  "antigravity",
-  "opencode",
-  "trae",
-  "coolify"
-];
+function CvLink({ compact = false }: { compact?: boolean }) {
+  return (
+    <a className={compact ? "icon-button" : "hard-btn"} href={resumeUrl} download
+      aria-label="Download CV" title="Download CV">
+      <ActionIcon name="download" />
+      {!compact && "CV"}
+    </a>
+  );
+}
 
-const slugSet = new Set(slugs);
-
-const primarySkills = [
-  { name: "HTML", slug: "html5", fallbackLabel: "HT" },
-  { name: "CSS", slug: "css3", fallbackLabel: "CSS" },
-  { name: "JavaScript", slug: "javascript" },
-  { name: "React.js", slug: "react" },
-  { name: "Next.js", slug: "nextdotjs" },
-  { name: "TypeScript", slug: "typescript" }
-].map((item) => ({ ...item, slug: slugSet.has(item.slug) ? item.slug : null }));
-
-const secondarySkills = [
-  { name: "Tailwind CSS", slug: "tailwindcss" },
-  { name: "Sass", slug: "sass" },
-  { name: "Zustand", slug: "zustand", fallbackLabel: "Z" },
-  { name: "TanStack Query", slug: "tanstack" },
-  { name: "TanStack Form", slug: "tanstack" },
-  { name: "REST API Integration", slug: null },
-  { name: "Google Maps API", slug: "googlemaps" },
-  { name: "Airtable API", slug: "airtable" },
-  { name: "Webflow Components", slug: "webflow" },
-  { name: "Kotlin", slug: "kotlin" },
-  { name: "Firebase", slug: "firebase" },
-  { name: "Claude AI", slug: "calude" },
-  { name: "Gemini", slug: "googlegemini" },
-  { name: "Cursor", slug: "cursor" },
-  { name: "Antigravity", slug: null },
-  { name: "Opencode", slug: null },
-  { name: "Trae", slug: null },
-  { name: "Coolify", slug: "coolify" }
-].map((item) => (item.slug && !slugSet.has(item.slug) ? { ...item, slug: null } : item));
-
-const iconCloudSlugs = Array.from(
-  new Set(
-    [...primarySkills, ...secondarySkills]
-      .map((item) => item.slug)
-      .filter((slug): slug is string => Boolean(slug))
-  )
-);
-
-const marqueeSkills = [...primarySkills, ...secondarySkills].map((item) => item.name);
-
-const typingTexts = [
-  "Frontend - React & Next",
-  "Responsive web UI"
-];
-
-const nameMorphs = ["Rizky Alfiansyah (Ren)", "Frontend Developer"];
-
-export default function HomePage() {
-  const resumeUrl = process.env.NEXT_PUBLIC_RESUME_URL || "#";
-  const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, "")}`;
-  const [leadExperience, ...priorExperiences] = experiences;
+export default async function HomePage() {
+  const projects = await getProjects();
 
   return (
-    <div id="top" className="min-h-screen overflow-x-clip">
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
-      <ModalKeyHandler />
-
+    <div id="top">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <header className="band-cream relative z-30 border-b-2 border-[var(--band-line)]">
-        <div className="shell flex items-center justify-between gap-4 py-3">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-muted)]">
-            Denpasar, Bali / Remote
-          </p>
-          <div className="flex items-center gap-3">
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-              {navLinks.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex min-h-[44px] items-center px-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-ink)] transition-colors hover:bg-accent-light hover:text-[#1a1a1a]"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
+        <div className="shell flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+          <p className="folio flex-[1_1_9rem]">{location}</p>
+          <nav aria-label="Primary" className="order-last flex w-full flex-wrap justify-between pt-2 md:order-none md:ml-auto md:w-auto md:gap-3 md:pt-0">
+            {["Experience", "Skills", "Projects", "Contact"].map((label) => (
+              <a key={label} href={`#${label.toLowerCase()}`} className="nav-item">{label}</a>
+            ))}
+          </nav>
+          <div className="flex gap-3">
+            <CvLink compact />
             <AnimatedThemeToggle />
           </div>
         </div>
       </header>
 
       <main id="main-content">
-        {/* HERO - CREAM BAND */}
         <section className="band-cream relative pb-16 pt-10 md:pb-24 md:pt-16">
-          <div className="shell">
-            <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-start md:gap-12">
-              <BlurFade className="relative z-10 min-w-0">
-                <div className="space-y-6">
-                  <h1 className="font-display text-[clamp(2.25rem,8vw,5.75rem)] uppercase leading-[0.94] tracking-[0.02em] text-[var(--band-ink)]">
-                    <MorphingText
-                      texts={nameMorphs}
-                      className="whitespace-nowrap"
-                      intervalMs={4200}
-                      morphMs={5000}
-                      pauseMs={1000}
-                    />
-                  </h1>
-
-                  <p className="max-w-full overflow-hidden font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-ink)] dark:text-accent-dark sm:text-sm sm:tracking-[0.22em]">
-                    <TypingAnimation
-                      texts={typingTexts}
-                      className="whitespace-nowrap"
-                      durationMs={2600}
-                      pauseMs={1800}
-                    />
-                  </p>
-
-                  <h2 className="border-l-4 border-accent-light pl-4 font-display text-3xl uppercase leading-[0.98] tracking-[0.02em] text-[var(--band-ink)] sm:text-4xl md:text-5xl">
-                    React, Next.js &amp; TypeScript for web apps and ERP.
-                  </h2>
-
-                  <p className="max-w-xl text-base leading-relaxed text-[var(--band-muted)]">
-                    Frontend developer building responsive web applications, ERP systems, and data dashboards with
-                    React, Next.js, and TypeScript. I turn UI designs into structured codebases, integrate REST and LLM
-                    APIs, and work with remote teams from Denpasar, Bali.
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <a
-                      className="hard-btn"
-                      href={resumeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download CV
-                    </a>
-                    <a className="hard-btn-ghost" href="#projects">
-                      View Projects
-                    </a>
-                    <div className="stamp-seal sm:ml-auto">
-                      <span>Denpasar, Bali</span>
-                      <span className="text-[var(--band-muted)]">Remote Available</span>
-                    </div>
-                  </div>
+          <div className="shell grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-start md:gap-12">
+            <div className="relative z-10 min-w-0 space-y-6">
+              <h1 className="font-display text-[clamp(min(2.5rem,18vw),13vw,6rem)] uppercase leading-[0.96] tracking-[0.01em] md:text-[clamp(3rem,6.6vw,6rem)]">
+                Rizky Alfiansyah
+              </h1>
+              <p className="font-display text-[clamp(1.75rem,7.6vw,3.75rem)] leading-none tracking-[0.02em] md:text-[clamp(2rem,4.1vw,3.75rem)]">
+                <span className="role-line">{typingTexts[0]} &amp;</span>{" "}
+                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">{typingTexts[1]}</span>
+              </p>
+              <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
+                I’m Ren, a frontend developer based in Bali. I’ve spent 4+ years building responsive,
+                scalable web apps with React.js, Next.js, TypeScript and Tailwind CSS. At Palm Code,
+                I build finance tools and integrate language models into everyday workflows.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <CvLink />
+                <a className="hard-btn-ghost" href="#projects">Projects</a>
+                <div className="stamp-seal ml-auto">
+                  <span>Denpasar, Bali</span>
+                  <span className="text-[var(--band-muted)]">Remote</span>
                 </div>
-              </BlurFade>
-
-              <div className="relative z-0 min-w-0">
-                <Lanyard
-                  overflowPadding={48}
-                  className="h-[360px] w-full sm:h-[420px] md:-mt-8 md:h-[490px]"
-                />
               </div>
             </div>
+            <Lanyard overflowPadding={48} className="h-[360px] min-w-0 sm:h-[420px] md:-mt-8 md:h-[490px]" />
           </div>
         </section>
 
-        {/* MANIFESTO - INK BAND WITH TOP & BOTTOM TEARS */}
         <ManifestoBand />
 
-        {/* EXPERIENCE - CREAM BAND WITH STAGGERED TIMELINE CARDS */}
-        <section id="experience" className="band-cream relative py-20 md:py-28">
+        <section id="experience" className="band-cream relative py-16 md:py-28">
           <div className="shell">
-            <div className="mx-auto max-w-3xl text-center">
+            <div className="text-center">
               <SectionLabel number="02">Career</SectionLabel>
-              <RevealHeading as="h2" className="ttl">
-                Experience
-              </RevealHeading>
-              <p className="mt-4 font-mono text-xs uppercase tracking-[0.16em] text-[var(--band-muted)]">
-                2022 - Present / Production web apps, ERP &amp; remote teams
-              </p>
+              <RevealHeading className="ttl">Experience</RevealHeading>
             </div>
-
-            <RaggedRule className="mb-12 mt-10 md:mb-16" />
-
-            {/* Lead current role spans full width for clear visual hierarchy */}
-            <BlurFade>
-              <article className="card relative overflow-hidden border-t-4 border-t-accent-light">
-                <div className="grid gap-6 md:grid-cols-[0.9fr_1.35fr] md:items-start md:gap-10">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span className="font-display text-4xl leading-none text-accent-light" aria-hidden="true">
-                        01
-                      </span>
-                      <span className="border-2 border-[var(--band-line)] bg-accent-light px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#1a1a1a]">
-                        Current
-                      </span>
-                    </div>
-                    <h3 className="pt-1 font-display text-3xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)] sm:text-4xl">
-                      {leadExperience.role}
-                    </h3>
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--band-ink)]">
-                      {leadExperience.period}
-                    </p>
-                    <p className="font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-muted)]">
-                      {leadExperience.company}
-                    </p>
-                  </div>
-                  <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--band-muted)] md:border-l-2 md:border-[var(--band-line-soft)] md:pl-8">
-                    {leadExperience.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            </BlurFade>
-
-            {/* Staggered / offset 2-column career timeline */}
-            <div className="relative mt-10 md:mt-14 md:pb-12">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-1/2 top-0 hidden w-[2px] -translate-x-1/2 bg-[var(--band-line-soft)] md:block"
-              />
-              <ol className="grid gap-8 md:grid-cols-2 md:gap-x-12 md:gap-y-10">
-                {priorExperiences.map((experience, index) => {
-                  const number = String(index + 2).padStart(2, "0");
-                  const isOffset = index % 2 === 1;
-                  return (
-                    <li
-                      key={`${experience.company}-${experience.period}`}
-                      className={isOffset ? "md:translate-y-10" : undefined}
-                    >
-                      <BlurFade delay={index * 60}>
-                        <article className="card h-full">
-                          <div className="flex items-baseline justify-between gap-4 border-b-2 border-[var(--band-line-soft)] pb-3">
-                            <span
-                              className="font-display text-3xl leading-none text-[var(--band-muted)]"
-                              aria-hidden="true"
-                            >
-                              {number}
-                            </span>
-                            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--band-ink)]">
-                              {experience.period}
-                            </p>
-                          </div>
-                          <h3 className="mt-4 font-display text-2xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)] sm:text-3xl">
-                            {experience.role}
-                          </h3>
-                          <p className="mt-1 font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-muted)]">
-                            {experience.company}
-                          </p>
-                          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[var(--band-muted)]">
-                            {experience.highlights.map((item) => (
-                              <li key={item} className="flex items-start gap-2.5">
-                                <span
-                                  className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light"
-                                  aria-hidden="true"
-                                />
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </article>
-                      </BlurFade>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        {/* BACKGROUND: TEACHING, INTERNSHIP & EDUCATION - INK BAND WITH TEARS */}
-        <div className="band-ink relative py-24 md:py-36">
-          <Tear position="top" fill="var(--band-cream-bg)" />
-          <div className="shell">
-            <div className="grid gap-8 lg:grid-cols-3 lg:items-start lg:gap-10">
-              <section id="teaching" className="card">
-                <BlurFade>
-                  <SectionLabel number="03">Mentorship</SectionLabel>
-                  <RevealHeading as="h2" className="ttl text-[clamp(2.5rem,3.6vw,3.5rem)]">
-                    Teaching
-                  </RevealHeading>
-                  <p className="mt-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--band-ink)]">
-                    {teaching.period}
-                  </p>
-                  <RaggedRule className="my-5" />
-                  <h3 className="font-display text-2xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)]">
-                    {teaching.role}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-muted)]">
-                    {teaching.company}
-                  </p>
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[var(--band-muted)]">
-                    {teaching.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </BlurFade>
-              </section>
-
-              <section id="internship" className="card lg:mt-10">
-                <BlurFade delay={60}>
-                  <SectionLabel number="04">Early Work</SectionLabel>
-                  <RevealHeading as="h2" className="ttl text-[clamp(2.5rem,3.6vw,3.5rem)]">
-                    Internship
-                  </RevealHeading>
-                  <p className="mt-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--band-ink)]">
-                    {internship.period}
-                  </p>
-                  <RaggedRule className="my-5" />
-                  <h3 className="font-display text-2xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)]">
-                    {internship.role}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-muted)]">
-                    {internship.company}
-                  </p>
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[var(--band-muted)]">
-                    {internship.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </BlurFade>
-              </section>
-
-              <section id="education" className="card lg:mt-20">
-                <BlurFade delay={120}>
-                  <SectionLabel number="05">Degree</SectionLabel>
-                  <RevealHeading as="h2" className="ttl text-[clamp(2.5rem,3.6vw,3.5rem)]">
-                    Education
-                  </RevealHeading>
-                  <RaggedRule className="my-5" />
-                  {education.map((item) => (
-                    <div key={item.school} className="space-y-2">
-                      <h3 className="font-display text-3xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)]">
-                        {item.degree}
-                      </h3>
-                      <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--band-muted)]">
-                        {item.school}
-                      </p>
-                    </div>
-                  ))}
-                </BlurFade>
-              </section>
-            </div>
-          </div>
-          <Tear position="bottom" fill="var(--band-cream-bg)" />
-        </div>
-
-        {/* SKILLS - FULL-WIDTH CREAM BAND WITH MARQUEE + 3D ICON CLOUD */}
-        <section id="skills" className="band-cream relative py-20 md:py-28">
-          <div className="shell">
-            <div className="mx-auto max-w-3xl text-center">
-              <SectionLabel number="06">Stack</SectionLabel>
-              <RevealHeading as="h2" className="ttl">
-                Skills
-              </RevealHeading>
-            </div>
-          </div>
-
-          {/* Full-width marquee strip */}
-          <div className="mt-10 md:mt-12">
-            <SkillsMarquee skills={marqueeSkills} />
-          </div>
-
-          <div className="shell mt-12 md:mt-16">
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14">
-              <BlurFade>
-                <div className="card">
-                  <div className="flex items-center justify-between border-b-2 border-[var(--band-line-soft)] pb-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-muted)]">
-                    <span>Stack Cloud</span>
-                    <span>Drag to rotate</span>
-                  </div>
-                  <div className="mx-auto mt-5 aspect-square w-full max-w-[300px] sm:max-w-[360px]">
-                    <IconCloudTheme slugs={iconCloudSlugs} className="h-full w-full" />
-                  </div>
-                </div>
-              </BlurFade>
-
-              <BlurFade delay={60}>
-                <div className="space-y-8">
-                  <div>
-                    <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--band-ink)]">
-                      Core Stack
-                    </h3>
-                    <RaggedRule className="mb-5 mt-2" />
-                    <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
-                      {primarySkills.map((item) => (
-                        <li
-                          key={item.name}
-                          className="flex items-center gap-2.5 border-2 border-[var(--band-line)] bg-[var(--band-surface)] px-3.5 py-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[var(--band-ink)] shadow-stamp-sm"
-                        >
-                          <SkillIcon
-                            name={item.name}
-                            slug={item.slug}
-                            size={16}
-                            className="h-4 w-4 shrink-0"
-                            fallbackLabel={item.fallbackLabel}
-                          />
-                          <span>{item.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--band-ink)]">
-                      Supporting Tools
-                    </h3>
-                    <RaggedRule className="mb-5 mt-2" />
-                    <div className="flex flex-wrap gap-2.5">
-                      {secondarySkills.map((item) => (
-                        <span key={item.name} className="chip">
-                          <SkillIcon
-                            name={item.name}
-                            slug={item.slug}
-                            size={16}
-                            className="h-4 w-4 shrink-0"
-                            fallbackLabel={item.fallbackLabel}
-                          />
-                          {item.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </BlurFade>
-            </div>
-          </div>
-        </section>
-
-        {/* PROJECTS - INK BAND WITH TEARS & OFFSET STAGGERED 2-COL GRID */}
-        <section id="projects" className="band-ink relative py-24 md:py-36">
-          <Tear position="top" fill="var(--band-cream-bg)" />
-          <div className="shell">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-              <div>
-                <SectionLabel number="07">Portfolio</SectionLabel>
-                <RevealHeading as="h2" className="ttl">
-                  Projects
-                </RevealHeading>
-              </div>
-              <p className="max-w-xs font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-muted)] md:text-right">
-                Public &amp; private client work
-              </p>
-            </div>
-
-            <RaggedRule className="mb-12 mt-8 md:mb-16" />
-
-            <div className="grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:gap-x-14 md:pb-12">
-              {projects.map((project, idx) => {
-                const isOffset = idx % 2 === 1;
-                const inner = (
-                  <>
-                    <div className="project-frame relative aspect-[16/10] overflow-hidden bg-[var(--band-surface)]">
-                      <Image
-                        src={project.image}
-                        alt={project.name}
-                        width={900}
-                        height={562}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                      <span
-                        className={
-                          project.is_private
-                            ? "absolute right-2.5 top-2.5 border-2 border-[#f0ede8] bg-[#1a1a1a] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#f0ede8]"
-                            : "absolute right-2.5 top-2.5 border-2 border-[#1a1a1a] bg-[#e06d2d] px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#1a1a1a]"
-                        }
-                      >
-                        {project.is_private ? "Private" : "Live"}
-                      </span>
-                    </div>
-                    <div className="mt-5 space-y-2">
-                      <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--band-muted)]">
-                        {project.company} / {project.type}
-                      </p>
-                      <h3 className="font-display text-3xl uppercase leading-tight tracking-[0.03em] text-[var(--band-ink)] decoration-accent-light decoration-2 underline-offset-4 group-hover:underline md:text-4xl">
-                        {project.name}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-[var(--band-muted)]">
-                        {project.description}
-                      </p>
-                    </div>
-                  </>
-                );
-
-                return (
-                  <article
-                    key={project.name}
-                    className={isOffset ? "md:translate-y-12" : undefined}
-                  >
-                    <BlurFade delay={idx * 50}>
-                      {project.is_private ? (
-                        <a href="#private-project-modal" className="group block">
-                          {inner}
-                        </a>
-                      ) : (
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="group block"
-                        >
-                          {inner}
-                        </a>
-                      )}
-                    </BlurFade>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-          <Tear position="bottom" fill="var(--band-cream-bg)" />
-        </section>
-
-        {/* PRIVATE PROJECT MODAL */}
-        <div
-          id="private-project-modal"
-          className="invisible pointer-events-none fixed inset-0 z-50 opacity-0 transition-opacity duration-200 [&:target]:visible [&:target]:pointer-events-auto [&:target]:opacity-100"
-        >
-          <a
-            href="#projects"
-            aria-label="Close private project modal"
-            className="absolute inset-0 block bg-black/75"
-          />
-          <div className="relative z-10 flex min-h-full items-center justify-center p-4">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="private-modal-title"
-              className="band-cream card w-full max-w-md border-[var(--band-ink)]"
-            >
-              <p className="inline-block border-b-2 border-accent-light pb-1 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[var(--band-ink)]">
-                Private Project
-              </p>
-              <h3
-                id="private-modal-title"
-                className="mt-4 font-display text-3xl uppercase tracking-[0.03em] text-[var(--band-ink)]"
-              >
-                Website URL Unavailable
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--band-muted)]">
-                This project is under a confidentiality agreement, so the live URL and access details cannot be
-                shared publicly. If you&apos;d like to review the work, I can provide a private walkthrough, screenshots,
-                and technical details on request.
-              </p>
-              <div className="mt-6">
-                <a href="#projects" className="hard-btn">
-                  Close
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* GITHUB ACTIVITY - CREAM BAND */}
-        <section id="github" className="band-cream relative py-20 md:py-28">
-          <div className="shell">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-              <div>
-                <SectionLabel number="08">Code</SectionLabel>
-                <RevealHeading as="h2" className="ttl">
-                  GitHub Activity
-                </RevealHeading>
-              </div>
-              <a
-                className="link"
-                href="https://github.com/RizkyAlfiansyah"
-                target="_blank"
-                rel="noreferrer"
-              >
-                @RizkyAlfiansyah
-              </a>
-            </div>
-
             <RaggedRule className="mb-10 mt-8" />
-
-            <BlurFade>
-              <GithubActivity username="RizkyAlfiansyah" />
-            </BlurFade>
+            <ol className="grid gap-8 md:grid-cols-2 md:gap-10 md:pb-10">
+              {experiences.map((job, index) => (
+                <li key={job.company} className={!index ? "md:col-span-2" : index % 2 ? "" : "md:translate-y-10"}>
+                  <BlurFade>
+                    <article className={index ? "card" : "card grid gap-5 md:grid-cols-[0.9fr_1.35fr] md:gap-10"}>
+                      <div className="space-y-2">
+                        <div className="folio flex flex-wrap items-center gap-3">
+                          <span aria-hidden="true" className="font-display text-3xl">0{index + 1}</span>
+                          {!index && <span className="bg-accent-light px-2 py-1 text-ink-light">Current</span>}
+                          {job.period}
+                        </div>
+                        <h3 className="job-title">{job.role}</h3>
+                        <p className="folio">{job.company}</p>
+                      </div>
+                      <ul className={`space-y-2.5 text-sm leading-relaxed text-[var(--band-muted)] ${index ? "mt-5 border-t border-[var(--band-line-soft)] pt-4" : "md:border-l md:border-[var(--band-line-soft)] md:pl-8"}`}>
+                        {job.highlights.map((item) => (
+                          <li key={item} className="flex gap-2.5">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light" aria-hidden="true" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  </BlurFade>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* CONTACT - INK BAND WITH TEARS */}
-        <section id="contact" className="band-ink relative py-24 md:py-36">
+        <div className="band-ink relative py-20 md:py-36">
+          <Tear position="top" fill="var(--band-cream-bg)" />
+          <div className="shell grid items-start gap-8 lg:grid-cols-3 lg:gap-10">
+            {background.map((item, index) => (
+              <section id={item.id} key={item.id} className="card min-w-0 lg:even:mt-10 lg:last:mt-20">
+                <SectionLabel number={`0${index + 3}`}>{item.label}</SectionLabel>
+                <RevealHeading className="ttl">{item.title}</RevealHeading>
+                <p className="folio mt-3">{item.period}</p>
+                <RaggedRule className="my-5" />
+                <h3 className="job-title">{item.role}</h3>
+                <p className="folio mt-2">{item.company}</p>
+                {item.text && <p className="mt-4 text-sm leading-relaxed text-[var(--band-muted)]">{item.text}</p>}
+              </section>
+            ))}
+          </div>
+          <Tear position="bottom" fill="var(--band-cream-bg)" />
+        </div>
+
+        <section id="skills" className="band-cream py-16 md:py-28">
+          <div className="shell mb-9 text-center">
+            <SectionLabel number="06">Stack</SectionLabel>
+            <RevealHeading className="ttl">Skills</RevealHeading>
+          </div>
+          <SkillsMarquee skills={Object.values(skills).flat()} />
+          <div className="shell mt-8 divide-y divide-[var(--band-line-soft)]">
+            {Object.entries(skills).map(([category, items]) => (
+              <section key={category} className="grid gap-4 py-6 md:grid-cols-[1fr_1.6fr] md:gap-10">
+                <h3 className="job-title">{category}</h3>
+                <ul className="flex flex-wrap gap-2.5">
+                  {items.map((item) => <li key={item} className="chip">{item}</li>)}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <section id="projects" className="band-ink relative py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
-            <div className="mx-auto max-w-3xl text-center">
-              <SectionLabel number="09">Inquiries</SectionLabel>
-              <RevealHeading as="h2" className="ttl">
-                Contact
-              </RevealHeading>
+            <SectionLabel number="07">Portfolio</SectionLabel>
+            <RevealHeading className="ttl">Projects</RevealHeading>
+            <RaggedRule className="mb-10 mt-8 md:mb-16" />
+            {!projects.length && <p>No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
+            <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
+              {projects.map((project, index) => (
+                <article key={project.slug} className="min-w-0 md:even:translate-y-12">
+                  <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="group block space-y-4">
+                    <div className="project-frame relative mb-6 aspect-[16/10] overflow-hidden bg-[var(--band-surface)]">
+                      {project.coverImage?.url ? (
+                        <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
+                          sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
+                      ) : (
+                        <div aria-hidden="true" className="grid h-full place-content-center font-display text-8xl">
+                          <span className="underline decoration-accent-light">{String(index + 1).padStart(2, "0")}</span>
+                        </div>
+                      )}
+                      <ProjectPending />
+                    </div>
+                    <ProjectMeta project={project} />
+                    <h3 className="font-display text-4xl leading-none tracking-wide decoration-accent-light underline-offset-4 group-hover:underline lg:text-5xl">
+                      {project.title}
+                    </h3>
+                    <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
+                    <TechStack items={project.techStack} limit={4} />
+                  </Link>
+                </article>
+              ))}
             </div>
+          </div>
+          <Tear position="bottom" fill="var(--band-cream-bg)" />
+        </section>
 
-            <RaggedRule className="my-10 md:my-14" />
+        <section id="github" className="band-cream py-16 md:py-28">
+          <div className="shell">
+            <SectionLabel number="08">Code</SectionLabel>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <RevealHeading className="ttl">GitHub Activity</RevealHeading>
+              <a className="link" href={githubUrl} target="_blank" rel="noreferrer">@RizkyAlfiansyah</a>
+            </div>
+            <RaggedRule className="mb-10 mt-8" />
+            <GithubActivity username="RizkyAlfiansyah" />
+          </div>
+        </section>
 
-            <BlurFade>
-              <div className="grid gap-10 md:grid-cols-[1.25fr_0.75fr] md:items-start md:gap-14">
-                <div className="space-y-6">
-                  <div>
-                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--band-muted)]">
-                      Email
-                    </p>
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="mt-1 inline-flex min-h-[44px] items-center break-all font-display text-4xl uppercase tracking-[0.03em] text-[var(--band-ink)] underline decoration-accent-light decoration-4 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a] sm:text-5xl"
-                    >
-                      {contact.email}
-                    </a>
-                  </div>
-
-                  <div className="space-y-3 text-sm">
-                    <div className="flex items-center gap-3">
-                      <IconPhone className="h-4 w-4 shrink-0 text-[var(--band-muted)]" aria-hidden="true" />
-                      <a
-                        href={phoneHref}
-                        className="inline-flex min-h-[44px] items-center font-mono text-sm text-[var(--band-ink)] underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a]"
-                      >
-                        {contact.phone}
-                      </a>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--band-muted)]" aria-hidden="true" />
-                      <p className="leading-relaxed text-[var(--band-muted)]">{contact.address}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <a className="hard-btn" href={`mailto:${contact.email}`}>
-                      <IconMail className="h-4 w-4" aria-hidden="true" />
-                      Email Me
-                    </a>
-                    <a
-                      className="chip-action"
-                      href={resumeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download CV
-                    </a>
-                  </div>
+        <section id="contact" className="band-ink relative py-20 md:py-36">
+          <Tear position="top" fill="var(--band-cream-bg)" />
+          <div className="shell">
+            <SectionLabel number="09">Inquiries</SectionLabel>
+            <RevealHeading className="ttl">Contact</RevealHeading>
+            <RaggedRule className="my-10" />
+            <div className="flex flex-wrap items-start justify-between gap-10">
+              <div className="space-y-4">
+                <a className="email-link" href="mailto:rizkkyaf@gmail.com">rizkkyaf@gmail.com</a>
+                <div className="flex items-center gap-3">
+                  <IconPhone className="h-4 w-4" />
+                  <a className="link" href="tel:+6282290139151">+62 822-9013-9151</a>
                 </div>
-
-                <div className="space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--band-muted)]">
-                    Social
-                  </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {socialLinks.map((social) => {
-                      const Icon = social.icon;
-                      return (
-                        <a
-                          key={social.name}
-                          className="chip-action"
-                          href={social.href}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          {social.name}
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
+                <p className="flex items-center gap-3"><IconMapPin className="h-4 w-4" />{location}</p>
               </div>
-            </BlurFade>
+              <div className="flex flex-wrap gap-4">
+                <a className="icon-button" href="https://www.rencraft.site" title="Rencraft website" aria-label="Rencraft website"><ActionIcon name="external" /></a>
+                <a className="icon-button" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn"><IconLinkedInSimple className="h-5 w-5" /></a>
+                <a className="icon-button" href={githubUrl} title="GitHub" aria-label="GitHub"><ActionIcon name="code" /></a>
+                <CvLink />
+              </div>
+            </div>
           </div>
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </section>
       </main>
 
       <footer className="band-cream">
-        <div className="shell flex flex-wrap items-center justify-between gap-4 py-6 font-mono text-xs uppercase tracking-[0.14em] text-[var(--band-muted)]">
-          <p>(c) {new Date().getFullYear()} Rizky Alfiansyah. Built with Next.js.</p>
-          <a
-            href="#top"
-            className="inline-flex min-h-[44px] items-center px-2 text-[var(--band-ink)] underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a]"
-          >
-            Back to top
-          </a>
+        <div className="shell flex items-center justify-between gap-4 py-6">
+          <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
+          <a className="icon-button" href="#top" title="Back to top" aria-label="Back to top"><ActionIcon name="up" /></a>
         </div>
       </footer>
     </div>

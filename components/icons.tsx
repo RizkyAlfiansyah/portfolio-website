@@ -332,3 +332,25 @@ export function IconTanstackForm({ className }: IconProps) {
     </svg>
   );
 }
+
+const paths = {
+  back: "M21 12H3m8-8-8 8 8 8",
+  next: "M3 12h18m-8-8 8 8-8 8",
+  up: "M12 21V3m-8 8 8-8 8 8",
+  close: "M4 4l16 16M20 4 4 20",
+  external: "M10 4H4v16h16v-6M11 13 21 3m-8 0h8v8",
+  code: "m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18",
+  download: "M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6",
+  zoom: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 10h8m-4-4v8",
+  pause: "M8 4v16M16 4v16",
+  play: "M6 3v18l14-9z",
+  lock: "M4 10h16v11H4zM7 10V7a5 5 0 0 1 10 0v3"
+};
+
+export function ActionIcon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d={paths[name]} />
+    </svg>
+  );
+}

@@ -1,0 +1,91 @@
+import type { ProjectDetail } from "./projects";
+
+const defaults = {
+  featured: false,
+  publishedAt: null,
+  updatedAt: null,
+  privacyNote: null,
+  liveUrl: null,
+  repoUrl: null,
+  impact: null,
+  challenge: null,
+  highlights: [],
+  gallery: []
+};
+
+export const fallbackProjects: ProjectDetail[] = [
+  {
+    ...defaults,
+    id: "airestate",
+    slug: "airestate",
+    title: "Airestate",
+    tagline: "Property search on an interactive map.",
+    summary: "I built the search and browsing screens for a US real estate marketplace, with listings from Airtable and locations on Google Maps.",
+    category: "freelance",
+    role: "Freelance Frontend Web Developer",
+    client: "Airestate",
+    period: "March 2024 – June 2024",
+    projectStatus: "live",
+    sortOrder: 1,
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Zustand", "React.js", "Google Maps API", "Airtable API"],
+    coverImage: { url: "/portfolio/airestate.png", alt: "Rental listings plotted on a map of New York City", width: 2200, height: 1388 },
+    liveUrl: "https://airestate.io",
+    overview: "The marketplace lets people search for properties and browse listings by location. I set up the Next.js application and built the property search interface.",
+    solution: "I used Zustand to manage search and browsing state. I brought Webflow components into Next.js, connected listing data from Airtable and plotted properties with the Google Maps API."
+  },
+  {
+    ...defaults,
+    id: "e-procurement",
+    slug: "e-procurement",
+    title: "E-Procurement",
+    tagline: "A purchasing portal for Kangean Energy Indonesia.",
+    summary: "I built the frontend for procurement workflows in Kangean’s ERP system and connected the screens to its internal APIs.",
+    category: "freelance",
+    role: "Freelance Frontend Web Developer",
+    client: "Kangean Energy Indonesia Ltd.",
+    period: "August 2023 – March 2024",
+    projectStatus: "private",
+    sortOrder: 2,
+    techStack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS"],
+    coverImage: { url: "/portfolio/e_procurement_kangean.png", alt: "Kangean sign-in page and tender announcements", width: 3246, height: 2152 },
+    overview: "Kangean’s procurement portal is part of its ERP system. I worked remotely with the team in Jakarta to review the designs against the purchasing workflow.",
+    solution: "I set up the frontend in Next.js and TypeScript, built responsive screens with Tailwind CSS and checked each API contract with the backend team before connecting it."
+  },
+  {
+    ...defaults,
+    id: "erp-inventory",
+    slug: "erp-inventory",
+    title: "ERP Inventory",
+    tagline: "An inventory dashboard for Accelego Kreasi Digital.",
+    summary: "I built the inventory screens that staff use to track incoming and outgoing stock and review pending approvals.",
+    category: "freelance",
+    role: "Freelance Frontend Web Developer",
+    client: "Accelego Kreasi Digital",
+    period: "February 2023 – April 2023",
+    projectStatus: "private",
+    sortOrder: 3,
+    techStack: ["React.js", "Next.js", "Tailwind CSS", "Ant Design"],
+    coverImage: { url: "/portfolio/ysl_inventory_accelego.png", alt: "Inventory dashboard with separate counts for incoming and outgoing stock", width: 3246, height: 2152 },
+    overview: "The dashboard separates stock movements by direction. For each group, staff can see what needs approval and what has already arrived or shipped.",
+    solution: "I set up reusable React components with Ant Design and Tailwind CSS. I reviewed the designs with the team and checked the API responses against the project documentation."
+  },
+  {
+    ...defaults,
+    id: "personal-portfolio",
+    slug: "personal-portfolio",
+    title: "Personal Portfolio",
+    tagline: "The site you’re reading.",
+    summary: "I built this portfolio to keep project screenshots, technical decisions and my work history together.",
+    category: "personal",
+    role: "Frontend Developer",
+    client: null,
+    period: null,
+    projectStatus: "live",
+    sortOrder: 4,
+    techStack: ["Next.js", "React.js", "TypeScript", "Tailwind CSS"],
+    coverImage: { url: "/portfolio/portfolio.png", alt: "Earlier version of my portfolio with a hanging portrait beside the introduction", width: 3246, height: 2152 },
+    liveUrl: "https://www.rencraft.site",
+    overview: "The homepage pairs my CV with selected projects. Each project has a page where I can explain the work and show the interface.",
+    solution: "Next.js reads the portfolio from my CMS. The site keeps a local selection of projects available when the CMS is offline."
+  }
+];

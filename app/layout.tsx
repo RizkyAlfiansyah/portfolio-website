@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, DM_Mono, Instrument_Sans } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -22,19 +23,21 @@ const dmMono = DM_Mono({
   display: "swap"
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rizkyalfiansyah.com";
+const title = "Rizky Alfiansyah | Frontend Developer & AI Integration Specialist";
+const description =
+  "Rizky Alfiansyah, Frontend Developer & AI Integration Specialist in Denpasar, Bali. React and Next.js projects, ERP finance modules and LLM integrations.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: siteUrl,
   title: {
-    default: "Rizky Alfiansyah | Frontend Developer",
+    default: title,
     template: "%s | Rizky Alfiansyah"
   },
-  description:
-    "Portfolio of Rizky Alfiansyah (Ren) — frontend developer specializing in React, Next.js, and TypeScript. Based in Bali, Indonesia. Available for remote collaborations.",
+  description,
   keywords: [
     "Rizky Alfiansyah",
     "Frontend Developer",
+    "AI Integration Specialist",
     "React Developer",
     "Next.js Developer",
     "TypeScript",
@@ -47,17 +50,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "Rizky Alfiansyah | Frontend Developer",
-    description:
-      "Portfolio of Rizky Alfiansyah (Ren) — frontend developer specializing in React, Next.js, and TypeScript. Based in Bali, Indonesia.",
+    title,
+    description,
     siteName: "Rizky Alfiansyah",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Rizky Alfiansyah — Frontend Developer" }]
+    images: [{ url: "/opengraph-image.png", alt: "Rizky Alfiansyah’s portfolio" }]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rizky Alfiansyah | Frontend Developer",
-    description:
-      "Portfolio of Rizky Alfiansyah (Ren) — frontend developer specializing in React, Next.js, and TypeScript.",
+    title,
+    description,
     images: ["/opengraph-image.png"]
   },
   robots: {
@@ -77,14 +78,15 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="id"
+      lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${instrumentSans.variable} ${bebasNeue.variable} ${dmMono.variable}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':true;document.documentElement.classList.toggle('dark',d);if(!t){localStorage.setItem('theme',d?'dark':'light')}}catch(e){}})();`
+            __html: `try{const t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch{}`
           }}
         />
       </head>
