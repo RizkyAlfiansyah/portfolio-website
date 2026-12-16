@@ -5,6 +5,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "media.rencraft.site",
+        pathname: "/cms/**"
+      },
+      {
+        protocol: "https",
         hostname: "cdn.simpleicons.org",
         pathname: "/**"
       },

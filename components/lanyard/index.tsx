@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unknown-property */
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { Canvas, extend, useFrame } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
 import {
@@ -34,20 +35,34 @@ export default function Lanyard({
   className = 'h-screen',
   overflowPadding = 96
 }: LanyardProps) {
-  const [isMobile, setIsMobile] = useState<boolean>(() => typeof window !== 'undefined' && window.innerWidth < 768);
-
+  const [isMobile, setIsMobile] = useState(false);
+  const [interactive, setInteractive] = useState(false);
 
   useEffect(() => {
-    const handleResize = (): void => setIsMobile(window.innerWidth < 768);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canRender = !!document.createElement('canvas').getContext('webgl2');
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      setInteractive(!motion.matches && canRender);
+    };
+    handleResize();
+    motion.addEventListener('change', handleResize);
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      motion.removeEventListener('change', handleResize);
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
 
   return (
-    <div className={`relative z-0 w-full overflow-visible ${className}`}>
-      <div className="absolute overflow-visible" style={{ inset: -overflowPadding }}>
+    <div className={`relative z-0 w-full overflow-clip ${className}`}>
+      {!interactive ? (
+        <Image src="/hero-portraits-illustrations.png" alt="Portrait of Rizky Alfiansyah" fill
+          preload fetchPriority="high" sizes="(min-width: 768px) 40vw, 92vw" className="object-contain" />
+      ) : (
+      <div className="absolute" style={{ inset: -overflowPadding }}>
         <Canvas
-          camera={{ position: isMobile ? [0, 0, 30] : [0, 0, 18], fov }}
+          camera={{ position: isMobile ? [0, 0, 30] : [0, 0, 23], fov }}
           dpr={[1, isMobile ? 1.5 : 2]}
           gl={{ alpha: transparent }}
           onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
@@ -88,6 +103,7 @@ export default function Lanyard({
           </Environment>
         </Canvas>
       </div>
+      )}
     </div>
   );
 }
