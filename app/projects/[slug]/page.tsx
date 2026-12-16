@@ -52,14 +52,14 @@ export default async function ProjectPage({ params }: Props) {
     { title: "The challenge", body: project.challenge },
     { title: "The solution & architecture", body: project.solution },
     { title: "Key highlights", body: highlights.length > 0 && (
-      <ul className="divide-y divide-[var(--band-line-soft)]">
+      <ol className="divide-y divide-[var(--band-line-soft)]">
         {highlights.map((highlight, index) => (
           <li key={index} className="flex gap-5 py-3 first:pt-0">
-            <span className="folio pt-1.5" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <span className="folio shrink-0 whitespace-nowrap pt-1.5" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             {highlight}
           </li>
         ))}
-      </ul>
+      </ol>
     ) },
     { title: "Tech stack", body: techStack.length > 0 && <TechStack items={techStack} /> },
     { title: "Impact", body: project.impact }
