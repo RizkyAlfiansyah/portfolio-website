@@ -12,14 +12,18 @@ export function ManifestoBand() {
         </h2>
         <div className="mt-8 grid gap-5 text-lg leading-relaxed text-[var(--band-muted)] md:grid-cols-2 md:gap-14">
           <p>
-            In DartClip, I send a video transcript to an LLM and turn the timestamps
-            it returns into suggested clips. Editors can review the highlights without
-            scrubbing through the whole recording.
+            I joined Palm Code in May 2023. I design and ship client frontends
+            with React, Next.js, TypeScript and Tailwind CSS. To automate
+            routine tasks, I write prompts, call LLM APIs and parse structured
+            responses. My ERP screens use REST APIs so finance teams can invoice
+            clients, track expenses, run reports and manage transactions.
           </p>
           <p>
-            I design each screen around the task at hand. On WFC Spot, remote workers
-            can filter a map of Bali for cafés with Wi-Fi and power outlets. In Kaffah’s
-            ERP, staff can check how many sessions went into each mentor’s pay.
+            I’ve also worked on education and procurement platforms. In my own app,
+            DartClip, I send a video transcript to an LLM and turn the timestamps
+            it returns into suggested clips. Editors can skip straight to the
+            highlights. I built WFC Spot so remote workers can filter a map of
+            Bali for cafés with Wi-Fi and power outlets.
           </p>
         </div>
       </div>
