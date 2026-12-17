@@ -12,7 +12,7 @@ export function ManifestoBand() {
         </h2>
         <div className="mt-8 grid gap-5 text-lg leading-relaxed text-[var(--band-muted)] md:grid-cols-2 md:gap-14">
           <p>
-            I joined Palm Code in May 2023. I design and ship client frontends
+            I design and ship client frontends
             with React, Next.js, TypeScript and Tailwind CSS. To automate
             routine tasks, I write prompts, call LLM APIs and parse structured
             responses. My ERP screens use REST APIs so finance teams can invoice
