@@ -78,7 +78,7 @@ export default async function ProjectPage({ params }: Props) {
         </nav>
       </header>
       <main id="case-study">
-        <article>
+        <article data-glow={(project.sortOrder - 1) % 4}>
           <header className="shell pb-8 pt-12 md:pb-12 md:pt-20">
             <ProjectMeta project={project} />
             <h1 className="my-6 text-balance font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.94] tracking-[0.01em]">

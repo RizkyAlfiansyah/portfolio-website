@@ -4,56 +4,77 @@
 
 :root {
   color-scheme: light;
-  --bg: #f0ede8;
-  --card: #faf8f5;
-  --ink: #1a1a1a;
-  --muted: #57534e;
-  --line: #1a1a1a;
-  --accent: #e06d2d;
-  --stamp: #1a1a1a;
+  --bg: #F5F6FA;
+  --card: #FFFFFF;
+  --raised: #ECEEF5;
+  --ink: #191A23;
+  --muted: #5A5D6B;
+  --line: #D5D8E3;
+  --soft: rgb(25 26 35 / .14);
+  --accent: #F3C26A;
+  --on-accent: #14151C;
+  --accent-text: #784900;
+  --accent-2: #FF8295;
+  --rose-text: #932441;
+  --green: #235E36;
+  --lilac: #414697;
+  --plum: #68398A;
+  --sky: #135967;
+  --band-cream-bg: var(--bg);
+  --band-ink-bg: var(--raised);
 
-  --band-cream-bg: #f0ede8;
-  --band-cream-surface: #faf8f5;
-  --band-cream-ink: #1a1a1a;
-  --band-cream-muted: #57534e;
-  --band-cream-line: #1a1a1a;
-  --band-cream-line-soft: rgba(26, 26, 26, 0.18);
-  --band-cream-stamp: #1a1a1a;
-
-  --band-ink-bg: #1a1a1a;
-  --band-ink-surface: #252320;
-  --band-ink-ink: #f0ede8;
-  --band-ink-muted: #b5afa8;
-  --band-ink-line: #3a3733;
-  --band-ink-line-soft: rgba(240, 237, 232, 0.18);
-  --band-ink-stamp: #e06d2d;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .08);
+  --shadow-md: 0 10px 34px rgb(0 0 0 / .13);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / .20);
+  --shadow-xl: 0 30px 80px rgb(0 0 0 / .24);
+  --frame: inset 0 0 0 1.5px var(--line), 0 30px 60px -20px rgb(0 0 0 / .23);
+  --ring-bg: 0 0 0 2px var(--bg);
+  --btn-hover: inset 46px 14px 41px -14px var(--accent-2);
+  --btn-press: inset 172px 53px 41px -14px var(--accent-2);
+  --green-halo: #9AEDB130;
+  --peach-halo: #EDAE9A30;
+  --rose-halo: #ED9A9A30;
+  --lilac-halo: #A69AED30;
+  --glow-green: -45px 45px 172px -20px var(--green-halo);
+  --glow-peach: -45px 45px 174px -20px var(--peach-halo);
+  --glow-rose: -45px 45px 172px -20px var(--rose-halo);
+  --glow-lilac: -45px 45px 172px -20px var(--lilac-halo);
 }
 
 :root.dark {
   color-scheme: dark;
-  --bg: #141311;
-  --card: #1c1a17;
-  --ink: #f0ede8;
-  --muted: #a8a29e;
-  --line: #3a3733;
-  --accent: #e06d2d;
-  --stamp: #3a3733;
+  --bg: #14151C;
+  --card: #1E1F29;
+  --raised: #262733;
+  --line: #2E3140;
+  --soft: rgb(255 255 255 / .12);
+  --ink: #F1F1F4;
+  --muted: #9A9CA8;
+  --accent-text: var(--accent);
+  --rose-text: var(--accent-2);
+  --green: #9AD0A0;
+  --lilac: #8B8FF0;
+  --plum: #C79CEB;
+  --sky: #82D3DC;
+  --band-ink-bg: var(--card);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .25);
+  --shadow-md: 0 10px 34px rgb(0 0 0 / .40);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / .60);
+  --shadow-xl: 0 30px 80px rgb(0 0 0 / .73);
+  --frame: inset 0 0 0 1.5px #565869, 0 30px 60px -20px rgb(0 0 0 / .7);
+  --green-halo: #9AEDB187;
+  --peach-halo: #EDAE9A87;
+  --rose-halo: #ED9A9A87;
+  --lilac-halo: #A69AED87;
+}
 
-  --band-cream-bg: #141311;
-  --band-cream-surface: #1c1a17;
-  --band-cream-ink: #f0ede8;
-  --band-cream-muted: #a8a29e;
-  --band-cream-line: #3a3733;
-  --band-cream-line-soft: rgba(240, 237, 232, 0.14);
-  --band-cream-stamp: #3a3733;
-
-  --band-ink-bg: #2b2722;
-  --band-ink-surface: #1b1916;
-  --band-ink-ink: #f0ede8;
-  --band-ink-muted: #b5afa8;
-  --band-ink-line: #4d473f;
-  --band-ink-line-soft: rgba(240, 237, 232, 0.18);
-  --band-ink-stamp: #e06d2d;
+@media (max-width: 640px) {
+  :root {
+    --glow-green: -22px 22px 86px -10px var(--green-halo);
+    --glow-peach: -22px 22px 87px -10px var(--peach-halo);
+    --glow-rose: -22px 22px 86px -10px var(--rose-halo);
+    --glow-lilac: -22px 22px 86px -10px var(--lilac-halo);
+  }
 }
 
 * {
@@ -69,7 +90,9 @@ html:has(#case-study) {
 }
 
 body {
-  @apply bg-base-light text-ink-light font-body antialiased;
+  background: var(--bg);
+  color: var(--ink);
+  @apply font-body antialiased;
   overflow-wrap: anywhere;
 }
 
@@ -97,16 +120,16 @@ a:active, button:active {
 }
 
 .icon-button {
-  border: 2px solid var(--band-ink);
+  border: 2px solid var(--soft);
   color: var(--band-ink);
   background: var(--band-surface);
-  box-shadow: 3px 3px 0 var(--band-stamp);
+  box-shadow: var(--shadow-sm);
   @apply inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center transition-transform;
 }
 
 .icon-button:hover {
   background: var(--accent);
-  color: #1a1a1a;
+  color: var(--on-accent);
   transform: translate(-2px, -2px);
 }
 
@@ -119,6 +142,7 @@ a:active, button:active {
 }
 
 .email-link {
+  color: var(--accent-text);
   @apply inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,8vw,3rem)] underline decoration-accent-light decoration-4 underline-offset-4 hover:bg-accent-light hover:text-ink-light;
 }
 
@@ -140,6 +164,8 @@ a:active, button:active {
 }
 
 .lightbox {
+  box-shadow: var(--shadow-xl);
+  border-color: var(--soft);
   width: 100%;
   height: 100dvh;
   max-width: none;
@@ -167,13 +193,9 @@ html:has(.lightbox[open]) {
   aspect-ratio: 3/4;
 }
 
-.dark body {
-  @apply bg-base-dark text-ink-dark;
-}
-
 ::selection {
-  background: #e06d2d;
-  color: #1a1a1a;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 :focus-visible {
@@ -191,9 +213,9 @@ html:has(.lightbox[open]) {
   left: 1rem;
   z-index: 60;
   background-color: var(--accent);
-  color: #1a1a1a;
-  border: 2px solid #1a1a1a;
-  box-shadow: 4px 4px 0 #1a1a1a;
+  color: var(--on-accent);
+  border: 2px solid var(--soft);
+  box-shadow: var(--shadow-md);
   @apply inline-flex min-h-[44px] items-center px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em];
 }
 
@@ -211,34 +233,25 @@ html:has(.lightbox[open]) {
   padding-right: clamp(1rem, 4vw, 3.5rem);
 }
 
-/* Alternating section bands (Cream / Ink) */
-.band-cream {
+.band-cream, .band-ink {
   --band-bg: var(--band-cream-bg);
-  --band-surface: var(--band-cream-surface);
-  --band-ink: var(--band-cream-ink);
-  --band-muted: var(--band-cream-muted);
-  --band-line: var(--band-cream-line);
-  --band-line-soft: var(--band-cream-line-soft);
-  --band-stamp: var(--band-cream-stamp);
+  --band-surface: var(--card);
+  --band-ink: var(--ink);
+  --band-muted: var(--muted);
+  --band-line: var(--line);
+  --band-line-soft: var(--soft);
   background-color: var(--band-bg);
   color: var(--band-ink);
 }
 
 .band-ink {
   --band-bg: var(--band-ink-bg);
-  --band-surface: var(--band-ink-surface);
-  --band-ink: var(--band-ink-ink);
-  --band-muted: var(--band-ink-muted);
-  --band-line: var(--band-ink-line);
-  --band-line-soft: var(--band-ink-line-soft);
-  --band-stamp: var(--band-ink-stamp);
-  background-color: var(--band-bg);
-  color: var(--band-ink);
 }
 
-.band-ink :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+header.band-cream {
+  background: var(--raised);
+  border-color: var(--soft);
+  box-shadow: var(--shadow-md);
 }
 
 /* Torn paper edge separators & ragged strip rules */
@@ -270,7 +283,6 @@ html:has(.lightbox[open]) {
   pointer-events: none;
 }
 
-/* Hand-drawn orange sticker section label (.lbl) */
 .lbl {
   position: relative;
   isolation: isolate;
@@ -282,7 +294,7 @@ html:has(.lightbox[open]) {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #1a1a1a;
+  color: var(--on-accent);
   margin-bottom: 16px;
 }
 
@@ -294,7 +306,8 @@ html:has(.lightbox[open]) {
   bottom: 0;
   left: -5px;
   z-index: -1;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'><path fill='%23e06d2d' d='M5 12 C2 8 7 6 14 7 C46 9 78 4 114 6 C148 8 182 4 214 6 C227 7 235 6 237 11 C239 16 234 19 238 23 C240 29 235 33 228 33 C196 35 162 31 126 34 C92 36 58 32 28 35 C16 36 8 36 5 31 C2 26 7 23 3 19 C1 16 6 15 5 12 Z'/></svg>") center / 100% 100% no-repeat;
+  background: var(--accent);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'><path d='M5 12 C2 8 7 6 14 7 C46 9 78 4 114 6 C148 8 182 4 214 6 C227 7 235 6 237 11 C239 16 234 19 238 23 C240 29 235 33 228 33 C196 35 162 31 126 34 C92 36 58 32 28 35 C16 36 8 36 5 31 C2 26 7 23 3 19 C1 16 6 15 5 12 Z'/></svg>") center / 100% 100% no-repeat;
   clip-path: inset(0 0 0 0);
 }
 
@@ -364,8 +377,8 @@ html:has(.lightbox[open]) {
 .mani__text .w.mk {
   display: inline-block;
   padding: 0 0.22em;
-  color: #1a1a1a;
-  background-color: #e06d2d;
+  color: var(--on-accent);
+  background-color: var(--accent);
   clip-path: polygon(0 6%, 99% 2%, 100% 94%, 1% 98%);
 }
 
@@ -373,8 +386,8 @@ html:has(.lightbox[open]) {
 .card {
   background-color: var(--band-surface, var(--card));
   color: var(--band-ink, var(--ink));
-  border: 2px solid var(--band-line, var(--line));
-  box-shadow: 4px 4px 0 var(--band-stamp, var(--stamp));
+  border: 2px solid var(--soft);
+  box-shadow: var(--shadow-sm);
   @apply p-5 md:p-6;
 }
 
@@ -382,111 +395,120 @@ html:has(.lightbox[open]) {
   font-size: clamp(2.25rem, 3.6vw, 3.5rem);
 }
 
+.card:hover { box-shadow: var(--shadow-lg); }
+
+[data-glow="1"] { --project-glow: var(--glow-peach); }
+[data-glow="2"] { --project-glow: var(--glow-rose); }
+[data-glow="3"] { --project-glow: var(--glow-lilac); }
+
 .project-frame {
-  border: 2px solid var(--band-line, var(--line));
-  box-shadow: 5px 5px 0 var(--band-stamp, var(--stamp));
+  border: 2px solid var(--soft);
+  box-shadow: var(--frame), var(--project-glow, var(--glow-green));
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .group:hover .project-frame,
 .group:focus-visible .project-frame {
   transform: translate(-3px, -3px);
-  box-shadow: 8px 8px 0 var(--accent);
-  border-color: var(--band-ink, var(--ink));
+  box-shadow: var(--shadow-lg), var(--project-glow, var(--glow-green));
+  border-color: var(--accent);
 }
 
 .group:active .project-frame {
   transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--band-stamp, var(--stamp));
+  box-shadow: var(--shadow-sm);
 }
 
 .stamp-seal {
-  border: 2px solid var(--band-ink, var(--ink));
-  box-shadow: 3px 3px 0 var(--accent);
-  color: var(--band-ink, var(--ink));
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+  color: var(--accent-text);
   @apply hidden flex-col items-start px-3 py-1.5 font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.14em] lg:inline-flex;
 }
 
+.tag {
+  color: var(--tag, var(--rose-text));
+  background-color: color-mix(in srgb, currentColor 13%, var(--band-bg));
+  background-clip: padding-box;
+  border-color: color-mix(in srgb, currentColor 33%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Keep metadata legible where the screenshot glow crosses the text. */
+[data-glow] .folio { color: var(--ink); }
+.folio .tag:last-child { --tag: var(--accent-text); }
+li.tag:nth-child(6n+1) { --tag: var(--green); }
+li.tag:nth-child(6n+2) { --tag: var(--lilac); }
+li.tag:nth-child(6n+3) { --tag: var(--plum); }
+li.tag:nth-child(6n+5) { --tag: var(--sky); }
+li.tag:nth-child(6n) { --tag: var(--accent-text); }
+
 .chip {
-  background-color: var(--band-surface, var(--card));
-  color: var(--band-ink, var(--ink));
-  border: 2px solid var(--band-line, var(--line));
-  box-shadow: 2px 2px 0 var(--band-stamp, var(--stamp));
+  background-color: var(--raised);
+  border: 2px solid var(--soft);
+  box-shadow: var(--shadow-sm);
   @apply inline-flex items-center gap-2 px-3 py-1 font-mono text-xs uppercase tracking-[0.08em];
 }
 
 .chip-action {
   background-color: var(--band-surface, var(--card));
   color: var(--band-ink, var(--ink));
-  border: 2px solid var(--band-ink, var(--ink));
-  box-shadow: 3px 3px 0 var(--band-stamp, var(--stamp));
+  border: 2px solid var(--soft);
+  box-shadow: var(--shadow-sm);
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
   @apply inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-[0.1em];
 }
 
 .chip-action:hover {
   background-color: var(--accent);
-  color: #1a1a1a;
+  color: var(--on-accent);
   border-color: var(--band-ink, var(--ink));
   transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--band-ink, var(--ink));
+  box-shadow: var(--shadow-md);
 }
 
 .hard-btn {
   background-color: var(--accent);
-  color: #1a1a1a;
-  border: 2px solid var(--band-ink, var(--ink));
-  box-shadow: 4px 4px 0 var(--band-stamp, var(--stamp));
+  color: var(--on-accent);
+  border: 2px solid var(--soft);
+  box-shadow: inset 0 0 0 0 transparent, var(--shadow-sm);
   transition: transform 140ms ease, box-shadow 140ms ease;
   @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
 }
 
 .hard-btn:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--band-stamp, var(--stamp));
+  box-shadow: var(--btn-hover);
 }
 
 .hard-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--band-stamp, var(--stamp));
-}
-
-.band-ink .hard-btn {
-  border-color: var(--band-ink);
-  box-shadow: 4px 4px 0 var(--band-ink);
-}
-
-.band-ink .hard-btn:hover {
-  box-shadow: 6px 6px 0 var(--band-ink);
-}
-
-.band-ink .hard-btn:active {
-  box-shadow: 2px 2px 0 var(--band-ink);
+  box-shadow: var(--btn-press);
 }
 
 .hard-btn-ghost {
   background-color: var(--band-surface, var(--card));
   color: var(--band-ink, var(--ink));
-  border: 2px solid var(--band-ink, var(--ink));
-  box-shadow: 4px 4px 0 var(--band-stamp, var(--stamp));
+  border: 2px solid var(--soft);
+  box-shadow: var(--shadow-sm);
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
   @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
 }
 
 .hard-btn-ghost:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--accent);
+  box-shadow: var(--shadow-md);
   border-color: var(--band-ink, var(--ink));
 }
 
 .hard-btn-ghost:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--band-stamp, var(--stamp));
+  box-shadow: var(--shadow-sm);
 }
 
 .link {
-  color: var(--band-ink, var(--ink));
-  @apply inline-flex min-h-[44px] items-center gap-2 font-mono text-sm font-medium underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-[#1a1a1a];
+  color: var(--accent-text);
+  @apply inline-flex min-h-[44px] items-center gap-2 font-mono text-sm font-medium underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-ink-light;
 }
 
 #skills .shell {
@@ -494,7 +516,7 @@ html:has(.lightbox[open]) {
 }
 
 .skills-intro .ttl {
-  color: color-mix(in srgb, var(--accent) 75%, var(--band-ink));
+  color: var(--accent-text);
 }
 
 .skill-grid {
@@ -518,12 +540,14 @@ html:has(.lightbox[open]) {
 
 .skill-tile {
   border-radius: inherit;
-  @apply absolute inset-0 grid place-items-center border border-black/15 bg-white shadow-stamp-sm;
+  box-shadow: var(--shadow-sm);
+  @apply absolute inset-0 grid place-items-center border border-black/15 bg-white;
 }
 
 .skill-cell:is(:hover, :focus) .skill-tile {
   animation: none;
-  @apply border-ink-light shadow-stamp-accent;
+  box-shadow: var(--ring-bg), var(--shadow-md);
+  border-color: var(--accent);
 }
 
 .skill-cell:active .skill-tile {
@@ -531,7 +555,10 @@ html:has(.lightbox[open]) {
 }
 
 .skill-tooltip {
-  @apply absolute bottom-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] border-b-8 border-transparent bg-ink-light bg-clip-padding px-3 py-2 text-sm font-medium text-white dark:bg-base-light dark:text-ink-light;
+  background-color: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--soft), var(--shadow-lg);
+  @apply absolute bottom-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] border-b-8 border-transparent bg-clip-padding px-3 py-2 text-sm font-medium;
 }
 
 .marquee {
@@ -539,10 +566,7 @@ html:has(.lightbox[open]) {
 }
 
 .marquee .icon-button {
-  outline-color: #1a1a1a;
-  --band-ink: #1a1a1a;
-  --band-surface: #faf8f5;
-  --band-stamp: #1a1a1a;
+  outline-color: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

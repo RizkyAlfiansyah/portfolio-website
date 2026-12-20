@@ -230,7 +230,7 @@ export default async function HomePage() {
             {!projects.length && <p>No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
             <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
               {projects.map((project, index) => (
-                <article key={project.slug} className="min-w-0 md:even:translate-y-12">
+                <article key={project.slug} data-glow={(project.sortOrder - 1) % 4} className="min-w-0 md:even:translate-y-12">
                   <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="group block space-y-4">
                     <div className="project-frame relative mb-6 aspect-[16/10] overflow-hidden bg-[var(--band-surface)]">
                       {project.coverImage?.url ? (

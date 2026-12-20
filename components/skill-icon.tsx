@@ -88,7 +88,7 @@ export function SkillIcon({ name, className, monochrome = false }: {
   className: string;
   monochrome?: boolean;
 }) {
-  const { Icon, color } = icons.get(normalize(name)) ?? { Icon: TbCode, color: "#57534e" };
+  const { Icon, color } = icons.get(normalize(name)) ?? { Icon: TbCode, color: "#5A5D6B" };
   const darkTile = Icon === SiJavascript || Icon === SiTanstack || Icon === SiDrizzle;
   return (
     <Icon aria-hidden="true" className={className}
