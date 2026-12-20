@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
+import { onScrollFrame } from "@/components/scroll-frame";
 import { enableSkillDrag } from "@/components/skill-drag";
 import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
@@ -302,26 +303,12 @@ function useSkillLanding() {
       };
     }
 
-    let frame = 0;
     let render: (force?: boolean) => void = () => {};
-    let dirty = false;
-    function resize() {
-      dirty = true;
-      schedule();
-    }
-    function schedule() {
+    const scroll = onScrollFrame(measure, () => {
       hide();
-      if (!frame) frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (dirty) {
-          dirty = false;
-          measure();
-        } else {
-          render();
-          syncCycle();
-        }
-      });
-    }
+      render();
+      syncCycle();
+    });
 
     function measure() {
       if (!root || !hero || !portrait) return;
@@ -429,22 +416,15 @@ function useSkillLanding() {
     pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
     document.addEventListener("visibilitychange", syncCycle);
     measure();
-    let disposed = false;
-    document.fonts.ready.then(() => {
-      if (!disposed && root.isConnected) measure();
-    });
-    window.visualViewport?.addEventListener("resize", resize);
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(scroll.resize);
     observer.observe(root);
     observer.observe(hero);
     observer.observe(portrait);
     hero.addEventListener("pointermove", hover);
     hero.addEventListener("pointerleave", hide);
-    reduced.addEventListener("change", measure);
-    window.addEventListener("scroll", schedule, { passive: true });
+    reduced.addEventListener("change", scroll.resize);
     return () => {
-      disposed = true;
-      window.visualViewport?.removeEventListener("resize", resize);
+      scroll.dispose();
       removeDrag();
       settles.forEach(animation => animation.cancel());
       visibility.disconnect();
@@ -458,9 +438,7 @@ function useSkillLanding() {
       clearTimeout(timer);
       pops.forEach(animation => animation.cancel());
       observer.disconnect();
-      reduced.removeEventListener("change", measure);
-      window.removeEventListener("scroll", schedule);
-      cancelAnimationFrame(frame);
+      reduced.removeEventListener("change", scroll.resize);
       hero.removeEventListener("pointermove", hover);
       hero.removeEventListener("pointerleave", hide);
     };
