@@ -670,10 +670,10 @@ a:is(:hover, :focus-visible) .project-name {
   flex-shrink: 0;
 }
 
-li:nth-child(5n + 2) > .skill-tile, .skill-tile[data-tone="2"] { --face: var(--mint); rotate: 3deg; }
-li:nth-child(5n + 3) > .skill-tile, .skill-tile[data-tone="3"] { --face: var(--accent-2); rotate: -2deg; }
-li:nth-child(5n + 4) > .skill-tile, .skill-tile[data-tone="4"] { --face: var(--cyan); rotate: 4deg; }
-li:nth-child(5n) > .skill-tile, .skill-tile[data-tone="0"] { --face: var(--orchid); rotate: -3deg; }
+:is(li, .sticker-link):nth-child(5n + 2) > .skill-tile, .skill-tile[data-tone="2"] { --face: var(--mint); rotate: 3deg; }
+:is(li, .sticker-link):nth-child(5n + 3) > .skill-tile, .skill-tile[data-tone="3"] { --face: var(--accent-2); rotate: -2deg; }
+:is(li, .sticker-link):nth-child(5n + 4) > .skill-tile, .skill-tile[data-tone="4"] { --face: var(--cyan); rotate: 4deg; }
+:is(li, .sticker-link):nth-child(5n) > .skill-tile, .skill-tile[data-tone="0"] { --face: var(--orchid); rotate: -3deg; }
 
 @media (width < 350px) {
   .skill-cell:nth-child(4n + 1) > .skill-tile { --face: var(--accent); }
@@ -974,7 +974,7 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
 .section-bg:nth-child(even) { --spot: 23% 50%, var(--cyan); }
 .section-bg:nth-child(3n) { --spot: 77% 50%, var(--accent); }
 #experience, #case-study > article { --spot: 26% 50%, var(--mint); }
-#contact, #case-study > footer { --spot: 74% 50%, var(--accent-2); }
+#contact { --spot: 74% 50%, var(--accent-2); }
 
 .section-bg::before, .hero.section-bg::after {
   content: "";

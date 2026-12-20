@@ -140,7 +140,7 @@ export default async function ProjectPage({ params }: Props) {
         </article>
       </main>
       {(navigation.prev || navigation.next) && (
-        <footer className="section-bg">
+        <footer>
           <nav className="shell card-list grid gap-6 py-10 sm:grid-cols-2 md:py-16" aria-label="More projects">
             {(["prev", "next"] as const).map((direction) => {
               const neighbor = navigation[direction];
