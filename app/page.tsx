@@ -6,6 +6,7 @@ import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
+import { SkillIcon } from "@/components/skill-icon";
 import { SkillsMarquee } from "@/components/skills-marquee";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
@@ -248,8 +249,13 @@ export default async function HomePage() {
             {Object.entries(skills).map(([category, items]) => (
               <section key={category} className="grid gap-4 py-6 md:grid-cols-[1fr_1.6fr] md:gap-10">
                 <h3 className="job-title">{category}</h3>
-                <ul className="flex flex-wrap gap-2.5">
-                  {items.map((item) => <li key={item} className="chip">{item}</li>)}
+                <ul className="flex min-w-0 flex-wrap items-start gap-2.5">
+                  {items.map((item) => (
+                    <li key={item} className="chip">
+                      <SkillIcon name={item} />
+                      {item}
+                    </li>
+                  ))}
                 </ul>
               </section>
             ))}
