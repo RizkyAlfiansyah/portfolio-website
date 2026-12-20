@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionIcon } from "@/components/icons";
+import { SectionReveals } from "@/components/section-reveals";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { ProjectGallery } from "@/components/project-gallery";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
@@ -78,6 +79,7 @@ export default async function ProjectPage({ params }: Props) {
         </nav>
       </header>
       <main id="case-study">
+        <SectionReveals />
         <article className="section-bg">
           <div className="shell pb-8 pt-12 md:pb-12 md:pt-20">
             <header className="card">

@@ -293,7 +293,6 @@ html:has(.lightbox[open]) {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  /* Keep the text backed by gold even before the brush wipes in. */
   background: var(--accent) content-box;
   color: var(--on-accent);
   margin-bottom: 16px;
@@ -312,18 +311,6 @@ html:has(.lightbox[open]) {
   clip-path: inset(0 0 0 0);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .lbl.is-armed::before {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  .lbl.is-drawn::before {
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 0.7s cubic-bezier(0.65, 0.05, 0.36, 1);
-  }
-}
-
-/* Display section heading scale (.ttl) & word reveal */
 .ttl {
   font-family: var(--font-display), sans-serif;
   font-weight: 400;
@@ -332,31 +319,6 @@ html:has(.lightbox[open]) {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--band-ink);
-}
-
-.rh-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-
-.rh-word {
-  display: inline-block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rh-armed .rh-word {
-    opacity: 0;
-    transform: translateY(105%);
-  }
-
-  .rh-in .rh-word {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
 }
 
 .mani {
@@ -562,7 +524,35 @@ a:is(:hover, :focus-visible) .project-name {
   }
 }
 
-.skill-cell { box-shadow: none; }
+.skill-cell {
+  box-shadow: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.skill-cell:active { translate: none; }
+
+.skill-grid [data-target] {
+  outline: 3px dashed var(--accent-text);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.skill-grid:has([data-dragging]) .skill-tooltip { display: none; }
+.skill-cell[data-dragging] { cursor: grabbing; touch-action: none; z-index: 10; }
+
+.skill-cell[data-dragging] .skill-tile {
+  translate: var(--drag-x, 0px) var(--drag-y, 0px) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-grid .skill-cell[data-dragging] .skill-tile {
+    transform: rotate(-7deg) scale(1.08) !important;
+    filter: drop-shadow(0 10px 6px rgb(0 0 0 / .26));
+  }
+  .skill-grid .skill-cell[data-dragging] .skill-tile::before { translate: 5px 8px; }
+}
 
 .skill-tile {
   --face: var(--accent);
@@ -725,7 +715,7 @@ a:is(:hover, :focus-visible) .project-name {
     animation-direction: reverse;
   }
 
-  .skill-cell:focus-visible .skill-tile {
+  .skill-grid:not([data-landed]) .skill-cell:focus-visible:not([data-dragging]) .skill-tile {
     translate: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -747,18 +737,6 @@ a:is(:hover, :focus-visible) .project-name {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skills-intro.is-armed :is(h2, h2 + p) {
-    opacity: 0;
-  }
-
-  .skills-intro.is-in h2 span {
-    animation: skill-letter 520ms cubic-bezier(.2, .75, .3, 1) backwards;
-  }
-
-  .skills-intro.is-in h2 + p {
-    animation: skill-subtitle 480ms ease-out 410ms backwards;
-  }
-
   .marquee-track {
     display: flex;
     width: max-content;
@@ -771,46 +749,12 @@ a:is(:hover, :focus-visible) .project-name {
   }
 }
 
-@keyframes skill-letter {
-  from { opacity: 0; transform: translateY(.35em) rotate(-9deg); }
-  60% { opacity: 1; transform: translateY(-.05em) rotate(3deg); }
-  80% { transform: rotate(-1deg); }
-  to { transform: none; }
-}
-
-@keyframes skill-subtitle {
-  from { opacity: 0; transform: translateY(.55em); }
-}
-
-
-@keyframes hover-skill {
-  0%, 50%, 100% { transform: none; }
-  25% { transform: translateY(-4px) rotate(2deg); }
-  75% { transform: translateY(4px) rotate(-2deg); }
-}
-
 @keyframes marquee-scroll {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
     transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* Progressive scroll reveals */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal-hidden {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
-  }
-
-  .reveal-visible {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 

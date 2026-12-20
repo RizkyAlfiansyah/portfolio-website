@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiGithub } from "react-icons/si";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { SectionReveals } from "@/components/section-reveals";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { MobileMenu } from "@/components/mobile-menu";
 import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
-import { SectionLabel, RevealHeading } from "@/components/section-label";
+import { SectionLabel } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
 import { Skills } from "@/components/skills";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
@@ -140,6 +140,7 @@ export default async function HomePage() {
       </header>
 
       <main id="main-content">
+        <SectionReveals />
         <section className="hero band-cream section-bg flex items-center">
           <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
@@ -182,33 +183,31 @@ export default async function HomePage() {
           <div className="shell">
             <div className="text-center">
               <SectionLabel number="03">Career</SectionLabel>
-              <RevealHeading className="ttl">Experience</RevealHeading>
+              <h2 className="ttl">Experience</h2>
             </div>
             <RaggedRule className="mb-10 mt-8" />
             <ol className="card-list grid gap-8 md:grid-cols-2 md:gap-10 md:pb-10">
               {experiences.map((job, index) => (
                 <li key={job.company} className={!index ? "md:col-span-2" : index % 2 ? "" : "md:translate-y-10"}>
-                  <BlurFade>
-                    <article className={index ? "card" : "card grid gap-5 md:grid-cols-[0.9fr_1.35fr] md:gap-10"}>
-                      <div className="space-y-2">
-                        <div className="folio flex flex-wrap items-center gap-3">
-                          <span aria-hidden="true" className="font-display text-3xl">0{index + 1}</span>
-                          {!index && <span className="bg-accent-light px-2 py-1 text-ink-light">Current</span>}
-                          {job.period}
-                        </div>
-                        <h3 className="job-title">{job.role}</h3>
-                        <p className="folio">{job.company}</p>
+                  <article className={index ? "card" : "card grid gap-5 md:grid-cols-[0.9fr_1.35fr] md:gap-10"}>
+                    <div className="space-y-2">
+                      <div className="folio flex flex-wrap items-center gap-3">
+                        <span aria-hidden="true" className="font-display text-3xl">0{index + 1}</span>
+                        {!index && <span className="bg-accent-light px-2 py-1 text-ink-light">Current</span>}
+                        {job.period}
                       </div>
-                      <ul className={`space-y-2.5 text-sm leading-relaxed text-[var(--band-muted)] ${index ? "mt-5 border-t border-[var(--band-line-soft)] pt-4" : "md:border-l md:border-[var(--band-line-soft)] md:pl-8"}`}>
-                        {job.highlights.map((item) => (
-                          <li key={item} className="flex gap-2.5">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light" aria-hidden="true" />
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  </BlurFade>
+                      <h3 className="job-title">{job.role}</h3>
+                      <p className="folio">{job.company}</p>
+                    </div>
+                    <ul className={`space-y-2.5 text-sm leading-relaxed text-[var(--band-muted)] ${index ? "mt-5 border-t border-[var(--band-line-soft)] pt-4" : "md:border-l md:border-[var(--band-line-soft)] md:pl-8"}`}>
+                      {job.highlights.map((item) => (
+                        <li key={item} className="flex gap-2.5">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent-light" aria-hidden="true" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
                 </li>
               ))}
             </ol>
@@ -221,7 +220,7 @@ export default async function HomePage() {
             {background.map((item, index) => (
               <section id={item.id} key={item.id} className="card min-w-0 lg:even:mt-10 lg:last:mt-20">
                 <SectionLabel number={`0${index + 4}`}>{item.label}</SectionLabel>
-                <RevealHeading className="ttl">{item.title}</RevealHeading>
+                <h2 className="ttl">{item.title}</h2>
                 <p className="folio mt-3">{item.period}</p>
                 <RaggedRule className="my-5" />
                 <h3 className="job-title">{item.role}</h3>
@@ -236,7 +235,7 @@ export default async function HomePage() {
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
             <SectionLabel number="07">Portfolio</SectionLabel>
-            <RevealHeading className="ttl">Projects</RevealHeading>
+            <h2 className="ttl">Projects</h2>
             <RaggedRule className="mb-10 mt-8 md:mb-16" />
             {!projects.length && <p className="card">No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
             <div className="card-list grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
@@ -274,7 +273,7 @@ export default async function HomePage() {
           <div className="shell">
             <SectionLabel number="08">Code</SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <RevealHeading className="ttl">GitHub Activity</RevealHeading>
+              <h2 className="ttl">GitHub Activity</h2>
               <a className="link" href={githubUrl} target="_blank" rel="noreferrer">@RizkyAlfiansyah</a>
             </div>
             <RaggedRule className="mb-10 mt-8" />
@@ -286,7 +285,7 @@ export default async function HomePage() {
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
             <SectionLabel number="09">Inquiries</SectionLabel>
-            <RevealHeading className="ttl">Contact</RevealHeading>
+            <h2 className="ttl">Contact</h2>
             <RaggedRule className="my-10" />
             <div className="card flex flex-wrap items-start justify-between gap-10">
               <div className="space-y-4">

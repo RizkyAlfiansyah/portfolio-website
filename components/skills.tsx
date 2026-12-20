@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
+import { enableSkillDrag } from "@/components/skill-drag";
 import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
 import { SectionLabel } from "@/components/section-label";
@@ -51,32 +52,10 @@ const concepts = [
 const cells = Array.from({ length: 48 }, (_, i) => brands.find(([cell]) => cell === i + 1));
 
 function SkillsIntro() {
-  const intro = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = intro.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    el.classList.add("is-armed");
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      el.classList.replace("is-armed", "is-in");
-      observer.disconnect();
-    }, { rootMargin: "0px 0px -48px" });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div ref={intro} className="skills-intro">
+    <div className="skills-intro">
       <SectionLabel number="01">Stack</SectionLabel>
-      <h2 className="ttl" aria-label="Skills">
-        {Array.from("Skills", (letter, i) => (
-          <span key={i} aria-hidden="true" className="inline-block" style={{ animationDelay: `${i * 75}ms` }}>
-            {letter}
-          </span>
-        ))}
-      </h2>
+      <h2 className="ttl">Skills</h2>
       <p className="mt-4 text-[var(--band-muted)] md:text-sm lg:text-xl">Frontend, AI &amp; deployment</p>
     </div>
   );
@@ -112,6 +91,7 @@ function SkillButton({ label, children, className, onClick }: {
       type="button"
       className={`relative ${className}`}
       aria-label={label}
+      aria-describedby={className === "skill-cell" ? "skill-instructions" : undefined}
       onPointerEnter={(event) => { if (event.pointerType !== "touch") show(event.currentTarget); }}
       onPointerLeave={(event) => { if (event.pointerType !== "touch") setCenter(null); }}
       onFocus={(event) => show(event.currentTarget)}
@@ -166,6 +146,7 @@ function heroSpot(source: DOMRect, copy: DOMRect, bounds: DOMRect, room: number,
 
 function useSkillLanding() {
   const [order, setOrder] = useState(cells);
+  const status = useRef<HTMLSpanElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
 
@@ -208,46 +189,69 @@ function useSkillLanding() {
     let boxes: DOMRect[] = [];
     let slide: Animation | undefined;
     const recent: HTMLElement[] = [];
+    const placed = new Set<HTMLElement>();
+    let dragging = false;
+    let settles: Animation[] = [];
+
+    function move(from: number, to: number, dx = 0, dy = 0, manual = false) {
+      if (!root) return;
+      const moving = root.children[from].querySelector<HTMLElement>(".skill-tile")!;
+      const other = root.children[to].querySelector<HTMLElement>(".skill-tile");
+      if (from !== to) {
+        // Keep DOM reading order and cached flight destinations in sync.
+        flushSync(() => setOrder(previous => {
+          const next = previous.slice();
+          [next[from], next[to]] = [next[to], next[from]];
+          return next;
+        }));
+        targets[tiles.indexOf(moving)] = boxes[to];
+        if (other) targets[tiles.indexOf(other)] = boxes[from];
+        if (manual) {
+          placed.add(moving);
+          if (other) placed.add(other);
+        }
+      }
+      if (reduced.matches) return;
+      const x = boxes[from].left - boxes[to].left;
+      const y = boxes[from].top - boxes[to].top;
+      const settle = (tile: HTMLElement, x: number, y: number) => tile.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: `translate(${x / 2}px, ${y / 2 - 8}px) rotate(5deg) scale(1.08)`, offset: .48 },
+        { transform: "translateY(2px) scale(.97)", offset: .86 },
+        { transform: "none" }
+      ], { duration: manual ? 290 : 620, easing: "ease-in-out" });
+      if (!manual) slide = settle(moving, x, y);
+      else {
+        settles = [settle(moving, x + dx, y + dy)];
+        if (other && moving !== other) settles.push(settle(other, -x, -y));
+      }
+    }
 
     function slideIntoBlank() {
       if (!root) return;
       const children = Array.from(root.children);
       const blanks = boxes.map((_, i) => i).filter(i => children[i].tagName === "SPAN");
       const options = tiles.flatMap((tile, index) => {
-        if (recent.includes(tile)) return [];
+        if (placed.has(tile) || recent.includes(tile)) return [];
         const from = targets[index];
         return blanks.flatMap(to => {
           const x = from.left - boxes[to].left;
           const y = from.top - boxes[to].top;
           if (Math.max(Math.abs(x), Math.abs(y)) > from.width * 1.5) return [];
-          return [{ tile, index, to, x, y }];
+          return [{ tile, to }];
         });
       });
       if (!options.length) return;
-      const { tile, index, to, x, y } = options[Math.floor(Math.random() * options.length)];
+      const { tile, to } = options[Math.floor(Math.random() * options.length)];
       const from = children.indexOf(tile.parentElement!);
       recent.unshift(tile);
       recent.length = Math.min(recent.length, 3);
 
-      // Move the keyed button in reading order. Only its face travels, leaving
-      // the empty cell outlines fixed and the next flight aimed at the new box.
-      flushSync(() => setOrder(previous => {
-        const next = previous.slice();
-        next[to] = next[from];
-        next[from] = undefined;
-        return next;
-      }));
-      targets[index] = boxes[to];
-      slide = tile.animate([
-        { transform: `translate(${x}px, ${y}px)` },
-        { transform: `translate(${x / 2}px, ${y / 2 - 8}px) rotate(5deg) scale(1.08)`, offset: .48 },
-        { transform: "translateY(2px) scale(.97)", offset: .86 },
-        { transform: "none" }
-      ], { duration: 620, easing: "ease-in-out" });
+      move(from, to);
     }
 
     function mode() {
-      if (document.hidden || reduced.matches || root?.closest('[data-paused="true"]')) return;
+      if (dragging || document.hidden || reduced.matches || root?.closest('[data-paused="true"]')) return;
       if (visible && scrollY <= 0 && batch) return "hero";
       if (gridVisible && landed && !interacting && !root?.matches(":focus-within") && tiles.length > 1) return "grid";
     }
@@ -317,7 +321,11 @@ function useSkillLanding() {
     function measure() {
       if (!root || !hero || !portrait) return;
       hide();
+      const children = Array.from(root.children);
+      boxes = children.map(child => child.getBoundingClientRect());
+      targets = tiles.map(tile => boxes[children.indexOf(tile.parentElement!)]);
       if (reduced.matches) {
+        settles.forEach(animation => animation.cancel());
         syncCycle();
         render = () => {};
         tiles.forEach(tile => {
@@ -338,16 +346,15 @@ function useSkillLanding() {
       const section = root.closest("section")!;
       const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
       const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
-      const children = Array.from(root.children);
-      boxes = children.map(child => child.getBoundingClientRect());
-      targets = tiles.map(tile => boxes[children.indexOf(tile.parentElement!)]);
       let last = -1;
       render = (force = false) => {
         const progress = clamp((scrollY - start) / distance);
         const early = clamp(scrollY / (start + distance));
         if (!force && early === last) return;
         last = early;
+        if (landed && early < 1) settles.forEach(animation => animation.cancel());
         landed = early === 1;
+        root.toggleAttribute("data-landed", landed);
         queue.forEach((index, i) => {
           const tile = tiles[index];
           const target = targets[index];
@@ -377,6 +384,12 @@ function useSkillLanding() {
       syncCycle();
       root.setAttribute("data-ready", "");
     }
+
+    const removeDrag = enableSkillDrag(root, status.current!, () => reduced.matches || landed, active => {
+      dragging = active;
+      if (active) settles.forEach(animation => animation.cancel());
+      syncCycle();
+    }, ({ from, to, dx, dy }) => move(from, to, dx, dy, true));
 
     const visibility = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -414,6 +427,8 @@ function useSkillLanding() {
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
       window.visualViewport?.removeEventListener("resize", resize);
+      removeDrag();
+      settles.forEach(animation => animation.cancel());
       visibility.disconnect();
       root.removeEventListener("pointerenter", enter);
       root.removeEventListener("pointerleave", leave);
@@ -432,15 +447,20 @@ function useSkillLanding() {
       hero.removeEventListener("pointerleave", hide);
     };
   }, []);
-  return { grid, tooltip, order };
+  return { grid, tooltip, order, status };
 }
 
 export function Skills() {
   const [paused, setPaused] = useState(false);
-  const { grid, tooltip, order } = useSkillLanding();
+  const { grid, tooltip, order, status } = useSkillLanding();
 
   return (
     <section tabIndex={-1} id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
+      <span id="skill-instructions" className="sr-only">
+        Drag to move, or hold on touch. Press Space or Enter to pick up and drop.
+        Use arrow keys to choose a cell. Escape cancels.
+      </span>
+      <span ref={status} className="sr-only" role="status" aria-live="polite" aria-atomic="true" />
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
