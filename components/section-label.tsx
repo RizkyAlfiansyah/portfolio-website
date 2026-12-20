@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LabelSticker } from "./stickers";
 import { cn } from "@/lib/utils";
 
 interface SectionLabelProps {
@@ -80,6 +81,7 @@ export function SectionLabel({ number, children, className }: SectionLabelProps)
     <p ref={ref} className={cn("lbl", className)}>
       <span className="mr-1.5">{number} /</span>
       <span>{children}</span>
+      <LabelSticker number={number} />
     </p>
   );
 }

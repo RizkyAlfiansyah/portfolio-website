@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
 import { SectionLabel } from "@/components/section-label";
@@ -36,10 +37,15 @@ const brands: [cell: number, name: string, category: string][] = [
 ];
 
 const concepts = [
-  "LLM API Integration", "Prompt Engineering", "Structured Response Parsing",
-  "AI-Assisted Workflow Automation", "Zustand", "RESTful API Integration",
-  "Responsive Web Design", "UI/UX Design Validation"
-];
+  ["LLM API Integration", TbMessage],
+  ["Prompt Engineering", TbPrompt],
+  ["Structured Response Parsing", TbBraces],
+  ["AI-Assisted Workflow Automation", TbAutomation],
+  ["Zustand", TbLayersIntersect],
+  ["RESTful API Integration", TbApi],
+  ["Responsive Web Design", TbDeviceMobile],
+  ["UI/UX Design Validation", TbPencilCheck]
+] as const;
 
 const cells = Array.from({ length: 48 }, (_, i) => brands.find(([cell]) => cell === i + 1));
 
@@ -144,7 +150,7 @@ export function Skills() {
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
                   <span className="skill-tile" style={{ animationDelay: `-${cell * 2.7}s` }}>
-                    <SkillIcon name={name} className="size-3/5" />
+                    <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>
               );
@@ -157,8 +163,9 @@ export function Skills() {
             <div className="marquee-track">
               {[0, 1].map((copy) => (
                 <ul key={copy} role="list" aria-hidden={copy === 1} className="flex flex-wrap gap-y-2 text-xl motion-reduce:last:hidden md:text-2xl">
-                  {concepts.map((name) => (
-                    <li key={name} className="flex items-center gap-3 pr-3 before:size-1.5 before:shrink-0 before:bg-current md:gap-5 md:pr-5">
+                  {concepts.map(([name, Icon]) => (
+                    <li key={name} className="flex items-center gap-3 pr-3 md:gap-5 md:pr-5">
+                      <span className="skill-tile"><Icon aria-hidden="true" className="size-3/5" /></span>
                       {name}
                     </li>
                   ))}
