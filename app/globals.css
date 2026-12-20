@@ -248,6 +248,10 @@ html:has(.lightbox[open]) {
   --band-bg: var(--band-ink-bg);
 }
 
+.dark .band-ink {
+  --band-surface: var(--raised);
+}
+
 header.band-cream {
   background: var(--raised);
   border-color: var(--soft);
@@ -294,6 +298,8 @@ header.band-cream {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  /* Keep the text backed by gold even before the brush wipes in. */
+  background: var(--accent) content-box;
   color: var(--on-accent);
   margin-bottom: 16px;
 }
@@ -302,7 +308,7 @@ header.band-cream {
   content: "";
   position: absolute;
   top: 0;
-  right: -5px;
+  right: -8px;
   bottom: 0;
   left: -5px;
   z-index: -1;
@@ -395,28 +401,31 @@ header.band-cream {
   font-size: clamp(2.25rem, 3.6vw, 3.5rem);
 }
 
-.card:hover { box-shadow: var(--shadow-lg); }
-
 [data-glow="1"] { --project-glow: var(--glow-peach); }
 [data-glow="2"] { --project-glow: var(--glow-rose); }
 [data-glow="3"] { --project-glow: var(--glow-lilac); }
 
 .project-frame {
   border: 2px solid var(--soft);
-  box-shadow: var(--frame), var(--project-glow, var(--glow-green));
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  --interaction-shadow: 0 0 transparent;
+  box-shadow: var(--frame), var(--interaction-shadow);
+  transition: transform 160ms ease;
+}
+
+#projects .project-frame {
+  box-shadow: var(--frame), var(--interaction-shadow), var(--project-glow, var(--glow-green));
 }
 
 .group:hover .project-frame,
 .group:focus-visible .project-frame {
   transform: translate(-3px, -3px);
-  box-shadow: var(--shadow-lg), var(--project-glow, var(--glow-green));
+  --interaction-shadow: var(--shadow-lg);
   border-color: var(--accent);
 }
 
 .group:active .project-frame {
   transform: translate(1px, 1px);
-  box-shadow: var(--shadow-sm);
+  --interaction-shadow: var(--shadow-sm);
 }
 
 .stamp-seal {
@@ -435,7 +444,7 @@ header.band-cream {
 }
 
 /* Keep metadata legible where the screenshot glow crosses the text. */
-[data-glow] .folio { color: var(--ink); }
+#projects .folio { color: var(--ink); }
 .folio .tag:last-child { --tag: var(--accent-text); }
 li.tag:nth-child(6n+1) { --tag: var(--green); }
 li.tag:nth-child(6n+2) { --tag: var(--lilac); }

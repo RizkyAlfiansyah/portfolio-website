@@ -5,7 +5,7 @@ import { SkillIcon } from "@/components/skill-icon";
 export function ProjectMeta({ project }: { project: ProjectSummary }) {
   return (
     <div className="folio flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span className="tag -mx-[5px] border px-1 py-1">{project.category}</span>
+      <span className="tag border">{project.category}</span>
       {project.period && <span>{project.period}</span>}
       <span className="tag inline-flex items-center gap-1.5 border px-2 py-1">
         {project.projectStatus === "private" && <ActionIcon name="lock" />}
