@@ -6,7 +6,6 @@ import { ActionIcon } from "@/components/icons";
 export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resumeUrl: string }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
@@ -23,20 +22,21 @@ export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resume
       return rect && rect.top <= innerHeight / 3 && rect.bottom > innerHeight / 3;
     });
     setCurrent(atEnd ? "Contact" : active ?? "");
-    panel.current?.showModal();
-    setOpen(true);
+    if (!panel.current) return;
+    panel.current.returnValue = "";
+    panel.current.showModal();
   }
 
   return (
     <div className="flex md:hidden">
       <button ref={trigger} type="button" className="icon-button" onClick={show}
-        aria-label="Open menu" title="Open menu" aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog">
-        <ActionIcon name={open ? "close" : "menu"} />
+        aria-label="Open menu" title="Open menu" aria-controls="mobile-menu" aria-haspopup="dialog">
+        <ActionIcon name="menu" />
       </button>
       <dialog id="mobile-menu" ref={panel} className="mobile-menu card" aria-labelledby="menu-title"
-        onClose={() => {
-          setOpen(false);
-          trigger.current?.focus({ preventScroll: true });
+        onClose={event => {
+          const section = document.getElementById(event.currentTarget.returnValue);
+          (section ?? trigger.current)?.focus({ preventScroll: true });
         }}
         onClick={event => {
           if (event.target !== event.currentTarget) return;
@@ -63,7 +63,7 @@ export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resume
         </div>
         <nav aria-label="Primary" className="my-8">
           {sections.map(name => (
-            <a key={name} href={`#${name.toLowerCase()}`} onClick={() => panel.current?.close()}
+            <a key={name} href={`#${name.toLowerCase()}`} onClick={() => panel.current?.close(name.toLowerCase())}
               aria-current={current === name ? "location" : undefined}
               className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-display text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
               {name}

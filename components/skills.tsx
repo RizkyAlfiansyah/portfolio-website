@@ -135,46 +135,33 @@ function SkillButton({ label, children, className, onClick }: {
   );
 }
 
-// Grid cell, fractional position in the portrait column, tilt and relative size.
-const orbit: Record<number, [number, number, number, number]> = {
-  2: [.2, .04, -15, 1],
-  9: [.01, .12, 11, .75],
-  11: [.15, .24, -10, .9],
-  12: [.01, .33, 14, .8],
-  17: [.14, .43, -11, .95],
-  19: [.01, .54, 9, .7],
-  26: [.14, .63, 12, .85],
-  27: [.02, .74, -9, .76],
-  33: [.17, .83, -12, .93],
-  36: [.03, .95, 10, .74],
-  42: [.29, .98, 8, .78],
-  6: [.79, .04, 12, .94],
-  5: [.98, .1, -9, .8],
-  15: [.86, .22, 11, .8],
-  20: [.99, .31, -14, .71],
-  22: [.86, .42, -9, .88],
-  23: [.99, .51, 12, .76],
-  29: [.845, .62, 9, .78],
-  32: [.98, .73, -10, .92],
-  39: [.84, .81, 13, .85],
-  47: [.96, .94, -13, .76],
-  45: [.73, .97, 12, .84]
-};
-
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-// Coordinates in the open bands above and below the text column.
-const upper: Record<number, [number, number]> = {
-  2: [.09, .62], 9: [.31, .36], 11: [.56, .66], 12: [.82, .39]
-};
-const lower: Record<number, [number, number]> = {
-  17: [.12, .45], 19: [.29, .72], 26: [.5, .36], 27: [.73, .66], 33: [.92, .4]
-};
-const rightSide: Record<number, number> = {
-  5: .04, 20: .21, 22: .36, 23: .51, 32: .67, 39: .83, 47: .99
-};
+// Each slot is independent of the skill currently visiting it.
+function heroSlots(source: DOMRect, copy: DOMRect, bounds: DOMRect, mobile: boolean) {
+  const room = copy.top - bounds.top - document.querySelector("header")!.getBoundingClientRect().bottom;
+  const spread = !mobile && room > 125;
+  const size = Math.min(source.height * .15, source.width * .155);
+  const slot = (x: number, y: number, tilt: number, ratio: number, via?: number) =>
+    ({ x, y, tilt, size: size * ratio, via });
+  const near = (x: number, y: number, tilt: number, ratio: number) =>
+    slot(source.left + source.width * x, source.top + source.height * y, tilt, ratio);
+  const slots = [
+    spread ? slot(copy.left + copy.width * .24, copy.top - room * .46, -13, .95, source.left + source.width * .05)
+      : near(.14, .13, -13, .95),
+    near(.89, .27, 12, .84),
+    spread ? slot(copy.left + copy.width * .62, copy.bottom + (bounds.bottom - copy.bottom) * .54, 11, .89)
+      : near(.14, .81, 11, .89),
+    near(.87, .78, -12, 1),
+    near(.09, .48, -9, .8)
+  ];
+  if (!mobile) {
+    slots.push(near(.76, .035, 9, .78), near(.28, .94, -10, .86));
+  }
+  return slots;
+}
 
 function useSkillLanding() {
   const grid = useRef<HTMLDivElement>(null);
@@ -205,13 +192,61 @@ function useSkillLanding() {
       }
       hide();
     };
+    // Deal the real grid faces into stacks, preserving the order on resize.
+    let stacks: number[][] = [];
+    let nextSlot = 0;
+    let visible = false;
+    let timer = 0;
+    let pop: Animation | undefined;
+    const canCycle = () => visible && !document.hidden && !reduced.matches && scrollY <= 0 &&
+      !root.closest('[data-paused="true"]');
+    function syncCycle() {
+      if (!canCycle()) {
+        clearTimeout(timer);
+        timer = 0;
+        pop?.cancel();
+        return;
+      }
+      if (timer || !stacks.length) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (!canCycle()) return;
+        const stack = stacks[nextSlot];
+        nextSlot = (nextSlot + 1) % stacks.length;
+        const outgoing = tiles[stack[0]];
+        stack.push(stack.shift()!);
+        const incoming = tiles[stack[0]];
+        if (label && !label.hidden && label.textContent === outgoing.dataset.name) {
+          label.textContent = incoming.dataset.name!;
+        }
+        render(true);
+        pop = incoming.animate([
+          { scale: ".55", rotate: "-14deg", opacity: .3 },
+          { scale: "1.12", rotate: "4deg", opacity: 1, offset: .68 },
+          { scale: "1" }
+        ], { duration: 310, easing: "ease-out" });
+        syncCycle();
+      }, 3200 / stacks.length);
+    }
+
     let frame = 0;
-    let render = () => {};
+    let render: (force?: boolean) => void = () => {};
+    let dirty = false;
+    function resize() {
+      dirty = true;
+      schedule();
+    }
     function schedule() {
       hide();
       if (!frame) frame = requestAnimationFrame(() => {
         frame = 0;
-        render();
+        if (dirty) {
+          dirty = false;
+          measure();
+        } else {
+          render();
+          syncCycle();
+        }
       });
     }
 
@@ -219,6 +254,7 @@ function useSkillLanding() {
       if (!root || !hero || !portrait) return;
       hide();
       if (reduced.matches) {
+        syncCycle();
         render = () => {};
         tiles.forEach(tile => {
           tile.removeAttribute("style");
@@ -231,100 +267,71 @@ function useSkillLanding() {
       const source = portrait.getBoundingClientRect();
       const bounds = hero.getBoundingClientRect();
       const copy = portrait.previousElementSibling!.getBoundingClientRect();
-      const bar = document.querySelector("header")!.getBoundingClientRect();
-      const room = copy.top - bounds.top - bar.bottom;
-      const scatter = !mobile && room > 125;
-      const size = Math.min(source.height * (scatter ? .14 : .12), source.width * (scatter ? .155 : .125));
+      const slots = heroSlots(source, copy, bounds, mobile);
+      const count = Math.min(slots.length, tiles.length);
+      if (stacks.length !== count) {
+        stacks = Array.from({ length: count }, () => []);
+        tiles.forEach((_, index) => stacks[index % count].push(index));
+        nextSlot = 0;
+      }
       const top = root.getBoundingClientRect().top + scrollY;
       const start = Math.max(0, top - innerHeight - (mobile ? 150 : 0));
       const section = root.closest("section")!;
       const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
       const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
-      const paths = tiles.map(tile => {
-        const target = tile.parentElement!.getBoundingClientRect();
-        const cell = Number(tile.dataset.cell);
-        const [x, y, tilt, ratio] = orbit[cell];
-        const inset = mobile ? size * .27 : 0;
-        let fromX = source.left + inset + (source.width - 2 * inset) * x;
-        let fromY = source.top + source.height * y;
-        let via: number | undefined;
-        if (scatter) {
-          const band = upper[cell] ?? lower[cell];
-          if (cell === 19 && copy.left > 155) {
-            fromX = copy.left * .41;
-            fromY = copy.top + copy.height * .58;
-          } else if (band) {
-            const [u, v] = band;
-            fromX = 30 + (copy.right - 30) * u;
-            if (upper[cell]) {
-              fromY = copy.top - room * (1 - v);
-              via = source.left + source.width * (.02 + u * .11);
-            } else {
-              fromY = copy.bottom + (bounds.bottom - copy.bottom) * v;
-            }
-          } else if (cell === 15 || cell === 29 || cell === 36) {
-            fromX = source.left + source.width * (cell === 29 ? .02 : .14);
-            fromY = source.top + source.height * (cell === 15 ? .11 : cell === 29 ? .49 : .79);
-          } else if (cell in rightSide) {
-            fromY = source.top + source.height * rightSide[cell];
-            if (x > .9) fromX += (bounds.right - source.right - 38) * (.45 + y * .4);
-          } else if (y < .1 || y > .9) {
-            fromY += (y < .1 ? -1 : 1) * (room - 110) * .42;
-          }
-        } else if (mobile && source.width >= 320 && (cell === 5 || cell === 6)) {
-          fromY = source.top - 45;
-          fromX = source.right - (cell === 5 ? 10 : 64);
-        } else if (mobile && cell === 39 && source.width >= 320) {
-          fromX = source.right - 42;
-          fromY = source.top + 15;
-        } else if (mobile && cell === 47) {
-          fromX = source.right - 70;
-          fromY = source.bottom - 12;
-        } else if (mobile && cell === 45) {
-          fromX = source.left + source.width * .61;
-          fromY = source.bottom - 9;
-        }
-        const targetX = target.left + target.width / 2;
-        return {
-          tile, tilt,
-          dx: fromX - targetX,
-          dy: fromY - target.top - target.height / 2,
-          via: via === undefined ? undefined : via - targetX,
-          scale: size * ratio / (target.width - 5),
-          delay: via === undefined ? (1 - y) * .21 + (x > .5 ? .04 : 0) : (1 - upper[cell][0]) * .07
-        };
-      });
-
+      const targets = tiles.map(tile => tile.parentElement!.getBoundingClientRect());
       let last = -1;
-      render = () => {
+      render = (force = false) => {
         const progress = clamp((scrollY - start) / distance);
         const early = clamp(scrollY / (start + distance));
-        if (early === last) return;
+        if (!force && early === last) return;
         last = early;
-        for (const path of paths) {
-          const { tile, delay, via } = path;
-          const routed = via !== undefined;
-          const t = routed ? clamp((early - delay) / .93) : clamp((progress - delay) / .75);
-          tile.toggleAttribute("data-floating", t === 0);
-          const left = (1 - t) ** 2;
-          // Upper stickers pass through the gap between the copy and portrait.
-          const down = routed ? clamp((t - .18) / .82) : t;
-          const across = routed ? clamp((down - .52) / .48) : clamp((down - .34) / .66);
-          const dx = routed ? path.dx + (via - path.dx) * clamp(t / .18) : path.dx;
-          const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
-          tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - down * down) * (1 - down)}px`;
-          tile.style.transform = `rotate(${path.tilt * left}deg) scale(${path.scale + (1 - path.scale) * t + settle})`;
-        }
+        stacks.forEach((stack, position) => {
+          const { x, y, tilt, size, via } = slots[position];
+          const delay = (1 - clamp((y - source.top) / source.height)) * .08;
+          stack.forEach((index, depth) => {
+            const tile = tiles[index];
+            const target = targets[index];
+            const t = via === undefined
+              ? clamp((progress - delay - depth * .09) / (mobile ? .56 : .65))
+              : clamp((early - depth * .055) / .83);
+            const floating = depth === 0 && t === 0;
+            tile.toggleAttribute("data-floating", floating);
+            tile.style.willChange = floating || (t > 0 && t < 1) ? "transform" : "";
+            tile.style.opacity = depth === 0 ? "1" : String(clamp(t * 18));
+            tile.style.zIndex = t < 1 ? String(stack.length + 1 - depth) : "";
+            // Route the upper sticker around the copy before descending.
+            const down = via === undefined ? t : clamp((t - .18) / .82);
+            const across = clamp((down - .52) / .48);
+            const fromX = via === undefined ? x : x + (via - x) * clamp(t / .18);
+            const dx = fromX - target.left - target.width / 2;
+            const dy = y - target.top - target.height / 2;
+            const scale = size / (target.width - 5);
+            const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
+            tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${dy * (1 - down * down) * (1 - down)}px`;
+            tile.style.transform = `rotate(${tilt * (1 - t) ** 2}deg) scale(${scale + (1 - scale) * t + settle})`;
+          });
+        });
       };
       render();
+      syncCycle();
       root.setAttribute("data-ready", "");
     }
 
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncCycle();
+    });
+    visibility.observe(hero);
+    const pause = new MutationObserver(syncCycle);
+    pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
+    document.addEventListener("visibilitychange", syncCycle);
     measure();
     document.fonts.ready.then(() => {
       if (root.isConnected) measure();
     });
-    const observer = new ResizeObserver(measure);
+    window.visualViewport?.addEventListener("resize", resize);
+    const observer = new ResizeObserver(resize);
     observer.observe(root);
     observer.observe(hero);
     observer.observe(portrait);
@@ -333,6 +340,12 @@ function useSkillLanding() {
     reduced.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
+      window.visualViewport?.removeEventListener("resize", resize);
+      visibility.disconnect();
+      pause.disconnect();
+      document.removeEventListener("visibilitychange", syncCycle);
+      clearTimeout(timer);
+      pop?.cancel();
       observer.disconnect();
       reduced.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
@@ -349,7 +362,7 @@ export function Skills() {
   const { grid, tooltip } = useSkillLanding();
 
   return (
-    <section id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
+    <section tabIndex={-1} id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
@@ -357,10 +370,10 @@ export function Skills() {
           <div className="skill-grid" ref={grid}>
             {cells.map((brand, i) => {
               if (!brand) return <span key={i} aria-hidden="true" />;
-              const [cell, name, category] = brand;
+              const [, name, category] = brand;
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span aria-hidden="true" data-cell={cell} data-name={name} className="skill-tile">
+                  <span aria-hidden="true" data-name={name} className="skill-tile">
                     <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>

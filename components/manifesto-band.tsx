@@ -1,10 +1,8 @@
 import { SectionLabel } from "@/components/section-label";
-import { Tear } from "@/components/tear";
 
 export function ManifestoBand() {
   return (
     <section id="manifesto" aria-labelledby="manifesto-heading" className="mani band-ink section-bg">
-      <Tear position="top" fill="var(--band-cream-bg)" />
       <div className="shell">
         <div className="card">
           <SectionLabel number="02">About</SectionLabel>
@@ -29,7 +27,6 @@ export function ManifestoBand() {
           </div>
         </div>
       </div>
-      <Tear position="bottom" fill="var(--band-cream-bg)" />
     </section>
   );
 }

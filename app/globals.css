@@ -245,26 +245,6 @@ html:has(.lightbox[open]) {
   --band-surface: var(--raised);
 }
 
-/* Torn paper edge separators & ragged strip rules */
-.tear {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: clamp(40px, 6vw, 90px);
-  pointer-events: none;
-  display: block;
-  z-index: 3;
-}
-
-.tear--top {
-  top: -1px;
-}
-
-.tear--bot {
-  bottom: -1px;
-  transform: scaleY(-1);
-}
-
 .ragged-rule {
   display: block;
   width: 100%;
@@ -647,6 +627,13 @@ a:is(:hover, :focus-visible) .project-name {
 
 @media (width < 768px) {
   .contact-actions { padding-right: calc(32px + env(safe-area-inset-right)); }
+  #top footer .shell { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+}
+
+@media (width < 1400px) {
+  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  #projects .card ul { padding-right: calc(48px + env(safe-area-inset-right)); }
+  #skills .marquee { margin-right: calc(64px + env(safe-area-inset-right)); }
 }
 
 .marquee-track .skill-tile {
@@ -689,23 +676,22 @@ a:is(:hover, :focus-visible) .project-name {
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .skill-grid:not([data-ready]) .skill-tile { opacity: 0; }
+  /* Fail open if hydration never finishes. */
+  .skill-grid:not([data-ready]) { animation: wait-for-grid 1.5s step-end; }
+  @keyframes wait-for-grid { from { opacity: 0; } to { opacity: 1; } }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .skill-tile[data-floating] {
-    filter: drop-shadow(0 10px 9px rgb(0 0 0 / .2));
-    animation: hover-skill 4.8s ease-in-out infinite;
-    animation-composition: add;
+    filter: drop-shadow(0 6px 5px rgb(0 0 0 / .18));
+    @supports (animation-composition: add) {
+      animation: hover-skill 4.8s ease-in-out infinite;
+      animation-composition: add;
+    }
   }
 
   .skill-cell:nth-child(even) .skill-tile[data-floating] {
     animation-direction: reverse;
-  }
-
-  .skill-cell:is(:nth-child(9), :nth-child(19), :nth-child(20), :nth-child(36)) .skill-tile[data-floating] {
-    filter: drop-shadow(0 6px 5px rgb(0 0 0 / .15)) blur(.65px);
-    animation-duration: 6.2s;
   }
 
   .skill-cell:focus-visible .skill-tile {

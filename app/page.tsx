@@ -5,7 +5,7 @@ import { BlurFade } from "@/components/magicui/blur-fade";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { MobileMenu } from "@/components/mobile-menu";
 import { GithubActivity } from "@/components/github-activity";
-import { Tear, RaggedRule } from "@/components/tear";
+import { RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
 import { Skills } from "@/components/skills";
@@ -178,7 +178,7 @@ export default async function HomePage() {
 
         <ManifestoBand />
 
-        <section id="experience" className="band-cream section-bg py-16 md:py-28">
+        <section tabIndex={-1} id="experience" className="band-cream section-bg py-16 md:py-28">
           <div className="shell">
             <div className="text-center">
               <SectionLabel number="03">Career</SectionLabel>
@@ -215,8 +215,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="band-ink section-bg py-20 md:py-36">
-          <Tear position="top" fill="var(--band-cream-bg)" />
+        <div className="band-ink section-bg pt-16 md:pt-28">
           <div className="shell card-list grid items-start gap-8 lg:grid-cols-3 lg:gap-10">
             {background.map((item, index) => (
               <section id={item.id} key={item.id} className="card min-w-0 lg:even:mt-10 lg:last:mt-20">
@@ -230,11 +229,9 @@ export default async function HomePage() {
               </section>
             ))}
           </div>
-          <Tear position="bottom" fill="var(--band-cream-bg)" />
         </div>
 
-        <section id="projects" className="band-ink section-bg py-20 md:py-36">
-          <Tear position="top" fill="var(--band-cream-bg)" />
+        <section tabIndex={-1} id="projects" className="band-ink section-bg py-16 md:py-28">
           <div className="shell">
             <SectionLabel number="07">Portfolio</SectionLabel>
             <RevealHeading className="ttl">Projects</RevealHeading>
@@ -268,7 +265,6 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          <Tear position="bottom" fill="var(--band-cream-bg)" />
         </section>
 
         <section id="github" className="band-cream section-bg py-16 md:py-28">
@@ -283,8 +279,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="contact" className="band-ink section-bg py-20 md:py-36">
-          <Tear position="top" fill="var(--band-cream-bg)" />
+        <section tabIndex={-1} id="contact" className="band-ink section-bg py-16 md:py-28">
           <div className="shell">
             <SectionLabel number="09">Inquiries</SectionLabel>
             <RevealHeading className="ttl">Contact</RevealHeading>
@@ -312,7 +307,6 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-          <Tear position="bottom" fill="var(--band-cream-bg)" />
         </section>
       </main>
 

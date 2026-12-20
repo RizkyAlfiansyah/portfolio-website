@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { ActionIcon } from "@/components/icons";
-import { Tear } from "@/components/tear";
 
 export default function ProjectNotFound() {
   return (
     <main className="band-cream grid min-h-svh items-center">
       <div className="band-ink section-bg py-24 md:py-36">
-        <Tear position="top" fill="var(--band-cream-bg)" />
         <div className="shell">
           <div className="card">
             <span className="folio">Portfolio / 404</span>
@@ -17,7 +15,6 @@ export default function ProjectNotFound() {
             </Link>
           </div>
         </div>
-        <Tear position="bottom" fill="var(--band-cream-bg)" />
       </div>
     </main>
   );
