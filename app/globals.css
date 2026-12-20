@@ -814,11 +814,6 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / .13));
 }
 
-/* Reserve one-finger movement for the card while keeping pinch zoom available. */
-.hero canvas {
-  touch-action: pinch-zoom;
-}
-
 .floaters {
   position: absolute;
   inset: 0;
