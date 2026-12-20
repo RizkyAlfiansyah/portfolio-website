@@ -145,8 +145,9 @@ export default async function HomePage() {
                 <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">Forward Deployed Engineer</span>
               </p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
-                I’m Ren, based in Bali. I build and deploy AI products with React and Next.js.
-                In DartClip, I use an LLM to find highlights in long videos.
+                I’m Ren, based in Bali. I’ve spent 4+ years building web products with React,
+                Next.js and TypeScript. I also build and deploy AI products like DartClip,
+                which uses an LLM to find highlights in long videos.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <CvLink />
