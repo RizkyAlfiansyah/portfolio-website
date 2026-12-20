@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionIcon } from "@/components/icons";
+import { SectionReveals } from "@/components/section-reveals";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { ProjectGallery } from "@/components/project-gallery";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
@@ -68,8 +69,8 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <div className="band-cream min-h-screen">
       <a href="#case-study" className="skip-link">Skip to project</a>
-      <header className="band-cream sticky top-0 z-30 border-b-2 border-[var(--band-line)]">
-        <nav aria-label="Portfolio" className="shell flex items-center gap-4 py-3">
+      <header className="shell site-header">
+        <nav aria-label="Portfolio" className="site-bar card flex items-center gap-4 px-3 py-1.5 md:px-5 md:py-2.5">
           <Link href="/#projects" className="icon-button" aria-label="Back to projects" title="Back to projects">
             <ActionIcon name="back" />
           </Link>
@@ -78,36 +79,39 @@ export default async function ProjectPage({ params }: Props) {
         </nav>
       </header>
       <main id="case-study">
-        <article>
-          <header className="shell pb-8 pt-12 md:pb-12 md:pt-20">
-            <ProjectMeta project={project} />
-            <h1 className="my-6 text-balance font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.94] tracking-[0.01em]">
-              {project.title}
-            </h1>
-            {(project.tagline || project.summary) && (
-              <p className="max-w-3xl text-balance text-xl leading-snug md:text-3xl">{project.tagline || project.summary}</p>
-            )}
-            <RaggedRule className="mb-6 mt-8" />
-            <div className="flex flex-wrap items-center gap-6">
-              <dl className="mr-auto flex flex-wrap gap-x-16 gap-y-4">
-                {project.role && <div><dt className="folio mb-1">Role</dt><dd>{project.role}</dd></div>}
-                {project.client && <div><dt className="folio mb-1">Client</dt><dd>{project.client}</dd></div>}
-              </dl>
-              {liveUrl && /^https?:\/\//i.test(liveUrl) && (
-                <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Live demo" title="Live demo">
-                  <ActionIcon name="external" />
-                </a>
+        <SectionReveals />
+        <article className="section-bg">
+          <div className="shell pb-8 pt-12 md:pb-12 md:pt-20">
+            <header className="card">
+              <ProjectMeta project={project} />
+              <h1 className="my-6 text-balance font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.94] tracking-[0.01em]">
+                {project.title}
+              </h1>
+              {(project.tagline || project.summary) && (
+                <p className="max-w-3xl text-balance text-xl leading-snug md:text-3xl">{project.tagline || project.summary}</p>
               )}
-              {repoUrl && /^https?:\/\//i.test(repoUrl) && (
-                <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Source code" title="Source code">
-                  <ActionIcon name="code" />
-                </a>
-              )}
-            </div>
-          </header>
+              <RaggedRule className="mb-6 mt-8" />
+              <div className="flex flex-wrap items-center gap-6">
+                <dl className="mr-auto flex flex-wrap gap-x-16 gap-y-4">
+                  {project.role && <div><dt className="folio mb-1">Role</dt><dd>{project.role}</dd></div>}
+                  {project.client && <div><dt className="folio mb-1">Client</dt><dd>{project.client}</dd></div>}
+                </dl>
+                {liveUrl && /^https?:\/\//i.test(liveUrl) && (
+                  <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Live demo" title="Live demo">
+                    <ActionIcon name="external" />
+                  </a>
+                )}
+                {repoUrl && /^https?:\/\//i.test(repoUrl) && (
+                  <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Source code" title="Source code">
+                    <ActionIcon name="code" />
+                  </a>
+                )}
+              </div>
+            </header>
+          </div>
           {project.privacyNote && (
             <aside className="shell mb-8">
-              <div className="flex gap-4 border-y-2 border-[var(--band-ink)] bg-[var(--band-surface)] p-4 font-mono text-sm leading-relaxed">
+              <div className="card flex gap-4 p-4 font-mono text-sm leading-relaxed">
                 <span className="shrink-0"><ActionIcon name="lock" /></span>
                 <p>{project.privacyNote}</p>
               </div>
@@ -115,15 +119,15 @@ export default async function ProjectPage({ params }: Props) {
           )}
           {coverImage?.url && (
             <div className="shell mb-12 md:mb-20">
-              <Image className="project-frame mx-auto h-auto max-h-[85svh] w-full bg-[var(--band-surface)] object-contain"
+              <Image className="card h-auto max-h-[85svh] p-0 object-contain"
                 src={coverImage.url} alt={coverImage.alt || project.title}
                 width={coverImage.width || 1600} height={coverImage.height || 1000}
                 preload fetchPriority="high" sizes="(min-width: 1336px) 1224px, 92vw" />
             </div>
           )}
-          <div className="shell pb-12 md:pb-20">
+          <div className="shell card-list grid gap-8 pb-12 md:pb-20">
             {sections.map(({ title, body }, index) => (
-              <section key={title} className="grid gap-5 border-t border-[var(--band-line-soft)] py-8 md:grid-cols-[1fr_1.65fr] md:gap-12 md:py-12">
+              <section key={title} className="card grid min-w-0 gap-5 py-8 md:grid-cols-[1fr_1.65fr] md:gap-12 md:py-12">
                 <h2 className="flex items-baseline gap-4 font-display text-3xl leading-none md:text-4xl">
                   <span className="folio shrink-0" aria-hidden="true">0{index + 1} /</span>
                   {title}
@@ -139,7 +143,7 @@ export default async function ProjectPage({ params }: Props) {
       </main>
       {(navigation.prev || navigation.next) && (
         <footer>
-          <nav className="shell grid gap-6 py-10 sm:grid-cols-2 md:py-16" aria-label="More projects">
+          <nav className="shell card-list grid gap-6 py-10 sm:grid-cols-2 md:py-16" aria-label="More projects">
             {(["prev", "next"] as const).map((direction) => {
               const neighbor = navigation[direction];
               if (!neighbor) return null;
@@ -148,11 +152,11 @@ export default async function ProjectPage({ params }: Props) {
               return (
                 <Link key={direction} rel={direction} aria-label={label} title={label}
                   href={`/projects/${encodeURIComponent(neighbor.slug)}`}
-                  className={`group relative flex items-center gap-4 border-t-2 border-current py-5 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
+                  className={`card relative flex items-center gap-4 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
                   <span className="shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>
-                  <span className="font-display text-3xl leading-none decoration-accent-light underline-offset-4 group-hover:underline md:text-5xl">
-                    {neighbor.title}
+                  <span className="font-display text-3xl leading-tight md:text-5xl">
+                    <span className="project-name">{neighbor.title}</span>
                   </span>
                 </Link>
               );
