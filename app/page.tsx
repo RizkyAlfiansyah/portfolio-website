@@ -162,12 +162,11 @@ export default async function HomePage() {
               <div className="hero-portrait">
                 <Image
                   src="/rizky.webp"
-                  alt="Illustrated portrait of Rizky Alfiansyah"
-                  width={1299}
+                  alt="Portrait of Rizky Alfiansyah"
+                  width={1255}
                   height={2048}
-                  loading="eager"
-                  fetchPriority="high"
-                  unoptimized
+                  sizes="(min-width: 768px) 282px, (min-width: 640px) 242px, 208px"
+                  preload
                 />
               </div>
               <HeroStickers />
