@@ -6,8 +6,7 @@ import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
-import { SkillIcon } from "@/components/skill-icon";
-import { SkillsMarquee } from "@/components/skills-marquee";
+import { Skills } from "@/components/skills";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
 import Lanyard from "@/components/lanyard";
@@ -104,22 +103,6 @@ const background = [
     period: "August 2016 – June 2023"
   }
 ];
-
-const skills = {
-  "Frontend Development": [
-    "React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS",
-    "Sass", "Ant Design", "Bootstrap", "Webflow Component Integration"
-  ],
-  "AI & Workflow Automation": [
-    "LLM API Integration", "Prompt Engineering", "Structured Response Parsing", "AI-Assisted Workflow Automation"
-  ],
-  "State Management & APIs": [
-    "Zustand", "Redux", "RESTful API Integration", "Google Maps API", "Airtable API", "Firebase"
-  ],
-  "Other Technologies & Tools": [
-    "Git", "Kotlin (Mobile)", "PHP", "Laravel", "Responsive Web Design", "UI/UX Design Validation"
-  ]
-};
 
 function CvLink({ compact = false }: { compact?: boolean }) {
   return (
@@ -239,28 +222,7 @@ export default async function HomePage() {
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </div>
 
-        <section id="skills" className="band-cream py-16 md:py-28">
-          <div className="shell mb-9 text-center">
-            <SectionLabel number="06">Stack</SectionLabel>
-            <RevealHeading className="ttl">Skills</RevealHeading>
-          </div>
-          <SkillsMarquee skills={Object.values(skills).flat()} />
-          <div className="shell mt-8 divide-y divide-[var(--band-line-soft)]">
-            {Object.entries(skills).map(([category, items]) => (
-              <section key={category} className="grid gap-4 py-6 md:grid-cols-[1fr_1.6fr] md:gap-10">
-                <h3 className="job-title">{category}</h3>
-                <ul className="flex min-w-0 flex-wrap items-start gap-2.5">
-                  {items.map((item) => (
-                    <li key={item} className="chip">
-                      <SkillIcon name={item} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </section>
+        <Skills />
 
         <section id="projects" className="band-ink relative py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
