@@ -242,9 +242,9 @@ export default async function HomePage() {
             {!projects.length && <p>No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
             <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
               {projects.map((project, index) => (
-                <article key={project.slug} data-glow={(project.sortOrder - 1) % 4} className="min-w-0 md:even:translate-y-12">
-                  <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="group block space-y-4">
-                    <div className="project-frame relative mb-6 aspect-[16/10] overflow-hidden bg-[var(--band-surface)]">
+                <article key={project.slug} className="project-card min-w-0 md:even:translate-y-12">
+                  <Link href={`/projects/${encodeURIComponent(project.slug)}`} aria-labelledby={`project-${index}`}>
+                    <div className="project-cover relative aspect-[16/10] overflow-hidden">
                       {project.coverImage?.url ? (
                         <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
                           sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
@@ -255,12 +255,14 @@ export default async function HomePage() {
                       )}
                       <ProjectPending />
                     </div>
-                    <ProjectMeta project={project} />
-                    <h3 className="font-display text-4xl leading-none tracking-wide decoration-accent-light underline-offset-4 group-hover:underline lg:text-5xl">
-                      {project.title}
-                    </h3>
-                    <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
-                    <TechStack items={project.techStack} limit={4} />
+                    <div className="space-y-4 p-5 lg:p-6">
+                      <ProjectMeta project={project} />
+                      <h3 id={`project-${index}`} className="font-display text-4xl leading-none tracking-wide lg:text-5xl">
+                        {project.title}
+                      </h3>
+                      <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
+                      <TechStack items={project.techStack} limit={4} />
+                    </div>
                   </Link>
                 </article>
               ))}

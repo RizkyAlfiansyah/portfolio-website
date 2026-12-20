@@ -34,14 +34,9 @@
   --ring-bg: 0 0 0 2px var(--bg);
   --btn-hover: inset 46px 14px 41px -14px var(--accent-2);
   --btn-press: inset 172px 53px 41px -14px var(--accent-2);
-  --green-halo: #9AEDB130;
   --peach-halo: #EDAE9A30;
   --rose-halo: #ED9A9A30;
   --lilac-halo: #A69AED30;
-  --glow-green: -45px 45px 172px -20px var(--green-halo);
-  --glow-peach: -45px 45px 174px -20px var(--peach-halo);
-  --glow-rose: -45px 45px 172px -20px var(--rose-halo);
-  --glow-lilac: -45px 45px 172px -20px var(--lilac-halo);
 }
 
 :root.dark {
@@ -65,19 +60,9 @@
   --shadow-lg: 0 24px 60px rgb(0 0 0 / .60);
   --shadow-xl: 0 30px 80px rgb(0 0 0 / .73);
   --frame: inset 0 0 0 1.5px #565869, 0 30px 60px -20px rgb(0 0 0 / .7);
-  --green-halo: #9AEDB187;
   --peach-halo: #EDAE9A87;
   --rose-halo: #ED9A9A87;
   --lilac-halo: #A69AED87;
-}
-
-@media (max-width: 640px) {
-  :root {
-    --glow-green: -22px 22px 86px -10px var(--green-halo);
-    --glow-peach: -22px 22px 87px -10px var(--peach-halo);
-    --glow-rose: -22px 22px 86px -10px var(--rose-halo);
-    --glow-lilac: -22px 22px 86px -10px var(--lilac-halo);
-  }
 }
 
 * {
@@ -119,7 +104,21 @@ a:active, button:active {
 }
 
 .nav-item {
-  @apply inline-flex min-h-11 min-w-11 items-center justify-center font-mono text-[0.6875rem] uppercase tracking-wider hover:bg-accent-light hover:text-ink-light sm:px-2 sm:text-xs;
+  @apply relative inline-flex min-h-11 min-w-11 items-center justify-center font-mono text-[0.6875rem] uppercase tracking-wider sm:px-2 sm:text-xs;
+}
+
+.nav-item::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 6px;
+  height: 3px;
+  background: var(--accent-text);
+  transform: scaleX(0);
+  transition: transform .16s ease;
+}
+
+.nav-item:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
 }
 
 .icon-button {
@@ -145,8 +144,7 @@ a:active, button:active {
 }
 
 .email-link {
-  color: var(--accent-text);
-  @apply inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,8vw,3rem)] underline decoration-accent-light decoration-4 underline-offset-4 hover:bg-accent-light hover:text-ink-light;
+  @apply inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,8vw,3rem)];
 }
 
 .role-line {
@@ -404,19 +402,62 @@ header.band-cream {
   font-size: clamp(2.25rem, 3.6vw, 3.5rem);
 }
 
-[data-glow="1"] { --project-glow: var(--glow-peach); }
-[data-glow="2"] { --project-glow: var(--glow-rose); }
-[data-glow="3"] { --project-glow: var(--glow-lilac); }
+.project-card {
+  --edge-color: var(--accent);
+  position: relative;
+  isolation: isolate;
+}
+
+.project-card:nth-child(5n+2) { --edge-color: var(--accent-2); }
+.project-card:nth-child(5n+3) { --edge-color: var(--mint); }
+.project-card:nth-child(5n+4) { --edge-color: var(--cyan); }
+.project-card:nth-child(5n) { --edge-color: var(--orchid); }
+
+.project-card::before, .project-card > a {
+  border: 3px solid #16171d;
+  border-radius: 12px;
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  translate: 6px 8px;
+  background: color-mix(in srgb, var(--edge-color) 78%, black);
+}
+
+.project-card > a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--band-surface);
+  translate: none;
+}
+
+.project-cover {
+  border-bottom: 3px solid #16171d;
+  box-shadow: 0 5px var(--edge-color);
+}
+
+.project-card > a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card > a { transition: translate .16s ease; }
+  @media (hover: hover) {
+    .project-card:hover > a { translate: 0 -4px; }
+  }
+  .project-card > a:active { translate: 5px 7px; }
+}
 
 .project-frame {
   border: 2px solid var(--soft);
   --interaction-shadow: 0 0 transparent;
   box-shadow: var(--frame), var(--interaction-shadow);
   transition: transform 160ms ease;
-}
-
-#projects .project-frame {
-  box-shadow: var(--frame), var(--interaction-shadow), var(--project-glow, var(--glow-green));
 }
 
 .group:hover .project-frame,
@@ -439,7 +480,6 @@ header.band-cream {
   box-shadow: var(--shadow-sm);
 }
 
-/* Keep metadata legible where the screenshot glow crosses the text. */
 #projects .folio { color: var(--ink); }
 .folio .tag:last-child { --tag: var(--accent-text); }
 li.tag:nth-child(6n+1) { --tag: var(--green); }
@@ -512,8 +552,28 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 }
 
 .link {
+  @apply font-mono text-sm font-medium;
+}
+
+:not(p) > .link {
+  @apply inline-flex min-h-11 items-center;
+}
+
+:is(.link, .email-link, .project-name, p a:not([class])) {
   color: var(--accent-text);
-  @apply inline-flex min-h-[44px] items-center gap-2 font-mono text-sm font-medium underline decoration-accent-light decoration-2 underline-offset-4 transition-colors hover:bg-accent-light hover:text-ink-light;
+  text-decoration: underline var(--accent-text) 2px;
+  text-underline-offset: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath fill='%23F3C26A' d='M0 0H1V1H0Z'/%3E%3C/svg%3E") no-repeat left center / 0% 100%;
+  transition: background-size .18s ease;
+}
+
+:is(.link, .email-link, p a:not([class])):is(:hover, :focus-visible),
+a:is(:hover, :focus-visible) .project-name {
+  background-size: 100% 100%;
+  color: #16171d;
+  text-decoration-color: currentColor;
 }
 
 #skills { overflow-x: clip; }

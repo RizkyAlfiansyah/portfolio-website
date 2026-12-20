@@ -148,11 +148,11 @@ export default async function ProjectPage({ params }: Props) {
               return (
                 <Link key={direction} rel={direction} aria-label={label} title={label}
                   href={`/projects/${encodeURIComponent(neighbor.slug)}`}
-                  className={`group relative flex items-center gap-4 border-t-2 border-current py-5 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
+                  className={`relative flex items-center gap-4 border-t-2 border-current py-5 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
                   <span className="shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>
-                  <span className="font-display text-3xl leading-none decoration-accent-light underline-offset-4 group-hover:underline md:text-5xl">
-                    {neighbor.title}
+                  <span className="font-display text-3xl leading-tight md:text-5xl">
+                    <span className="project-name">{neighbor.title}</span>
                   </span>
                 </Link>
               );
