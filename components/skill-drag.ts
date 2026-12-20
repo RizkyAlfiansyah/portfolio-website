@@ -17,7 +17,7 @@ type Drag = Placement & {
 export function enableSkillDrag(
   grid: HTMLElement,
   status: HTMLElement,
-  ready: () => boolean,
+  ready: (keyboard?: boolean) => boolean,
   pause: (active: boolean) => void,
   place: (move: Placement) => void
 ) {
@@ -149,12 +149,12 @@ export function enableSkillDrag(
     if (drag?.pointer?.pointerType === "touch") event.preventDefault();
   }, { signal });
   grid.addEventListener("keydown", event => {
-    if (!(event.target instanceof HTMLButtonElement) || !ready() || drag?.pointer) return;
+    if (!(event.target instanceof HTMLButtonElement) || drag?.pointer) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       if (!event.repeat) {
         if (drag) finish();
-        else start(event.target);
+        else if (ready(true)) start(event.target);
       }
     } else if (drag && event.key.startsWith("Arrow")) {
       event.preventDefault();
@@ -172,7 +172,9 @@ export function enableSkillDrag(
   grid.addEventListener("lostpointercapture", cancel, { signal });
   window.addEventListener("blur", cancel, { signal });
   window.addEventListener("resize", cancel, { signal });
-  window.addEventListener("scroll", cancel, { signal, passive: true });
+  window.addEventListener("scroll", () => {
+    if (drag && grid.getBoundingClientRect().top !== drag.bounds.top) cancel();
+  }, { signal, passive: true });
   return () => {
     clearTimeout(hold);
     controller.abort();

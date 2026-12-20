@@ -227,11 +227,11 @@ function useSkillLanding() {
       }
     }
 
-    function slideIntoBlank() {
-      if (!root) return;
+    function availableMoves() {
+      if (!root) return [];
       const children = Array.from(root.children);
       const blanks = boxes.map((_, i) => i).filter(i => children[i].tagName === "SPAN");
-      const options = tiles.flatMap((tile, index) => {
+      return tiles.flatMap((tile, index) => {
         if (placed.has(tile) || recent.includes(tile)) return [];
         const from = targets[index];
         return blanks.flatMap(to => {
@@ -241,9 +241,12 @@ function useSkillLanding() {
           return [{ tile, to }];
         });
       });
-      if (!options.length) return;
+    }
+
+    function slideIntoBlank(options: ReturnType<typeof availableMoves>) {
+      if (!root) return;
       const { tile, to } = options[Math.floor(Math.random() * options.length)];
-      const from = children.indexOf(tile.parentElement!);
+      const from = Array.from(root.children).indexOf(tile.parentElement!);
       recent.unshift(tile);
       recent.length = Math.min(recent.length, 3);
 
@@ -265,11 +268,13 @@ function useSkillLanding() {
       if (current !== "hero") pops.forEach(animation => animation.cancel());
       if (current !== "grid") slide?.cancel();
       if (!current) return;
+      const options = current === "grid" ? availableMoves() : [];
+      if (current === "grid" && !options.length) return;
       timer = window.setTimeout(() => {
         scheduled = undefined;
         if (mode() === current) {
           if (current === "hero") nextBatch();
-          else slideIntoBlank();
+          else slideIntoBlank(options);
         }
         syncCycle();
       }, 3200);
@@ -335,6 +340,11 @@ function useSkillLanding() {
         return;
       }
 
+      // A resize changes which cells are neighbors, even if the mode stays put.
+      if (scheduled === "grid") {
+        clearTimeout(timer);
+        scheduled = undefined;
+      }
       const mobile = innerWidth < 768;
       const source = portrait.getBoundingClientRect();
       const bounds = hero.getBoundingClientRect();
@@ -345,7 +355,7 @@ function useSkillLanding() {
       const start = Math.max(0, top - innerHeight - (mobile ? 150 : 0));
       const section = root.closest("section")!;
       const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
-      const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
+      const distance = Math.max(1, Math.min(Math.floor(anchor) - start, innerHeight * .69));
       let last = -1;
       render = (force = false) => {
         const progress = clamp((scrollY - start) / distance);
@@ -385,7 +395,13 @@ function useSkillLanding() {
       root.setAttribute("data-ready", "");
     }
 
-    const removeDrag = enableSkillDrag(root, status.current!, () => reduced.matches || landed, active => {
+    const removeDrag = enableSkillDrag(root, status.current!, (keyboard = false) => {
+      if (keyboard && !reduced.matches && !landed) {
+        root.closest("section")!.scrollIntoView({ block: "start", behavior: "instant" });
+        render(true);
+      }
+      return reduced.matches || landed;
+    }, active => {
       dragging = active;
       if (active) settles.forEach(animation => animation.cancel());
       syncCycle();
@@ -413,8 +429,9 @@ function useSkillLanding() {
     pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
     document.addEventListener("visibilitychange", syncCycle);
     measure();
+    let disposed = false;
     document.fonts.ready.then(() => {
-      if (root.isConnected) measure();
+      if (!disposed && root.isConnected) measure();
     });
     window.visualViewport?.addEventListener("resize", resize);
     const observer = new ResizeObserver(resize);
@@ -426,6 +443,7 @@ function useSkillLanding() {
     reduced.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
+      disposed = true;
       window.visualViewport?.removeEventListener("resize", resize);
       removeDrag();
       settles.forEach(animation => animation.cancel());

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 const sticker = [
   { opacity: 0, transform: "scale(.78) rotate(-8deg)" },
@@ -15,16 +15,22 @@ const card = [
 ];
 
 export function SectionReveals() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
 
     const running = new Map<Element, Animation>();
+    let initial = true;
     const observer = new IntersectionObserver(entries => {
       let stagger = 0;
       for (const entry of entries) {
-        if (!entry.isIntersecting || entry.intersectionRatio < .15) continue;
         const el = entry.target;
+        // History restoration can run after layout but before the first sample.
+        if (initial && entry.boundingClientRect.top < innerHeight) {
+          observer.unobserve(el);
+          continue;
+        }
+        if (!entry.isIntersecting || entry.intersectionRatio < .15) continue;
         observer.unobserve(el);
         if (entry.boundingClientRect.bottom <= 0 || el.matches(":focus-within")) continue;
 
@@ -39,6 +45,7 @@ export function SectionReveals() {
         running.set(el, animation);
         animation.onfinish = () => running.delete(el);
       }
+      initial = false;
     }, { threshold: .15, rootMargin: "0px 0px 72px" });
 
     const elements = document.querySelectorAll(
@@ -63,11 +70,19 @@ export function SectionReveals() {
       running.forEach(animation => animation.cancel());
       running.clear();
     }
+    // A smooth history restore would pass through off-screen sections after
+    // the first observer sample. Keep ordinary same-page anchors smooth.
+    const html = document.documentElement;
+    html.style.scrollBehavior = "auto";
+    const restore = () => html.style.removeProperty("scroll-behavior");
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(restore); });
     showDestination();
     window.addEventListener("hashchange", showDestination);
     reduced.addEventListener("change", stop);
     return () => {
       stop();
+      cancelAnimationFrame(frame);
+      restore();
       window.removeEventListener("hashchange", showDestination);
       reduced.removeEventListener("change", stop);
     };

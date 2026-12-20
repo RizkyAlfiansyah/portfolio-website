@@ -642,19 +642,25 @@ a:is(:hover, :focus-visible) .project-name {
 
 #contact .card { --card-accent: #16171d; }
 
-.contact-actions, #top footer .folio {
-  padding-right: calc(64px + env(safe-area-inset-right));
+/* Keep the card frames aligned with the header. Reserve the button lane
+   inside the text columns, including the safe area on landscape phones. */
+@media (width < 1400px) {
+  #top {
+    --button-lane: calc(64px + env(safe-area-inset-right));
+    --text-inset: max(1.5rem, var(--button-lane) - clamp(1rem, 4vw, 3.5rem));
+  }
+
+  .back-top { right: calc(8px + env(safe-area-inset-right)); }
+  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  #top main .card:not(.marquee, a), #projects .card > :last-child {
+    padding-right: var(--text-inset);
+  }
+  #github .ttl, #github .link, #skills .marquee { margin-right: var(--text-inset); }
+  #top footer .folio { padding-right: var(--text-inset); }
 }
 
 @media (width < 768px) {
-  .contact-actions { padding-right: calc(32px + env(safe-area-inset-right)); }
   #top footer .shell { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
-}
-
-@media (width < 1400px) {
-  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  #projects .card ul { padding-right: calc(48px + env(safe-area-inset-right)); }
-  #skills .marquee { margin-right: calc(64px + env(safe-area-inset-right)); }
 }
 
 .marquee-track .skill-tile {
@@ -668,13 +674,6 @@ a:is(:hover, :focus-visible) .project-name {
 :is(li, .sticker-link):nth-child(5n + 3) > .skill-tile, .skill-tile[data-tone="3"] { --face: var(--accent-2); rotate: -2deg; }
 :is(li, .sticker-link):nth-child(5n + 4) > .skill-tile, .skill-tile[data-tone="4"] { --face: var(--cyan); rotate: 4deg; }
 :is(li, .sticker-link):nth-child(5n) > .skill-tile, .skill-tile[data-tone="0"] { --face: var(--orchid); rotate: -3deg; }
-
-@media (width < 350px) {
-  .skill-cell:nth-child(4n + 1) > .skill-tile { --face: var(--accent); }
-  .skill-cell:nth-child(4n + 2) > .skill-tile { --face: var(--mint); }
-  .skill-cell:nth-child(4n + 3) > .skill-tile { --face: var(--orchid); }
-  .skill-cell:nth-child(4n) > .skill-tile { --face: var(--cyan); }
-}
 
 .skill-tile::before, .skill-tile::after {
   content: "";
@@ -747,6 +746,12 @@ a:is(:hover, :focus-visible) .project-name {
   #skills[data-paused="true"] :is(.marquee-track, .skill-tile) {
     animation-play-state: paused;
   }
+}
+
+@keyframes hover-skill {
+  0%, 50%, 100% { translate: 0 0; }
+  25% { translate: 0 -4px; }
+  75% { translate: 0 4px; }
 }
 
 @keyframes marquee-scroll {
