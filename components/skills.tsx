@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
@@ -164,6 +165,7 @@ function heroSlots(source: DOMRect, copy: DOMRect, bounds: DOMRect, mobile: bool
 }
 
 function useSkillLanding() {
+  const [order, setOrder] = useState(cells);
   const grid = useRef<HTMLDivElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
 
@@ -198,35 +200,83 @@ function useSkillLanding() {
     let visible = false;
     let timer = 0;
     let pop: Animation | undefined;
-    const canCycle = () => visible && !document.hidden && !reduced.matches && scrollY <= 0 &&
-      !root.closest('[data-paused="true"]');
+    let gridVisible = false;
+    let landed = false;
+    let interacting = false;
+    let targets: DOMRect[] = [];
+    let moves: Animation[] = [];
+
+    function shuffle() {
+      const first = Math.floor(Math.random() * tiles.length);
+      const origin = targets[first];
+      const neighbors = targets.map((rect, i) => ({
+        i, distance: Math.hypot(rect.left - origin.left, rect.top - origin.top)
+      })).filter(({ i }) => i !== first).sort((a, b) => a.distance - b.distance);
+      const second = neighbors[Math.floor(Math.random() * Math.min(3, neighbors.length))].i;
+      const pair = [first, second].map(i => tiles[i].parentElement!);
+      const [a, b] = pair.map(button => Array.from(button.parentElement!.children).indexOf(button));
+
+      // Commit the keyed buttons in reading order, then invert their visual move.
+      flushSync(() => setOrder(previous => {
+        const next = previous.slice();
+        [next[a], next[b]] = [next[b], next[a]];
+        return next;
+      }));
+      const dx = origin.left - targets[second].left;
+      const dy = origin.top - targets[second].top;
+      [targets[first], targets[second]] = [targets[second], targets[first]];
+      moves = pair.map((button, i) => {
+        const sign = i ? -1 : 1;
+        const x = dx * sign, y = dy * sign;
+        return button.animate([
+          { transform: `translate(${x}px, ${y}px)` },
+          { transform: `translate(${x / 2 - y * .32}px, ${y / 2 + x * .32 - 8}px) rotate(${sign * 7}deg) scale(1.08)`, offset: .48 },
+          { transform: "translateY(2px) scale(.97)", offset: .86 },
+          { transform: "none" }
+        ], { duration: 620, easing: "ease-in-out" });
+      });
+    }
+
+    function mode() {
+      if (document.hidden || reduced.matches || root?.closest('[data-paused="true"]')) return;
+      if (visible && scrollY <= 0 && stacks.length) return "hero";
+      if (gridVisible && landed && !interacting && !root?.matches(":focus-within") && tiles.length > 1) return "grid";
+    }
+
+    let scheduled: ReturnType<typeof mode>;
     function syncCycle() {
-      if (!canCycle()) {
-        clearTimeout(timer);
-        timer = 0;
-        pop?.cancel();
-        return;
-      }
-      if (timer || !stacks.length) return;
+      const current = mode();
+      if (current === scheduled) return;
+      scheduled = current;
+      clearTimeout(timer);
+      if (current !== "hero") pop?.cancel();
+      if (current !== "grid") moves.forEach(move => move.cancel());
+      if (!current) return;
       timer = window.setTimeout(() => {
-        timer = 0;
-        if (!canCycle()) return;
-        const stack = stacks[nextSlot];
-        nextSlot = (nextSlot + 1) % stacks.length;
-        const outgoing = tiles[stack[0]];
-        stack.push(stack.shift()!);
-        const incoming = tiles[stack[0]];
-        if (label && !label.hidden && label.textContent === outgoing.dataset.name) {
-          label.textContent = incoming.dataset.name!;
+        scheduled = undefined;
+        if (mode() === current) {
+          if (current === "hero") cycleStack();
+          else shuffle();
         }
-        render(true);
-        pop = incoming.animate([
-          { scale: ".55", rotate: "-14deg", opacity: .3 },
-          { scale: "1.12", rotate: "4deg", opacity: 1, offset: .68 },
-          { scale: "1" }
-        ], { duration: 310, easing: "ease-out" });
         syncCycle();
-      }, 3200 / stacks.length);
+      }, current === "hero" ? 3200 / stacks.length : 3200);
+    }
+
+    function cycleStack() {
+      const stack = stacks[nextSlot];
+      nextSlot = (nextSlot + 1) % stacks.length;
+      const outgoing = tiles[stack[0]];
+      stack.push(stack.shift()!);
+      const incoming = tiles[stack[0]];
+      if (label && !label.hidden && label.textContent === outgoing.dataset.name) {
+        label.textContent = incoming.dataset.name!;
+      }
+      render(true);
+      pop = incoming.animate([
+        { scale: ".55", rotate: "-14deg", opacity: .3 },
+        { scale: "1.12", rotate: "4deg", opacity: 1, offset: .68 },
+        { scale: "1" }
+      ], { duration: 310, easing: "ease-out" });
     }
 
     let frame = 0;
@@ -279,13 +329,14 @@ function useSkillLanding() {
       const section = root.closest("section")!;
       const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
       const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
-      const targets = tiles.map(tile => tile.parentElement!.getBoundingClientRect());
+      targets = tiles.map(tile => tile.parentElement!.getBoundingClientRect());
       let last = -1;
       render = (force = false) => {
         const progress = clamp((scrollY - start) / distance);
         const early = clamp(scrollY / (start + distance));
         if (!force && early === last) return;
         last = early;
+        landed = early === 1;
         stacks.forEach((stack, position) => {
           const { x, y, tilt, size, via } = slots[position];
           const delay = (1 - clamp((y - source.top) / source.height)) * .08;
@@ -318,11 +369,24 @@ function useSkillLanding() {
       root.setAttribute("data-ready", "");
     }
 
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === hero) visible = entry.isIntersecting;
+        else gridVisible = entry.isIntersecting;
+      }
       syncCycle();
     });
     visibility.observe(hero);
+    visibility.observe(root);
+    const enter = (event: PointerEvent) => {
+      interacting = event.pointerType !== "touch";
+      syncCycle();
+    };
+    const leave = () => { interacting = false; syncCycle(); };
+    root.addEventListener("pointerenter", enter);
+    root.addEventListener("pointerleave", leave);
+    root.addEventListener("focusin", syncCycle);
+    root.addEventListener("focusout", syncCycle);
     const pause = new MutationObserver(syncCycle);
     pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
     document.addEventListener("visibilitychange", syncCycle);
@@ -342,6 +406,11 @@ function useSkillLanding() {
     return () => {
       window.visualViewport?.removeEventListener("resize", resize);
       visibility.disconnect();
+      root.removeEventListener("pointerenter", enter);
+      root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("focusin", syncCycle);
+      root.removeEventListener("focusout", syncCycle);
+      moves.forEach(move => move.cancel());
       pause.disconnect();
       document.removeEventListener("visibilitychange", syncCycle);
       clearTimeout(timer);
@@ -354,12 +423,12 @@ function useSkillLanding() {
       hero.removeEventListener("pointerleave", hide);
     };
   }, []);
-  return { grid, tooltip };
+  return { grid, tooltip, order };
 }
 
 export function Skills() {
   const [paused, setPaused] = useState(false);
-  const { grid, tooltip } = useSkillLanding();
+  const { grid, tooltip, order } = useSkillLanding();
 
   return (
     <section tabIndex={-1} id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
@@ -368,12 +437,12 @@ export function Skills() {
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
           <SkillsIntro />
           <div className="skill-grid" ref={grid}>
-            {cells.map((brand, i) => {
+            {order.map((brand, i) => {
               if (!brand) return <span key={i} aria-hidden="true" />;
-              const [, name, category] = brand;
+              const [cell, name, category] = brand;
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span aria-hidden="true" data-name={name} className="skill-tile">
+                  <span aria-hidden="true" data-tone={cell % 5} data-name={name} className="skill-tile">
                     <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>

@@ -245,17 +245,19 @@ html:has(.lightbox[open]) {
   --band-surface: var(--raised);
 }
 
-/* Both bands use ink. Blend only the empty bottom padding into the Projects tear. */
+/* Match the paper on both sides of the seam before the Projects tear. */
 .before-projects {
-  background-image: linear-gradient(transparent calc(100% - 4rem), var(--band-cream-bg));
+  background-image: linear-gradient(transparent 40%, var(--band-cream-bg) calc(100% - var(--tear-height)));
 }
 
 /* Torn paper edge separators & ragged strip rules */
+:root { --tear-height: clamp(40px, 6vw, 90px); }
+
 .tear {
   position: absolute;
   left: 0;
   width: 100%;
-  height: clamp(40px, 6vw, 90px);
+  height: var(--tear-height);
   pointer-events: none;
   display: block;
   z-index: 3;
@@ -668,10 +670,10 @@ a:is(:hover, :focus-visible) .project-name {
   flex-shrink: 0;
 }
 
-:nth-child(5n + 2) > .skill-tile { --face: var(--mint); rotate: 3deg; }
-:nth-child(5n + 3) > .skill-tile { --face: var(--accent-2); rotate: -2deg; }
-:nth-child(5n + 4) > .skill-tile { --face: var(--cyan); rotate: 4deg; }
-:nth-child(5n) > .skill-tile { --face: var(--orchid); rotate: -3deg; }
+li:nth-child(5n + 2) > .skill-tile, .skill-tile[data-tone="2"] { --face: var(--mint); rotate: 3deg; }
+li:nth-child(5n + 3) > .skill-tile, .skill-tile[data-tone="3"] { --face: var(--accent-2); rotate: -2deg; }
+li:nth-child(5n + 4) > .skill-tile, .skill-tile[data-tone="4"] { --face: var(--cyan); rotate: 4deg; }
+li:nth-child(5n) > .skill-tile, .skill-tile[data-tone="0"] { --face: var(--orchid); rotate: -3deg; }
 
 @media (width < 350px) {
   .skill-cell:nth-child(4n + 1) > .skill-tile { --face: var(--accent); }
@@ -981,6 +983,8 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
   z-index: -1;
   pointer-events: none;
 }
+
+.section-bg:has(> .tear)::before { inset-block: var(--tear-height); }
 
 .section-bg::before {
   background: radial-gradient(ellipse 55% 50% at var(--spot), transparent);

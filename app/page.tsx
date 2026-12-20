@@ -315,7 +315,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="band-cream section-bg">
+      <footer className="band-cream">
         <div className="shell py-6">
           <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
         </div>
