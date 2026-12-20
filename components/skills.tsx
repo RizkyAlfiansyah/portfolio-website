@@ -151,23 +151,18 @@ export function Skills() {
             })}
           </div>
         </div>
-        <ul className="my-8 flex flex-wrap gap-2 md:my-10">
-          {concepts.map((name) => (
-            <li key={name} className="border border-[var(--band-line-soft)] bg-[var(--band-surface)] px-2.5 py-1 font-mono text-xs">
-              {name}
-            </li>
-          ))}
-        </ul>
-        <div className="marquee">
-          <span className="max-w-[45%] shrink-0 font-display text-2xl tracking-wide md:text-3xl">Works with</span>
-          <div className="min-w-0 overflow-clip" aria-hidden="true">
+        <div className="marquee mt-8 font-display tracking-wide motion-reduce:flex-col motion-reduce:items-start md:mt-10">
+          <span className="shrink-0 text-2xl md:text-3xl">Plus</span>
+          <div className="min-w-0 motion-safe:overflow-clip">
             <div className="marquee-track">
               {[0, 1].map((copy) => (
-                <div key={copy} className="flex shrink-0 items-center">
-                  {brands.map(([, name]) => (
-                    <SkillIcon key={name} name={name} monochrome className="mx-4 size-6 md:mx-5 md:size-7" />
+                <ul key={copy} role="list" aria-hidden={copy === 1} className="flex flex-wrap gap-y-2 text-xl motion-reduce:last:hidden md:text-2xl">
+                  {concepts.map((name) => (
+                    <li key={name} className="flex items-center gap-3 pr-3 before:size-1.5 before:shrink-0 before:bg-current md:gap-5 md:pr-5">
+                      {name}
+                    </li>
                   ))}
-                </div>
+                </ul>
               ))}
             </div>
           </div>

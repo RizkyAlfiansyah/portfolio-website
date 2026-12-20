@@ -545,12 +545,6 @@ html:has(.lightbox[open]) {
   --band-stamp: #1a1a1a;
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .skills-intro.is-armed :is(h2, h2 + p) {
     opacity: 0;
@@ -569,6 +563,9 @@ html:has(.lightbox[open]) {
   }
 
   .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
     animation: marquee-scroll 34s linear infinite;
   }
 
