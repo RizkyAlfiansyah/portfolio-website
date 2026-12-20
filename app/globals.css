@@ -650,6 +650,8 @@ a:is(:hover, :focus-visible) .project-name {
   }
 }
 
+#contact .card { --card-accent: #16171d; }
+
 .contact-actions, #top footer .folio {
   padding-right: calc(64px + env(safe-area-inset-right));
 }

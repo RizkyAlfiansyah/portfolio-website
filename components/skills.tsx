@@ -140,28 +140,28 @@ function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-// Each slot is independent of the skill currently visiting it.
-function heroSlots(source: DOMRect, copy: DOMRect, bounds: DOMRect, mobile: boolean) {
-  const room = copy.top - bounds.top - document.querySelector("header")!.getBoundingClientRect().bottom;
-  const spread = !mobile && room > 125;
-  const size = Math.min(source.height * .15, source.width * .155);
-  const slot = (x: number, y: number, tilt: number, ratio: number, via?: number) =>
-    ({ x, y, tilt, size: size * ratio, via });
-  const near = (x: number, y: number, tilt: number, ratio: number) =>
-    slot(source.left + source.width * x, source.top + source.height * y, tilt, ratio);
-  const slots = [
-    spread ? slot(copy.left + copy.width * .24, copy.top - room * .46, -13, .95, source.left + source.width * .05)
-      : near(.14, .13, -13, .95),
-    near(.89, .27, 12, .84),
-    spread ? slot(copy.left + copy.width * .62, copy.bottom + (bounds.bottom - copy.bottom) * .54, 11, .89)
-      : near(.14, .81, 11, .89),
-    near(.87, .78, -12, 1),
-    near(.09, .48, -9, .8)
-  ];
-  if (!mobile) {
-    slots.push(near(.76, .035, 9, .78), near(.28, .94, -10, .86));
+// Jitter disjoint lanes so a busy batch cannot crowd the copy or portrait.
+function heroSpot(source: DOMRect, copy: DOMRect, bounds: DOMRect, room: number,
+  mobile: boolean, position: number, [u, v, angle, scale]: number[]) {
+  const size = Math.min(mobile ? 44 : 70, source.width * .135) * (.8 + scale * .2);
+  const tilt = (angle < .5 ? -1 : 1) * (7 + angle * 9);
+  const right = position % 2 === 1;
+  const row = Math.floor(position / 2);
+  const leftEdge = mobile ? bounds.left + size : copy.right + size;
+  const center = source.left + source.width / 2;
+  const half = Math.min(source.width * .39, source.height * .29);
+  const left = leftEdge + u * Math.max(0, center - half - size - leftEdge);
+  const edge = bounds.right - size;
+  const x = right ? edge - u * Math.max(0, edge - center - half - size) : left;
+  const top = Math.max(source.top + size, copy.top - room + size);
+  const bottom = Math.min(source.bottom - size, bounds.bottom - size - 84);
+  const y = top + (bottom - top) * (row + v * (mobile ? .4 : .24)) / (mobile ? 1.4 : 2.24);
+  if (!mobile && !right && room > size * 2 + 30) {
+    const inCopy = copy.left + copy.width * (.09 + u * .82);
+    if (row === 0) return { x: inCopy, y: copy.top - size - 12 - v * (room - 2 * size - 24), tilt, size, via: left };
+    if (row === 2) return { x: inCopy, y: copy.bottom + size + v * (bounds.bottom - copy.bottom - 2 * size), tilt, size };
   }
-  return slots;
+  return { x, y, tilt, size };
 }
 
 function useSkillLanding() {
@@ -194,12 +194,13 @@ function useSkillLanding() {
       }
       hide();
     };
-    // Deal the real grid faces into stacks, preserving the order on resize.
-    let stacks: number[][] = [];
-    let nextSlot = 0;
+    const queue = tiles.map((_, i) => i);
+    const randomize = () => tiles.map(() => Array.from({ length: 4 }, () => Math.random()));
+    let rolls = randomize();
+    let batch = 0;
+    let pops: Animation[] = [];
     let visible = false;
     let timer = 0;
-    let pop: Animation | undefined;
     let gridVisible = false;
     let landed = false;
     let interacting = false;
@@ -247,7 +248,7 @@ function useSkillLanding() {
 
     function mode() {
       if (document.hidden || reduced.matches || root?.closest('[data-paused="true"]')) return;
-      if (visible && scrollY <= 0 && stacks.length) return "hero";
+      if (visible && scrollY <= 0 && batch) return "hero";
       if (gridVisible && landed && !interacting && !root?.matches(":focus-within") && tiles.length > 1) return "grid";
     }
 
@@ -257,34 +258,39 @@ function useSkillLanding() {
       if (current === scheduled) return;
       scheduled = current;
       clearTimeout(timer);
-      if (current !== "hero") pop?.cancel();
+      if (current !== "hero") pops.forEach(animation => animation.cancel());
       if (current !== "grid") slide?.cancel();
       if (!current) return;
       timer = window.setTimeout(() => {
         scheduled = undefined;
         if (mode() === current) {
-          if (current === "hero") cycleStack();
+          if (current === "hero") nextBatch();
           else slideIntoBlank();
         }
         syncCycle();
-      }, current === "hero" ? 3200 / stacks.length : 3200);
+      }, 3200);
     }
 
-    function cycleStack() {
-      const stack = stacks[nextSlot];
-      nextSlot = (nextSlot + 1) % stacks.length;
-      const outgoing = tiles[stack[0]];
-      stack.push(stack.shift()!);
-      const incoming = tiles[stack[0]];
-      if (label && !label.hidden && label.textContent === outgoing.dataset.name) {
-        label.textContent = incoming.dataset.name!;
-      }
-      render(true);
-      pop = incoming.animate([
-        { scale: ".55", rotate: "-14deg", opacity: .3 },
-        { scale: "1.12", rotate: "4deg", opacity: 1, offset: .68 },
-        { scale: "1" }
-      ], { duration: 310, easing: "ease-out" });
+    function nextBatch() {
+      hide();
+      const outgoing = queue.slice(0, batch);
+      pops = outgoing.map((index, i) => tiles[index].animate([
+        { scale: "1", opacity: 1 }, { scale: ".45", rotate: "-15deg", opacity: 0 }
+      ], { delay: i * 32, duration: 160, fill: "forwards", easing: "ease-in" }));
+      pops[pops.length - 1].onfinish = () => {
+        if (mode() !== "hero") return;
+        pops.forEach(animation => animation.cancel());
+        // Requeue the previous group in a fresh order after all unseen skills.
+        const used = queue.splice(0, batch);
+        while (used.length) queue.push(used.splice(Math.floor(Math.random() * used.length), 1)[0]);
+        rolls = randomize();
+        render(true);
+        pops = queue.slice(0, batch).map((index, i) => tiles[index].animate([
+          { scale: ".5", rotate: "-14deg", opacity: 0 },
+          { scale: "1.08", rotate: "4deg", opacity: 1, offset: .7 },
+          { scale: "1" }
+        ], { delay: i * 34, duration: 290, fill: "backwards", easing: "ease-out" }));
+      };
     }
 
     let frame = 0;
@@ -325,13 +331,8 @@ function useSkillLanding() {
       const source = portrait.getBoundingClientRect();
       const bounds = hero.getBoundingClientRect();
       const copy = portrait.previousElementSibling!.getBoundingClientRect();
-      const slots = heroSlots(source, copy, bounds, mobile);
-      const count = Math.min(slots.length, tiles.length);
-      if (stacks.length !== count) {
-        stacks = Array.from({ length: count }, () => []);
-        tiles.forEach((_, index) => stacks[index % count].push(index));
-        nextSlot = 0;
-      }
+      const room = copy.top - bounds.top - document.querySelector("header")!.getBoundingClientRect().bottom;
+      batch = Math.min(mobile ? 4 : 6, tiles.length);
       const top = root.getBoundingClientRect().top + scrollY;
       const start = Math.max(0, top - innerHeight - (mobile ? 150 : 0));
       const section = root.closest("section")!;
@@ -347,31 +348,29 @@ function useSkillLanding() {
         if (!force && early === last) return;
         last = early;
         landed = early === 1;
-        stacks.forEach((stack, position) => {
-          const { x, y, tilt, size, via } = slots[position];
-          const delay = (1 - clamp((y - source.top) / source.height)) * .08;
-          stack.forEach((index, depth) => {
-            const tile = tiles[index];
-            const target = targets[index];
-            const t = via === undefined
-              ? clamp((progress - delay - depth * .09) / (mobile ? .56 : .65))
-              : clamp((early - depth * .055) / .83);
-            const floating = depth === 0 && t === 0;
-            tile.toggleAttribute("data-floating", floating);
-            tile.style.willChange = floating || (t > 0 && t < 1) ? "transform" : "";
-            tile.style.opacity = depth === 0 ? "1" : String(clamp(t * 18));
-            tile.style.zIndex = t < 1 ? String(stack.length + 1 - depth) : "";
-            // Route the upper sticker around the copy before descending.
-            const down = via === undefined ? t : clamp((t - .18) / .82);
-            const across = clamp((down - .52) / .48);
-            const fromX = via === undefined ? x : x + (via - x) * clamp(t / .18);
-            const dx = fromX - target.left - target.width / 2;
-            const dy = y - target.top - target.height / 2;
-            const scale = size / (target.width - 5);
-            const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
-            tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${dy * (1 - down * down) * (1 - down)}px`;
-            tile.style.transform = `rotate(${tilt * (1 - t) ** 2}deg) scale(${scale + (1 - scale) * t + settle})`;
-          });
+        queue.forEach((index, i) => {
+          const tile = tiles[index];
+          const target = targets[index];
+          const wave = Math.floor(i / batch);
+          const { x, y, tilt, size, via } = heroSpot(source, copy, bounds, room, mobile, i % batch, rolls[i]);
+          const delay = wave * (mobile ? .075 : .095) + (i % batch) * .009;
+          const elapsed = via === undefined ? progress - delay : early - delay * .55;
+          const reveal = wave === 0 ? 1 : clamp(elapsed / .055);
+          const t = clamp((elapsed - (wave ? .045 : 0)) / (mobile ? .54 : .62));
+          const floating = wave === 0 && t === 0;
+          tile.toggleAttribute("data-floating", floating);
+          tile.style.willChange = (floating || reveal > 0) && t < 1 ? "transform" : "";
+          tile.style.opacity = String(reveal);
+          // Route the upper sticker around the copy before descending.
+          const down = via === undefined ? t : clamp((t - .18) / .82);
+          const across = clamp((down - .52) / .48);
+          const fromX = via === undefined ? x : x + (via - x) * clamp(t / .18);
+          const dx = fromX - target.left - target.width / 2;
+          const dy = y - target.top - target.height / 2;
+          const scale = size * (.55 + .45 * reveal) / (target.width - 5);
+          const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
+          tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${dy * (1 - down * down) * (1 - down)}px`;
+          tile.style.transform = `rotate(${tilt * (1 - t) ** 2}deg) scale(${scale + (1 - scale) * t + settle})`;
         });
       };
       render();
@@ -424,7 +423,7 @@ function useSkillLanding() {
       pause.disconnect();
       document.removeEventListener("visibilitychange", syncCycle);
       clearTimeout(timer);
-      pop?.cancel();
+      pops.forEach(animation => animation.cancel());
       observer.disconnect();
       reduced.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
