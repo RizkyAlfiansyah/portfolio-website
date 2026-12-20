@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SiGithub } from "react-icons/si";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { MobileMenu } from "@/components/mobile-menu";
@@ -120,11 +121,10 @@ export default async function HomePage() {
   return (
     <div id="top">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <header className="band-cream sticky top-0 z-30 border-b-2 border-[var(--band-line)]">
-        <div className="shell flex items-center justify-between py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
-          <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top"
-            className="grid size-11 place-items-center font-display text-3xl text-[var(--accent-text)] hover:text-[var(--ink)] md:hidden">
-            RA
+      <header className="site-bar band-cream fixed inset-x-0 z-30 mx-auto border">
+        <div className="flex items-center justify-between px-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-3">
+          <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top" className="sticker-link">
+            <span className="skill-tile font-display text-2xl leading-none">RA</span>
           </a>
           <nav aria-label="Primary" className="hidden md:col-start-2 md:flex md:gap-3">
             {sections.map((label) => (
@@ -140,7 +140,7 @@ export default async function HomePage() {
       </header>
 
       <main id="main-content">
-        <section className="hero band-cream relative flex items-center py-6 md:py-16">
+        <section className="hero band-cream relative flex items-center">
           <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
               <h1 className="font-display text-[clamp(min(2.5rem,18vw),13vw,6rem)] uppercase leading-[0.96] tracking-[0.01em] md:text-[clamp(3rem,6.6vw,6rem)]">
@@ -296,10 +296,16 @@ export default async function HomePage() {
                 </div>
                 <p className="flex items-center gap-3"><IconMapPin className="h-4 w-4" />{location}</p>
               </div>
-              <div className="flex flex-wrap gap-4">
-                <a className="icon-button" href={siteUrl.href} title="Rencraft website" aria-label="Rencraft website"><ActionIcon name="external" /></a>
-                <a className="icon-button" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn"><IconLinkedInSimple className="h-5 w-5" /></a>
-                <a className="icon-button" href={githubUrl} title="GitHub" aria-label="GitHub"><ActionIcon name="code" /></a>
+              <div className="contact-actions flex flex-wrap gap-3 md:gap-4">
+                <a className="sticker-link" href={siteUrl.href} title="Rencraft website" aria-label="Rencraft website">
+                  <span className="skill-tile"><ActionIcon name="external" /></span>
+                </a>
+                <a className="sticker-link" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn">
+                  <span className="skill-tile"><IconLinkedInSimple className="size-5" /></span>
+                </a>
+                <a className="sticker-link" href={githubUrl} title="GitHub" aria-label="GitHub">
+                  <span className="skill-tile"><SiGithub aria-hidden className="size-6" /></span>
+                </a>
                 <CvLink />
               </div>
             </div>
@@ -309,11 +315,13 @@ export default async function HomePage() {
       </main>
 
       <footer className="band-cream">
-        <div className="shell flex items-center justify-between gap-4 py-6">
+        <div className="shell py-6">
           <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
-          <a className="icon-button" href="#top" title="Back to top" aria-label="Back to top"><ActionIcon name="up" /></a>
         </div>
       </footer>
+      <a className="icon-button back-top" href="#top" title="Back to top" aria-label="Back to top">
+        <ActionIcon name="up" />
+      </a>
     </div>
   );
 }

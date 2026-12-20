@@ -165,6 +165,17 @@ function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
+// Coordinates in the open bands above and below the text column.
+const upper: Record<number, [number, number]> = {
+  2: [.09, .62], 9: [.31, .36], 11: [.56, .66], 12: [.82, .39]
+};
+const lower: Record<number, [number, number]> = {
+  17: [.12, .45], 19: [.29, .72], 26: [.5, .36], 27: [.73, .66], 33: [.92, .4]
+};
+const rightSide: Record<number, number> = {
+  5: .04, 20: .21, 22: .36, 23: .51, 32: .67, 39: .83, 47: .99
+};
+
 function useSkillLanding() {
   const grid = useRef<HTMLDivElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
@@ -205,7 +216,7 @@ function useSkillLanding() {
     }
 
     function measure() {
-      if (!root || !portrait) return;
+      if (!root || !hero || !portrait) return;
       hide();
       if (reduced.matches) {
         render = () => {};
@@ -218,7 +229,12 @@ function useSkillLanding() {
 
       const mobile = innerWidth < 768;
       const source = portrait.getBoundingClientRect();
-      const size = Math.min(source.height * .12, source.width * .125);
+      const bounds = hero.getBoundingClientRect();
+      const copy = portrait.previousElementSibling!.getBoundingClientRect();
+      const bar = document.querySelector("header")!.getBoundingClientRect();
+      const room = copy.top - bounds.top - bar.bottom;
+      const scatter = !mobile && room > 125;
+      const size = Math.min(source.height * (scatter ? .14 : .12), source.width * (scatter ? .155 : .125));
       const top = root.getBoundingClientRect().top + scrollY;
       const start = Math.max(0, top - innerHeight - (mobile ? 150 : 0));
       const section = root.closest("section")!;
@@ -226,31 +242,77 @@ function useSkillLanding() {
       const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
       const paths = tiles.map(tile => {
         const target = tile.parentElement!.getBoundingClientRect();
-        const [x, y, tilt, ratio] = orbit[Number(tile.dataset.cell)];
+        const cell = Number(tile.dataset.cell);
+        const [x, y, tilt, ratio] = orbit[cell];
         const inset = mobile ? size * .27 : 0;
+        let fromX = source.left + inset + (source.width - 2 * inset) * x;
+        let fromY = source.top + source.height * y;
+        let via: number | undefined;
+        if (scatter) {
+          const band = upper[cell] ?? lower[cell];
+          if (cell === 19 && copy.left > 155) {
+            fromX = copy.left * .41;
+            fromY = copy.top + copy.height * .58;
+          } else if (band) {
+            const [u, v] = band;
+            fromX = 30 + (copy.right - 30) * u;
+            if (upper[cell]) {
+              fromY = copy.top - room * (1 - v);
+              via = source.left + source.width * (.02 + u * .11);
+            } else {
+              fromY = copy.bottom + (bounds.bottom - copy.bottom) * v;
+            }
+          } else if (cell === 15 || cell === 29 || cell === 36) {
+            fromX = source.left + source.width * (cell === 29 ? .02 : .14);
+            fromY = source.top + source.height * (cell === 15 ? .11 : cell === 29 ? .49 : .79);
+          } else if (cell in rightSide) {
+            fromY = source.top + source.height * rightSide[cell];
+            if (x > .9) fromX += (bounds.right - source.right - 38) * (.45 + y * .4);
+          } else if (y < .1 || y > .9) {
+            fromY += (y < .1 ? -1 : 1) * (room - 110) * .42;
+          }
+        } else if (mobile && source.width >= 320 && (cell === 5 || cell === 6)) {
+          fromY = source.top - 45;
+          fromX = source.right - (cell === 5 ? 10 : 64);
+        } else if (mobile && cell === 39 && source.width >= 320) {
+          fromX = source.right - 42;
+          fromY = source.top + 15;
+        } else if (mobile && cell === 47) {
+          fromX = source.right - 70;
+          fromY = source.bottom - 12;
+        } else if (mobile && cell === 45) {
+          fromX = source.left + source.width * .61;
+          fromY = source.bottom - 9;
+        }
+        const targetX = target.left + target.width / 2;
         return {
           tile, tilt,
-          dx: source.left + inset + (source.width - 2 * inset) * x - target.left - target.width / 2,
-          dy: source.top + source.height * y - target.top - target.height / 2,
+          dx: fromX - targetX,
+          dy: fromY - target.top - target.height / 2,
+          via: via === undefined ? undefined : via - targetX,
           scale: size * ratio / (target.width - 5),
-          delay: (1 - y) * .21 + (x > .5 ? .04 : 0)
+          delay: via === undefined ? (1 - y) * .21 + (x > .5 ? .04 : 0) : (1 - upper[cell][0]) * .07
         };
       });
 
       let last = -1;
       render = () => {
         const progress = clamp((scrollY - start) / distance);
-        if (progress === last) return;
-        last = progress;
+        const early = clamp(scrollY / (start + distance));
+        if (early === last) return;
+        last = early;
         for (const path of paths) {
-          const { tile, delay } = path;
-          const t = clamp((progress - delay) / .75);
+          const { tile, delay, via } = path;
+          const routed = via !== undefined;
+          const t = routed ? clamp((early - delay) / .93) : clamp((progress - delay) / .75);
           tile.toggleAttribute("data-floating", t === 0);
           const left = (1 - t) ** 2;
-          // Let the upper stickers clear the hero copy before moving across it.
-          const across = clamp((t - .34) / .66);
+          // Upper stickers pass through the gap between the copy and portrait.
+          const down = routed ? clamp((t - .18) / .82) : t;
+          const across = routed ? clamp((down - .52) / .48) : clamp((down - .34) / .66);
+          const dx = routed ? path.dx + (via - path.dx) * clamp(t / .18) : path.dx;
           const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
-          tile.style.translate = `${path.dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - t * t) * (1 - t)}px`;
+          tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - down * down) * (1 - down)}px`;
           tile.style.transform = `rotate(${path.tilt * left}deg) scale(${path.scale + (1 - path.scale) * t + settle})`;
         }
       };
