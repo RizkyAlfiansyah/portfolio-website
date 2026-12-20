@@ -814,6 +814,11 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / .13));
 }
 
+/* Reserve one-finger movement for the card while keeping pinch zoom available. */
+.hero canvas {
+  touch-action: pinch-zoom;
+}
+
 .floaters {
   position: absolute;
   inset: 0;
@@ -828,23 +833,25 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   position: absolute;
   width: min(8vw, 110px);
   rotate: var(--tilt);
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .floater svg {
   filter: drop-shadow(var(--depth) var(--shade)) blur(var(--blur, 0px));
 }
 
-.floater.terminal { top: 8%; left: 3%; --tilt: -10deg; --delay: -2s; }
-.floater.chat { top: 15%; right: 1%; --tilt: 12deg; --delay: -4s; }
-.floater.pin { top: 56%; left: -2%; width: min(6vw, 84px); --tilt: -13deg; --delay: -1s; }
-.floater.film { bottom: 1%; right: -2%; --tilt: -12deg; --delay: -3s; }
-.floater.code { bottom: -9%; left: 23%; width: min(5vw, 68px); --tilt: 14deg; --delay: -5s; --blur: 1.5px; }
+.floater.terminal { top: 8%; left: 3%; --tilt: -10deg; --delay: -2s; --drift: 36px; }
+.floater.chat { top: 15%; right: 1%; --tilt: 12deg; --delay: -4s; --drift: 32px; }
+.floater.pin { top: 56%; left: -2%; width: min(6vw, 84px); --tilt: -13deg; --delay: -1s; --drift: 24px; }
+.floater.film { bottom: 1%; right: -2%; --tilt: -12deg; --delay: -3s; --drift: 20px; }
+.floater.code { bottom: -9%; left: 23%; width: min(5vw, 68px); --tilt: 14deg; --delay: -5s; --drift: 14px; --blur: 1.5px; }
 
 @media (hover: hover) {
-  .floater.code:hover::after { top: auto; bottom: 100%; }
+  .hero:not(:has(canvas)) .floater { pointer-events: auto; }
 
-  .floater:hover::after {
+  .floater.code:is(:hover, [data-hover])::after { top: auto; bottom: 100%; }
+
+  .floater:is(:hover, [data-hover])::after {
     content: attr(data-label);
     position: absolute;
     top: 100%;
@@ -889,5 +896,5 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 }
 
 @keyframes drift {
-  to { transform: translateY(26px); }
+  to { transform: translateY(var(--drift)); }
 }

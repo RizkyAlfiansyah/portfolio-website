@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
 
 const ink = "var(--on-accent)";
 const paper = "#fffaf0";
@@ -54,8 +56,36 @@ const objects = [
 ] as const;
 
 export function HeroStickers() {
+  const layer = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = layer.current?.closest<HTMLElement>(".hero");
+    if (!hero || !layer.current) return;
+
+    // Observe hover through the canvas so even a swinging card keeps its entire drag surface.
+    const stickers = Array.from(layer.current.children);
+    const clear = () => stickers.forEach(el => el.removeAttribute("data-hover"));
+    const track = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || event.buttons) return;
+      const hit = stickers.find(el => {
+        const rect = el.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+      });
+      stickers.forEach(el => el.toggleAttribute("data-hover", el === hit));
+    };
+    hero.addEventListener("pointermove", track);
+    hero.addEventListener("pointerleave", clear);
+    hero.addEventListener("pointerdown", clear);
+    return () => {
+      hero.removeEventListener("pointermove", track);
+      hero.removeEventListener("pointerleave", clear);
+      hero.removeEventListener("pointerdown", clear);
+    };
+  }, []);
+
   return (
-    <div aria-hidden="true" className="floaters">
+    <div ref={layer} aria-hidden="true" className="floaters">
       {objects.map(([name, label, art]) => (
         <span key={name} className={`floater ${name}`} data-label={label}>{art}</span>
       ))}
