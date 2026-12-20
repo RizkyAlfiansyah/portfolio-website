@@ -19,7 +19,6 @@ export const revalidate = 300;
 const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
 const githubUrl = "https://github.com/RizkyAlfiansyah";
 const location = "Denpasar, Bali, Indonesia";
-const typingTexts = ["Frontend Developer", "AI Integration Specialist"];
 
 const experiences = [
   {
@@ -143,14 +142,11 @@ export default async function HomePage() {
                 Rizky Alfiansyah
               </h1>
               <p className="font-display text-[clamp(1.75rem,7.6vw,3.75rem)] leading-none tracking-[0.02em] md:text-[clamp(2rem,4.1vw,3.75rem)]">
-                <span className="role-line">{typingTexts[0]} &amp;</span>{" "}
-                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">{typingTexts[1]}</span>
+                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">Forward Deployed Engineer</span>
               </p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
-                I’m Ren, a frontend developer in Bali. I’ve spent 4+ years building fast, scalable
-                web products with React, Next.js and TypeScript, including wedding apps, interactive
-                maps and enterprise tools. To automate tasks with AI, I design prompts, call LLM
-                APIs and parse structured responses.
+                I’m Ren, based in Bali. I build and deploy AI products with React and Next.js.
+                In DartClip, I use an LLM to find highlights in long videos.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <CvLink />
