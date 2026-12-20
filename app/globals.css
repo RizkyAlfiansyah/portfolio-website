@@ -819,6 +819,40 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   z-index: 1;
 }
 
+.hero-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  --drift: 16px;
+}
+
+.hero-portrait img {
+  width: 78%;
+  height: 94%;
+  object-fit: contain;
+  rotate: -4deg;
+  filter: drop-shadow(0 18px 26px rgb(0 0 0 / .28));
+}
+
+@media (width < 768px) {
+  .hero-portrait img {
+    filter: drop-shadow(0 8px 10px rgb(0 0 0 / .18));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-portrait img { animation: bob 10s ease-in-out infinite; }
+
+  @supports (animation-timeline: scroll()) {
+    .hero-portrait {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 750px;
+    }
+  }
+}
+
 .label-sticker {
   position: absolute;
   left: calc(100% + 9px);
