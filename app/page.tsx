@@ -6,8 +6,7 @@ import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
-import { SkillIcon } from "@/components/skill-icon";
-import { SkillsMarquee } from "@/components/skills-marquee";
+import { Skills } from "@/components/skills";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
 import Lanyard from "@/components/lanyard";
@@ -20,7 +19,6 @@ export const revalidate = 300;
 const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
 const githubUrl = "https://github.com/RizkyAlfiansyah";
 const location = "Denpasar, Bali, Indonesia";
-const typingTexts = ["Frontend Developer", "AI Integration Specialist"];
 
 const experiences = [
   {
@@ -105,22 +103,6 @@ const background = [
   }
 ];
 
-const skills = {
-  "Frontend Development": [
-    "React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS",
-    "Sass", "Ant Design", "Bootstrap", "Webflow Component Integration"
-  ],
-  "AI & Workflow Automation": [
-    "LLM API Integration", "Prompt Engineering", "Structured Response Parsing", "AI-Assisted Workflow Automation"
-  ],
-  "State Management & APIs": [
-    "Zustand", "Redux", "RESTful API Integration", "Google Maps API", "Airtable API", "Firebase"
-  ],
-  "Other Technologies & Tools": [
-    "Git", "Kotlin (Mobile)", "PHP", "Laravel", "Responsive Web Design", "UI/UX Design Validation"
-  ]
-};
-
 function CvLink({ compact = false }: { compact?: boolean }) {
   return (
     <a className={compact ? "icon-button" : "hard-btn"} href={resumeUrl} download
@@ -160,14 +142,12 @@ export default async function HomePage() {
                 Rizky Alfiansyah
               </h1>
               <p className="font-display text-[clamp(1.75rem,7.6vw,3.75rem)] leading-none tracking-[0.02em] md:text-[clamp(2rem,4.1vw,3.75rem)]">
-                <span className="role-line">{typingTexts[0]} &amp;</span>{" "}
-                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">{typingTexts[1]}</span>
+                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">Forward Deployed Engineer</span>
               </p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
-                I’m Ren, a frontend developer in Bali. I’ve spent 4+ years building fast, scalable
-                web products with React, Next.js and TypeScript, including wedding apps, interactive
-                maps and enterprise tools. To automate tasks with AI, I design prompts, call LLM
-                APIs and parse structured responses.
+                I’m Ren, based in Bali. I’ve spent 4+ years building web products with React,
+                Next.js and TypeScript. I also build and deploy AI products like DartClip,
+                which uses an LLM to find highlights in long videos.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <CvLink />
@@ -239,28 +219,7 @@ export default async function HomePage() {
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </div>
 
-        <section id="skills" className="band-cream py-16 md:py-28">
-          <div className="shell mb-9 text-center">
-            <SectionLabel number="06">Stack</SectionLabel>
-            <RevealHeading className="ttl">Skills</RevealHeading>
-          </div>
-          <SkillsMarquee skills={Object.values(skills).flat()} />
-          <div className="shell mt-8 divide-y divide-[var(--band-line-soft)]">
-            {Object.entries(skills).map(([category, items]) => (
-              <section key={category} className="grid gap-4 py-6 md:grid-cols-[1fr_1.6fr] md:gap-10">
-                <h3 className="job-title">{category}</h3>
-                <ul className="flex min-w-0 flex-wrap items-start gap-2.5">
-                  {items.map((item) => (
-                    <li key={item} className="chip">
-                      <SkillIcon name={item} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </section>
+        <Skills />
 
         <section id="projects" className="band-ink relative py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />

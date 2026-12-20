@@ -23,9 +23,9 @@ const dmMono = DM_Mono({
   display: "swap"
 });
 
-const title = "Rizky Alfiansyah | Frontend Developer & AI Integration Specialist";
+const title = "Rizky Alfiansyah | Forward Deployed Engineer";
 const description =
-  "I’m a Frontend Developer & AI Integration Specialist in Bali. I build scalable web apps with React, Next.js and TypeScript, integrate LLM APIs, design prompt workflows and parse structured AI outputs.";
+  "Rizky Alfiansyah is a Forward Deployed Engineer in Bali who builds and deploys AI products with React, Next.js and LLM APIs.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -36,6 +36,7 @@ export const metadata: Metadata = {
   description,
   keywords: [
     "Rizky Alfiansyah",
+    "Forward Deployed Engineer",
     "Frontend Developer",
     "AI Integration Specialist",
     "React Developer",
