@@ -65,8 +65,10 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html.scroll-ready {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -380,6 +382,11 @@ html:has(.lightbox[open]) {
 }
 
 :is(a, button).card { translate: none; }
+
+.card:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
 
 :is(a, button).card:focus-visible {
   outline: 3px solid var(--ink);
@@ -833,10 +840,6 @@ a:is(:hover, :focus-visible) .project-name {
   *, *::before, *::after {
     transition: none !important;
     animation: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
   }
 
   .typing {
