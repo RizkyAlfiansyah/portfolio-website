@@ -50,7 +50,7 @@ export function SectionReveals() {
         for (const element of elements) {
           const rect = element.getBoundingClientRect();
           const top = rect.top + y;
-          if (!rect.height || !Number.isFinite(top)) continue;
+          if (!rect.height || !Number.isFinite(top) || top < height) continue;
           let delay = 0;
           if (element.matches(".card")) {
             stagger = Math.abs(top - previousCard) < height * .15 ? Math.min(stagger + 1, 3) : 0;
@@ -59,8 +59,8 @@ export function SectionReveals() {
           }
           // The footer can never reach the usual 60% landing line.
           const end = Math.min(bottom, top - height * .6);
-          const start = Math.max(0, end - height * (.3 - delay));
-          if (end <= start) continue;
+          const start = end - height * (.3 - delay);
+          if (start < 0) continue;
           const transform = pose(element);
           let last = -1;
           updates.push(scroll => {

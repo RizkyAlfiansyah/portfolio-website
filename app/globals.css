@@ -383,9 +383,17 @@ html:has(.lightbox[open]) {
 
 :is(a, button).card { translate: none; }
 
-.card:focus-within {
+.card:focus-within,
+.card:focus-within :is(h2, .lbl) {
   opacity: 1 !important;
   transform: none !important;
+}
+
+@media print {
+  main :is(.lbl, h2, .card), footer .card, #top footer .folio {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 :is(a, button).card:focus-visible {

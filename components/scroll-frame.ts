@@ -3,8 +3,15 @@ let frame = 0;
 
 function flush() {
   frame = 0;
-  for (const update of pending) update();
+  const updates = Array.from(pending);
   pending.clear();
+  for (const update of updates) {
+    try {
+      update();
+    } catch (error) {
+      console.error(error);
+    }
+  }
 }
 
 export function onScrollFrame(measure: () => void, render: () => void) {
@@ -23,11 +30,21 @@ export function onScrollFrame(measure: () => void, render: () => void) {
     schedule();
   }
 
+  // Mobile toolbar changes can fire both resize events on every scroll frame.
+  let viewportTimer = 0;
+  function resizeViewport() {
+    if (viewportTimer) return;
+    viewportTimer = window.setTimeout(() => {
+      viewportTimer = 0;
+      resize();
+    }, 100);
+  }
+
   const controller = new AbortController();
   const { signal } = controller;
   window.addEventListener("scroll", schedule, { passive: true, signal });
-  window.addEventListener("resize", resize, { signal });
-  window.visualViewport?.addEventListener("resize", resize, { signal });
+  window.addEventListener("resize", resizeViewport, { signal });
+  window.visualViewport?.addEventListener("resize", resizeViewport, { signal });
   window.addEventListener("pageshow", resize, { signal });
   document.fonts.ready.then(() => {
     if (!signal.aborted) resize();
@@ -38,6 +55,7 @@ export function onScrollFrame(measure: () => void, render: () => void) {
     resize,
     dispose() {
       controller.abort();
+      clearTimeout(viewportTimer);
       pending.delete(update);
     }
   };
