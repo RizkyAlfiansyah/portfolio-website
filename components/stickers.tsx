@@ -94,38 +94,38 @@ export function HeroStickers() {
 }
 
 const labels: Record<string, ReactNode> = {
-  "01": (
+  "02": (
     <Sticker color="cyan" face={tile}>
       <circle cx="46" cy="35" r="12" fill={paper} />
       <path fill={paper} d="M23 68Q26 51 46 51T69 68Z" />
     </Sticker>
   ),
-  "02": (
+  "03": (
     <Sticker color="accent-2" face="M12 25H31V15Q31 9 37 9H57Q63 9 63 15V25H81Q89 25 89 33V72Q89 80 81 80H12Q4 80 4 72V33Q4 25 12 25ZM40 25H54V18H40Z">
       <path d="M5 41Q47 65 88 41" />
       <rect x="40" y="46" width="14" height="15" rx="3" fill={paper} />
     </Sticker>
   ),
-  "03": (
+  "04": (
     <Sticker color="mint" face="M5 16Q29 9 47 21Q65 9 89 16V76Q66 69 47 81Q28 69 5 76Z">
       <path d="M47 21V81" />
       <path stroke={paper} strokeWidth="5" d="M16 31l19 3M16 46l19 3M59 34l19-3M59 49l13-2" />
     </Sticker>
   ),
-  "04": (
+  "05": (
     <Sticker color="orchid" face="M8 85L15 57L65 7Q70 2 75 7L87 19Q92 24 87 29L37 79Z">
       <path fill={paper} d="M15 57L37 79 8 85Z" />
       <path d="M54 18L76 40M21 64L61 24" />
       <path fill={ink} d="M8 85L11 74 19 82Z" />
     </Sticker>
   ),
-  "05": (
+  "06": (
     <Sticker color="cyan" face="M3 33L46 12 90 33 74 41V65Q46 87 18 65V41Z">
       <path d="M18 41L46 55 74 41M84 38V70" />
       <path stroke={paper} strokeWidth="5" d="M29 31L46 23" />
     </Sticker>
   ),
-  "06": (
+  "01": (
     <Sticker color="mint" face="M4 30L46 9 89 30 77 36 89 45 77 51 89 60 46 82 4 60 16 51 4 45 16 36Z">
       <path d="M16 36L46 51 77 36M16 51L46 66 77 51" />
       <path stroke={paper} strokeWidth="5" d="M29 29L46 21" />

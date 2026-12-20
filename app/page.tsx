@@ -124,7 +124,7 @@ export default async function HomePage() {
         <div className="shell flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
           <p className="folio flex-[1_1_9rem]">{location}</p>
           <nav aria-label="Primary" className="order-last flex w-full flex-wrap justify-between pt-2 md:order-none md:ml-auto md:w-auto md:gap-3 md:pt-0">
-            {["Experience", "Skills", "Projects", "Contact"].map((label) => (
+            {["Skills", "Experience", "Projects", "Contact"].map((label) => (
               <a key={label} href={`#${label.toLowerCase()}`} className="nav-item">{label}</a>
             ))}
           </nav>
@@ -166,12 +166,14 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <Skills />
+
         <ManifestoBand />
 
         <section id="experience" className="band-cream relative py-16 md:py-28">
           <div className="shell">
             <div className="text-center">
-              <SectionLabel number="02">Career</SectionLabel>
+              <SectionLabel number="03">Career</SectionLabel>
               <RevealHeading className="ttl">Experience</RevealHeading>
             </div>
             <RaggedRule className="mb-10 mt-8" />
@@ -210,7 +212,7 @@ export default async function HomePage() {
           <div className="shell grid items-start gap-8 lg:grid-cols-3 lg:gap-10">
             {background.map((item, index) => (
               <section id={item.id} key={item.id} className="card min-w-0 lg:even:mt-10 lg:last:mt-20">
-                <SectionLabel number={`0${index + 3}`}>{item.label}</SectionLabel>
+                <SectionLabel number={`0${index + 4}`}>{item.label}</SectionLabel>
                 <RevealHeading className="ttl">{item.title}</RevealHeading>
                 <p className="folio mt-3">{item.period}</p>
                 <RaggedRule className="my-5" />
@@ -222,8 +224,6 @@ export default async function HomePage() {
           </div>
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </div>
-
-        <Skills />
 
         <section id="projects" className="band-ink relative py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />

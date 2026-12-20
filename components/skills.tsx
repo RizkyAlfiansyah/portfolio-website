@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
@@ -68,7 +68,7 @@ function SkillsIntro() {
 
   return (
     <div ref={intro} className="skills-intro">
-      <SectionLabel number="06">Stack</SectionLabel>
+      <SectionLabel number="01">Stack</SectionLabel>
       <h2 className="ttl" aria-label="Skills">
         {Array.from("Skills", (letter, i) => (
           <span key={i} aria-hidden="true" className="inline-block" style={{ animationDelay: `${i * 75}ms` }}>
@@ -135,21 +135,127 @@ function SkillButton({ label, children, className, onClick }: {
   );
 }
 
+// Cell, horizontal fraction of the copy column, vertical offset and tilt.
+const launches = [
+  [2, .06, 0, -15], [11, .22, 45, 11], [12, .41, 12, -8],
+  [5, .6, 58, 14], [6, .77, 0, -13], [15, .95, 38, 10]
+];
+
+function clamp(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
+
+function useSkillLanding() {
+  const grid = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const root = grid.current;
+    const copy = document.querySelector<HTMLElement>(".hero .shell > :first-child");
+    const objects = document.querySelector<HTMLElement>(".hero .floaters");
+    if (!root || !copy) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>(".skill-tile"));
+    let frame = 0;
+    let render = () => {};
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        render();
+      });
+    }
+
+    function measure() {
+      if (!root || !copy) return;
+      if (reduced.matches) {
+        render = () => {};
+        tiles.forEach(tile => {
+          tile.removeAttribute("style");
+          tile.removeAttribute("data-floating");
+        });
+        objects?.style.removeProperty("opacity");
+        return;
+      }
+
+      const mobile = innerWidth < 768;
+      const source = copy.getBoundingClientRect();
+      const top = root.getBoundingClientRect().top + scrollY;
+      const start = Math.max(0, top - innerHeight + (mobile ? 40 : 0));
+      const distance = Math.max(1, Math.min(top - start - 80, innerHeight * (mobile ? .35 : .69)));
+      const paths = tiles.map((tile, i) => {
+        const target = tile.parentElement!.getBoundingClientRect();
+        const launch = !mobile && launches.find(([cell]) => cell === Number(tile.dataset.cell));
+        if (!launch) return { tile, delay: (i % 7) * .035 + (mobile ? 0 : .57) };
+        const [, x, y, tilt] = launch;
+        return {
+          tile, tilt,
+          dx: source.left + source.width * x - target.left - target.width / 2,
+          dy: source.bottom + 56 + y - target.top - target.height / 2,
+          scale: Math.min(.9, 62 / target.width),
+          delay: x * .16
+        };
+      });
+
+      let last = -1;
+      render = () => {
+        const progress = clamp((scrollY - start) / distance);
+        if (progress === last) return;
+        last = progress;
+        if (objects) objects.style.opacity = String(1 - clamp(progress * 1.8));
+        for (const path of paths) {
+          const { tile, delay } = path;
+          const flying = path.dx !== undefined;
+          const t = clamp((progress - delay) / (flying ? .8 : mobile ? .5 : .22));
+          tile.toggleAttribute("data-floating", flying && t === 0);
+          const left = (1 - t) ** 2;
+          const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
+          tile.style.translate = flying
+            ? `${path.dx * left}px ${path.dy * (1 - t * t) * (1 - t)}px`
+            : `0 ${left * 26}px`;
+          tile.style.transform = flying
+            ? `rotate(${path.tilt * left}deg) scale(${1 - (1 - path.scale) * left + settle})`
+            : `scale(${1 - left * .55 + settle})`;
+          tile.style.opacity = flying ? "1" : String(clamp(t * 3));
+        }
+      };
+      render();
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(copy);
+    reduced.addEventListener("change", measure);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change", measure);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
+      objects?.style.removeProperty("opacity");
+    };
+  }, []);
+  return grid;
+}
+
 export function Skills() {
   const [paused, setPaused] = useState(false);
+  const grid = useSkillLanding();
 
   return (
     <section id="skills" className="band-cream py-16 md:py-24" data-paused={paused}>
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
           <SkillsIntro />
-          <div className="skill-grid">
+          <div className="skill-grid" ref={grid}>
             {cells.map((brand, i) => {
               if (!brand) return <span key={i} aria-hidden="true" />;
               const [cell, name, category] = brand;
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span className="skill-tile" style={{ animationDelay: `-${cell * 2.7}s` }}>
+                  <span aria-hidden="true" data-cell={cell} className="skill-tile">
                     <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>

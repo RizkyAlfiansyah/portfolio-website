@@ -6,7 +6,7 @@ export function ManifestoBand() {
     <section id="manifesto" aria-labelledby="manifesto-heading" className="mani band-ink">
       <Tear position="top" fill="var(--band-cream-bg)" />
       <div className="shell">
-        <SectionLabel number="01">About</SectionLabel>
+        <SectionLabel number="02">About</SectionLabel>
         <h2 id="manifesto-heading" className="mani__text">
           I build fast web apps and put <span className="w mk">language models</span> to work inside them.
         </h2>
