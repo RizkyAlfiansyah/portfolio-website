@@ -204,37 +204,45 @@ function useSkillLanding() {
     let landed = false;
     let interacting = false;
     let targets: DOMRect[] = [];
-    let moves: Animation[] = [];
+    let boxes: DOMRect[] = [];
+    let slide: Animation | undefined;
+    const recent: HTMLElement[] = [];
 
-    function shuffle() {
-      const first = Math.floor(Math.random() * tiles.length);
-      const origin = targets[first];
-      const neighbors = targets.map((rect, i) => ({
-        i, distance: Math.hypot(rect.left - origin.left, rect.top - origin.top)
-      })).filter(({ i }) => i !== first).sort((a, b) => a.distance - b.distance);
-      const second = neighbors[Math.floor(Math.random() * Math.min(3, neighbors.length))].i;
-      const pair = [first, second].map(i => tiles[i].parentElement!);
-      const [a, b] = pair.map(button => Array.from(button.parentElement!.children).indexOf(button));
+    function slideIntoBlank() {
+      if (!root) return;
+      const children = Array.from(root.children);
+      const blanks = boxes.map((_, i) => i).filter(i => children[i].tagName === "SPAN");
+      const options = tiles.flatMap((tile, index) => {
+        if (recent.includes(tile)) return [];
+        const from = targets[index];
+        return blanks.flatMap(to => {
+          const x = from.left - boxes[to].left;
+          const y = from.top - boxes[to].top;
+          if (Math.max(Math.abs(x), Math.abs(y)) > from.width * 1.5) return [];
+          return [{ tile, index, to, x, y }];
+        });
+      });
+      if (!options.length) return;
+      const { tile, index, to, x, y } = options[Math.floor(Math.random() * options.length)];
+      const from = children.indexOf(tile.parentElement!);
+      recent.unshift(tile);
+      recent.length = Math.min(recent.length, 3);
 
-      // Commit the keyed buttons in reading order, then invert their visual move.
+      // Move the keyed button in reading order. Only its face travels, leaving
+      // the empty cell outlines fixed and the next flight aimed at the new box.
       flushSync(() => setOrder(previous => {
         const next = previous.slice();
-        [next[a], next[b]] = [next[b], next[a]];
+        next[to] = next[from];
+        next[from] = undefined;
         return next;
       }));
-      const dx = origin.left - targets[second].left;
-      const dy = origin.top - targets[second].top;
-      [targets[first], targets[second]] = [targets[second], targets[first]];
-      moves = pair.map((button, i) => {
-        const sign = i ? -1 : 1;
-        const x = dx * sign, y = dy * sign;
-        return button.animate([
-          { transform: `translate(${x}px, ${y}px)` },
-          { transform: `translate(${x / 2 - y * .32}px, ${y / 2 + x * .32 - 8}px) rotate(${sign * 7}deg) scale(1.08)`, offset: .48 },
-          { transform: "translateY(2px) scale(.97)", offset: .86 },
-          { transform: "none" }
-        ], { duration: 620, easing: "ease-in-out" });
-      });
+      targets[index] = boxes[to];
+      slide = tile.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: `translate(${x / 2}px, ${y / 2 - 8}px) rotate(5deg) scale(1.08)`, offset: .48 },
+        { transform: "translateY(2px) scale(.97)", offset: .86 },
+        { transform: "none" }
+      ], { duration: 620, easing: "ease-in-out" });
     }
 
     function mode() {
@@ -250,13 +258,13 @@ function useSkillLanding() {
       scheduled = current;
       clearTimeout(timer);
       if (current !== "hero") pop?.cancel();
-      if (current !== "grid") moves.forEach(move => move.cancel());
+      if (current !== "grid") slide?.cancel();
       if (!current) return;
       timer = window.setTimeout(() => {
         scheduled = undefined;
         if (mode() === current) {
           if (current === "hero") cycleStack();
-          else shuffle();
+          else slideIntoBlank();
         }
         syncCycle();
       }, current === "hero" ? 3200 / stacks.length : 3200);
@@ -329,7 +337,9 @@ function useSkillLanding() {
       const section = root.closest("section")!;
       const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
       const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
-      targets = tiles.map(tile => tile.parentElement!.getBoundingClientRect());
+      const children = Array.from(root.children);
+      boxes = children.map(child => child.getBoundingClientRect());
+      targets = tiles.map(tile => boxes[children.indexOf(tile.parentElement!)]);
       let last = -1;
       render = (force = false) => {
         const progress = clamp((scrollY - start) / distance);
@@ -410,7 +420,7 @@ function useSkillLanding() {
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("focusin", syncCycle);
       root.removeEventListener("focusout", syncCycle);
-      moves.forEach(move => move.cancel());
+      slide?.cancel();
       pause.disconnect();
       document.removeEventListener("visibilitychange", syncCycle);
       clearTimeout(timer);
