@@ -33,15 +33,16 @@ export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resume
         aria-label="Open menu" title="Open menu" aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog">
         <ActionIcon name={open ? "close" : "menu"} />
       </button>
-      <dialog id="mobile-menu" ref={panel} className="mobile-menu" aria-labelledby="menu-title"
+      <dialog id="mobile-menu" ref={panel} className="mobile-menu card" aria-labelledby="menu-title"
         onClose={() => {
           setOpen(false);
           trigger.current?.focus({ preventScroll: true });
         }}
         onClick={event => {
-          if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) {
-            event.currentTarget.close();
-          }
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right ||
+              event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
         }}
         onKeyDown={event => {
           if (event.key !== "Tab") return;

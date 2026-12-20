@@ -16,26 +16,24 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
   }
 
   return (
-    <section className="band-ink relative py-20 md:py-32" aria-labelledby="gallery-heading">
+    <section className="band-ink section-bg py-20 md:py-32" aria-labelledby="gallery-heading">
       <Tear position="top" fill="var(--band-cream-bg)" />
       <div className="shell">
         <h2 className="ttl mb-10" id="gallery-heading">Screen gallery</h2>
-        <div className="grid items-start gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="card-list grid items-start gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {gallery.map(({ image, viewport, caption }, i) => {
             const label = `Enlarge screenshot ${i + 1}, ${caption || image.alt || viewport}`;
             return (
               <figure key={i}>
                 <button type="button" aria-label={label} title={label} aria-haspopup="dialog"
-                  className="group block w-full" onClick={(event) => {
+                  data-viewport={viewport} className="card relative block aspect-[4/3] overflow-hidden p-0" onClick={(event) => {
                     event.currentTarget.focus({ preventScroll: true });
                     setIndex(i);
                     dialog.current?.showModal();
                   }}>
-                  <span className="project-frame relative block aspect-[4/3] bg-[var(--band-surface)]" data-viewport={viewport}>
-                    <Image src={image.url} alt={image.alt || caption || `${viewport} screenshot`} fill
-                      className="object-contain" sizes="(min-width: 1024px) 375px, (min-width: 640px) 45vw, 92vw" />
-                    <span className="absolute bottom-2 right-2 bg-[var(--band-bg)] p-2"><ActionIcon name="zoom" /></span>
-                  </span>
+                  <Image src={image.url} alt={image.alt || caption || `${viewport} screenshot`} fill
+                    className="object-contain" sizes="(min-width: 1024px) 375px, (min-width: 640px) 45vw, 92vw" />
+                  <span className="absolute bottom-2 right-2 bg-[var(--band-bg)] p-2"><ActionIcon name="zoom" /></span>
                 </button>
                 <figcaption className="mt-5">
                   <span className="folio block">{String(i + 1).padStart(2, "0")} / {viewport}</span>

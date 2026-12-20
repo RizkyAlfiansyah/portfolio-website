@@ -20,7 +20,7 @@ export function GithubActivity({ username }: { username: string }) {
   }, [username]);
 
   return (
-    <div className="space-y-4">
+    <div className="card space-y-4">
       <div className="flex min-h-8 flex-wrap gap-2" role="status">
         {profile ? (
           <>
@@ -35,7 +35,7 @@ export function GithubActivity({ username }: { username: string }) {
       {chartFailed ? (
         <p>Visit my GitHub profile above to see my contributions.</p>
       ) : (
-        <div className="border-2 border-[var(--band-line)] bg-card-light p-4 shadow-stamp">
+        <div className="bg-card-light p-2">
           <img
             src={`https://ghchart.rshah.org/${username}`}
             alt="GitHub contributions over the past year"

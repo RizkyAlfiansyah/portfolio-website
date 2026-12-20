@@ -349,7 +349,7 @@ export function Skills() {
   const { grid, tooltip } = useSkillLanding();
 
   return (
-    <section id="skills" className="band-cream py-16 md:py-24" data-paused={paused}>
+    <section id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
@@ -368,7 +368,7 @@ export function Skills() {
             })}
           </div>
         </div>
-        <div className="marquee mt-8 font-display tracking-wide motion-reduce:flex-col motion-reduce:items-start md:mt-10">
+        <div className="card marquee mt-8 font-display tracking-wide motion-reduce:flex-col motion-reduce:items-start md:mt-10">
           <span className="shrink-0 text-2xl md:text-3xl">Plus</span>
           <div className="min-w-0 motion-safe:overflow-clip">
             <div className="marquee-track">

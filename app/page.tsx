@@ -121,8 +121,8 @@ export default async function HomePage() {
   return (
     <div id="top">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <header className="site-bar band-cream fixed inset-x-0 z-30 mx-auto border">
-        <div className="flex items-center justify-between px-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-3">
+      <header className="shell site-header">
+        <div className="site-bar card band-cream flex items-center justify-between px-3 py-1.5 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-2.5">
           <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top" className="sticker-link">
             <span className="skill-tile font-display text-2xl leading-none">RA</span>
           </a>
@@ -140,7 +140,7 @@ export default async function HomePage() {
       </header>
 
       <main id="main-content">
-        <section className="hero band-cream relative flex items-center">
+        <section className="hero band-cream section-bg flex items-center">
           <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
               <h1 className="font-display text-[clamp(min(2.5rem,18vw),13vw,6rem)] uppercase leading-[0.96] tracking-[0.01em] md:text-[clamp(3rem,6.6vw,6rem)]">
@@ -178,14 +178,14 @@ export default async function HomePage() {
 
         <ManifestoBand />
 
-        <section id="experience" className="band-cream relative py-16 md:py-28">
+        <section id="experience" className="band-cream section-bg py-16 md:py-28">
           <div className="shell">
             <div className="text-center">
               <SectionLabel number="03">Career</SectionLabel>
               <RevealHeading className="ttl">Experience</RevealHeading>
             </div>
             <RaggedRule className="mb-10 mt-8" />
-            <ol className="grid gap-8 md:grid-cols-2 md:gap-10 md:pb-10">
+            <ol className="card-list grid gap-8 md:grid-cols-2 md:gap-10 md:pb-10">
               {experiences.map((job, index) => (
                 <li key={job.company} className={!index ? "md:col-span-2" : index % 2 ? "" : "md:translate-y-10"}>
                   <BlurFade>
@@ -215,9 +215,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="band-ink relative py-20 md:py-36">
+        <div className="band-ink section-bg py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
-          <div className="shell grid items-start gap-8 lg:grid-cols-3 lg:gap-10">
+          <div className="shell card-list grid items-start gap-8 lg:grid-cols-3 lg:gap-10">
             {background.map((item, index) => (
               <section id={item.id} key={item.id} className="card min-w-0 lg:even:mt-10 lg:last:mt-20">
                 <SectionLabel number={`0${index + 4}`}>{item.label}</SectionLabel>
@@ -233,17 +233,17 @@ export default async function HomePage() {
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </div>
 
-        <section id="projects" className="band-ink relative py-20 md:py-36">
+        <section id="projects" className="band-ink section-bg py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
             <SectionLabel number="07">Portfolio</SectionLabel>
             <RevealHeading className="ttl">Projects</RevealHeading>
             <RaggedRule className="mb-10 mt-8 md:mb-16" />
-            {!projects.length && <p>No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
-            <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
+            {!projects.length && <p className="card">No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
+            <div className="card-list grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
               {projects.map((project, index) => (
-                <article key={project.slug} className="project-card min-w-0 md:even:translate-y-12">
-                  <Link href={`/projects/${encodeURIComponent(project.slug)}`} aria-labelledby={`project-${index}`}>
+                <article key={project.slug} className="min-w-0 md:even:translate-y-12">
+                  <Link className="card block h-full overflow-hidden p-0" href={`/projects/${encodeURIComponent(project.slug)}`} aria-labelledby={`project-${index}`}>
                     <div className="project-cover relative aspect-[16/10] overflow-hidden">
                       {project.coverImage?.url ? (
                         <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
@@ -271,7 +271,7 @@ export default async function HomePage() {
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </section>
 
-        <section id="github" className="band-cream py-16 md:py-28">
+        <section id="github" className="band-cream section-bg py-16 md:py-28">
           <div className="shell">
             <SectionLabel number="08">Code</SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -283,13 +283,13 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="contact" className="band-ink relative py-20 md:py-36">
+        <section id="contact" className="band-ink section-bg py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
             <SectionLabel number="09">Inquiries</SectionLabel>
             <RevealHeading className="ttl">Contact</RevealHeading>
             <RaggedRule className="my-10" />
-            <div className="flex flex-wrap items-start justify-between gap-10">
+            <div className="card flex flex-wrap items-start justify-between gap-10">
               <div className="space-y-4">
                 <a className="email-link" href="mailto:rizkkyaf@gmail.com">rizkkyaf@gmail.com</a>
                 <div className="flex items-center gap-3">
@@ -316,7 +316,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="band-cream">
+      <footer className="band-cream section-bg">
         <div className="shell py-6">
           <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
         </div>
