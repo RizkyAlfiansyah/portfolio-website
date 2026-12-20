@@ -801,7 +801,34 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 }
 
 @media (width < 768px) {
-  #top { --header-height: 114px; }
+  #top { --header-height: 62px; }
+}
+
+html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
+  overflow: hidden;
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(86vw, 24rem);
+  height: 100dvh;
+  max-height: none;
+  background: var(--raised);
+  color: var(--ink);
+  overscroll-behavior: contain;
+  padding: 8px clamp(1rem, 4vw, 3.5rem) max(2rem, env(safe-area-inset-bottom));
+}
+
+.mobile-menu::backdrop { background: rgb(0 0 0 / .55); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu[open] { animation: menu-enter 180ms ease-out; }
+}
+
+@keyframes menu-enter {
+  from { transform: translateX(100%); }
 }
 
 #top :is(main, section)[id] {

@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ActionIcon } from "@/components/icons";
+
+export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resumeUrl: string }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 768px)");
+    const close = () => panel.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+
+  function show() {
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const active = sections.find(name => {
+      const rect = document.getElementById(name.toLowerCase())?.getBoundingClientRect();
+      return rect && rect.top <= innerHeight / 3 && rect.bottom > innerHeight / 3;
+    });
+    setCurrent(atEnd ? "Contact" : active ?? "");
+    panel.current?.showModal();
+    setOpen(true);
+  }
+
+  return (
+    <div className="flex md:hidden">
+      <button ref={trigger} type="button" className="icon-button" onClick={show}
+        aria-label="Open menu" title="Open menu" aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog">
+        <ActionIcon name={open ? "close" : "menu"} />
+      </button>
+      <dialog id="mobile-menu" ref={panel} className="mobile-menu" aria-labelledby="menu-title"
+        onClose={() => {
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+        onClick={event => {
+          if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) {
+            event.currentTarget.close();
+          }
+        }}
+        onKeyDown={event => {
+          if (event.key !== "Tab") return;
+          const items = event.currentTarget.querySelectorAll<HTMLElement>("button, a");
+          const first = items[0], last = items[items.length - 1];
+          if (event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <h2 id="menu-title" className="folio">Menu</h2>
+          <button type="button" className="icon-button" aria-label="Close menu" title="Close menu"
+            onClick={() => panel.current?.close()}>
+            <ActionIcon name="close" />
+          </button>
+        </div>
+        <nav aria-label="Primary" className="my-8">
+          {sections.map(name => (
+            <a key={name} href={`#${name.toLowerCase()}`} onClick={() => panel.current?.close()}
+              aria-current={current === name ? "location" : undefined}
+              className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-display text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
+              {name}
+              {current === name && <ActionIcon name="next" />}
+            </a>
+          ))}
+        </nav>
+        <a href={resumeUrl} download className="hard-btn w-full" onClick={() => panel.current?.close()}>
+          <ActionIcon name="download" /> Download CV
+        </a>
+      </dialog>
+    </div>
+  );
+}

@@ -338,6 +338,7 @@ const paths = {
   next: "M3 12h18m-8-8 8 8-8 8",
   up: "M12 21V3m-8 8 8-8 8 8",
   close: "M4 4l16 16M20 4 4 20",
+  menu: "M2 5h20M2 12h20M2 19h20",
   external: "M10 4H4v16h16v-6M11 13 21 3m-8 0h8v8",
   code: "m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18",
   download: "M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6",

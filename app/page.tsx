@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
+import { MobileMenu } from "@/components/mobile-menu";
 import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel, RevealHeading } from "@/components/section-label";
@@ -18,6 +19,7 @@ export const revalidate = 300;
 const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
 const githubUrl = "https://github.com/RizkyAlfiansyah";
 const location = "Denpasar, Bali, Indonesia";
+const sections = ["Skills", "Experience", "Projects", "Contact"];
 
 const experiences = [
   {
@@ -119,15 +121,20 @@ export default async function HomePage() {
     <div id="top">
       <a href="#main-content" className="skip-link">Skip to content</a>
       <header className="band-cream sticky top-0 z-30 border-b-2 border-[var(--band-line)]">
-        <div className="shell grid items-center py-3 md:grid-cols-[1fr_auto_1fr]">
-          <nav aria-label="Primary" className="row-start-2 flex flex-wrap justify-evenly md:col-start-2 md:row-start-1 md:gap-3">
-            {["Skills", "Experience", "Projects", "Contact"].map((label) => (
+        <div className="shell flex items-center justify-between py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:py-3">
+          <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top"
+            className="grid size-11 place-items-center font-display text-3xl text-[var(--accent-text)] hover:text-[var(--ink)] md:hidden">
+            RA
+          </a>
+          <nav aria-label="Primary" className="hidden md:col-start-2 md:flex md:gap-3">
+            {sections.map((label) => (
               <a key={label} href={`#${label.toLowerCase()}`} className="nav-item">{label}</a>
             ))}
           </nav>
           <div className="row-start-1 flex justify-self-end gap-3 md:col-start-3">
-            <CvLink compact />
+            <div className="hidden md:flex"><CvLink compact /></div>
             <AnimatedThemeToggle />
+            <MobileMenu sections={sections} resumeUrl={resumeUrl} />
           </div>
         </div>
       </header>
@@ -142,7 +149,7 @@ export default async function HomePage() {
               <p className="font-display text-[clamp(1.75rem,7.6vw,3.75rem)] leading-none tracking-[0.02em] md:text-[clamp(2rem,4.1vw,3.75rem)]">
                 <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">Forward Deployed Engineer</span>
               </p>
-              <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)]">
+              <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)] max-[380px]:text-base max-[380px]:leading-6">
                 I’m Ren, based in Bali. I’ve spent 4+ years building web products with React,
                 Next.js and TypeScript. I also build and deploy AI products like DartClip,
                 which uses an LLM to find highlights in long videos.
