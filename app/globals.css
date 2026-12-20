@@ -431,13 +431,6 @@ header.band-cream {
   --interaction-shadow: var(--shadow-sm);
 }
 
-.stamp-seal {
-  border: 2px solid var(--accent);
-  box-shadow: var(--shadow-sm);
-  color: var(--accent-text);
-  @apply hidden flex-col items-start px-3 py-1.5 font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.14em] lg:inline-flex;
-}
-
 .tag {
   color: var(--tag, var(--rose-text));
   background-color: color-mix(in srgb, currentColor 13%, var(--band-bg));
@@ -609,8 +602,7 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* The first measurement sets each tile's inline opacity. */
-  .skill-cell .skill-tile { opacity: 0; }
+  .skill-grid:not([data-ready]) .skill-tile { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -622,6 +614,11 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 
   .skill-cell:nth-child(even) .skill-tile[data-floating] {
     animation-direction: reverse;
+  }
+
+  .skill-cell:is(:nth-child(9), :nth-child(19), :nth-child(20), :nth-child(36)) .skill-tile[data-floating] {
+    filter: drop-shadow(0 6px 5px rgb(0 0 0 / .15)) blur(.65px);
+    animation-duration: 6.2s;
   }
 
   .skill-cell:focus-visible .skill-tile {
@@ -688,8 +685,8 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 
 @keyframes hover-skill {
   0%, 50%, 100% { transform: none; }
-  25% { transform: translateY(-6px) rotate(2deg); }
-  75% { transform: translateY(6px) rotate(-2deg); }
+  25% { transform: translateY(-4px) rotate(2deg); }
+  75% { transform: translateY(4px) rotate(-2deg); }
 }
 
 @keyframes marquee-scroll {
@@ -799,12 +796,20 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   }
 }
 
-.hero {
-  min-height: calc(100svh - 70px);
+#top {
+  --header-height: 70px;
 }
 
 @media (width < 768px) {
-  .hero { min-height: calc(100svh - 130px); }
+  #top { --header-height: 114px; }
+}
+
+#top :is(main, section)[id] {
+  scroll-margin-top: var(--header-height);
+}
+
+.hero {
+  min-height: calc(100svh - var(--header-height));
 }
 
 .hero::before, .hero::after {

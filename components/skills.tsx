@@ -136,22 +136,30 @@ function SkillButton({ label, children, className, onClick }: {
 }
 
 // Grid cell, fractional position in the portrait column, tilt and relative size.
-const orbit = [
-  [2, .12, .09, -14, 1],
-  [11, .02, .38, 10, .82],
-  [17, .07, .69, -12, .94],
-  [26, .22, .97, 14, .8],
-  [6, .84, .05, 13, .88],
-  [15, .98, .32, -10, .78],
-  [32, .93, .61, 11, 1],
-  [39, .91, .92, -14, .85]
-];
-const compactOrbit = [
-  [2, .1, .18, -14, 1],
-  [17, .09, .74, 10, .9],
-  [6, .89, .24, 12, .94],
-  [32, .92, .81, -10, .85]
-];
+const orbit: Record<number, [number, number, number, number]> = {
+  2: [.2, .04, -15, 1],
+  9: [.01, .12, 11, .75],
+  11: [.15, .24, -10, .9],
+  12: [.01, .33, 14, .8],
+  17: [.14, .43, -11, .95],
+  19: [.01, .54, 9, .7],
+  26: [.14, .63, 12, .85],
+  27: [.02, .74, -9, .76],
+  33: [.17, .83, -12, .93],
+  36: [.03, .95, 10, .74],
+  42: [.29, .98, 8, .78],
+  6: [.79, .04, 12, .94],
+  5: [.98, .1, -9, .8],
+  15: [.86, .22, 11, .8],
+  20: [.99, .31, -14, .71],
+  22: [.86, .42, -9, .88],
+  23: [.99, .51, 12, .76],
+  29: [.845, .62, 9, .78],
+  32: [.98, .73, -10, .92],
+  39: [.84, .81, 13, .85],
+  47: [.96, .94, -13, .76],
+  45: [.73, .97, 12, .84]
+};
 
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
@@ -210,22 +218,22 @@ function useSkillLanding() {
 
       const mobile = innerWidth < 768;
       const source = portrait.getBoundingClientRect();
-      const positions = mobile ? compactOrbit : orbit;
-      const size = Math.min(mobile ? 55 : 78, source.width * (mobile ? .16 : .18));
+      const size = Math.min(source.height * .12, source.width * .125);
       const top = root.getBoundingClientRect().top + scrollY;
-      const start = Math.max(0, top - innerHeight + (mobile ? 40 : 0));
-      const distance = Math.max(1, Math.min(top - start - 80, innerHeight * .69));
-      const paths = tiles.map((tile, i) => {
-        const launch = positions.find(([cell]) => cell === Number(tile.dataset.cell));
-        if (!launch) return { tile, delay: (i % 7) * .035 + .57 };
+      const start = Math.max(0, top - innerHeight - (mobile ? 150 : 0));
+      const section = root.closest("section")!;
+      const anchor = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
+      const distance = Math.max(1, Math.min(anchor - start, innerHeight * .69));
+      const paths = tiles.map(tile => {
         const target = tile.parentElement!.getBoundingClientRect();
-        const [, x, y, tilt, ratio] = launch;
+        const [x, y, tilt, ratio] = orbit[Number(tile.dataset.cell)];
+        const inset = mobile ? size * .27 : 0;
         return {
           tile, tilt,
-          dx: source.left + source.width * x - target.left - target.width / 2,
+          dx: source.left + inset + (source.width - 2 * inset) * x - target.left - target.width / 2,
           dy: source.top + source.height * y - target.top - target.height / 2,
           scale: size * ratio / (target.width - 5),
-          delay: (1 - y) * .16
+          delay: (1 - y) * .21 + (x > .5 ? .04 : 0)
         };
       });
 
@@ -236,23 +244,18 @@ function useSkillLanding() {
         last = progress;
         for (const path of paths) {
           const { tile, delay } = path;
-          const flying = path.dx !== undefined;
-          const t = clamp((progress - delay) / (flying ? .8 : .22));
-          tile.toggleAttribute("data-floating", flying && t === 0);
+          const t = clamp((progress - delay) / .75);
+          tile.toggleAttribute("data-floating", t === 0);
           const left = (1 - t) ** 2;
           // Let the upper stickers clear the hero copy before moving across it.
-          const across = clamp((t - .22) / .78);
+          const across = clamp((t - .34) / .66);
           const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
-          tile.style.translate = flying
-            ? `${path.dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - t * t) * (1 - t)}px`
-            : `0 ${left * 26}px`;
-          tile.style.transform = flying
-            ? `rotate(${path.tilt * left}deg) scale(${1 - (1 - path.scale) * left + settle})`
-            : `scale(${1 - left * .55 + settle})`;
-          tile.style.opacity = flying ? "1" : String(clamp(t * 3));
+          tile.style.translate = `${path.dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - t * t) * (1 - t)}px`;
+          tile.style.transform = `rotate(${path.tilt * left}deg) scale(${path.scale + (1 - path.scale) * t + settle})`;
         }
       };
       render();
+      root.setAttribute("data-ready", "");
     }
 
     measure();

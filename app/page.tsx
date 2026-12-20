@@ -118,15 +118,14 @@ export default async function HomePage() {
   return (
     <div id="top">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <header className="band-cream relative z-30 border-b-2 border-[var(--band-line)]">
-        <div className="shell flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
-          <p className="folio flex-[1_1_9rem]">{location}</p>
-          <nav aria-label="Primary" className="order-last flex w-full flex-wrap justify-between pt-2 md:order-none md:ml-auto md:w-auto md:gap-3 md:pt-0">
+      <header className="band-cream sticky top-0 z-30 border-b-2 border-[var(--band-line)]">
+        <div className="shell grid items-center py-3 md:grid-cols-[1fr_auto_1fr]">
+          <nav aria-label="Primary" className="row-start-2 flex flex-wrap justify-evenly md:col-start-2 md:row-start-1 md:gap-3">
             {["Skills", "Experience", "Projects", "Contact"].map((label) => (
               <a key={label} href={`#${label.toLowerCase()}`} className="nav-item">{label}</a>
             ))}
           </nav>
-          <div className="flex gap-3">
+          <div className="row-start-1 flex justify-self-end gap-3 md:col-start-3">
             <CvLink compact />
             <AnimatedThemeToggle />
           </div>
@@ -151,10 +150,6 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <CvLink />
                 <a className="hard-btn-ghost" href="#projects">Projects</a>
-                <div className="stamp-seal ml-auto">
-                  <span>Denpasar, Bali</span>
-                  <span className="text-[var(--band-muted)]">Remote</span>
-                </div>
               </div>
             </div>
             <div className="relative h-[clamp(312px,37svh,360px)] min-w-0 sm:h-[420px] md:h-[490px]">
