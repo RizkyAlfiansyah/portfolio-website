@@ -1,4 +1,3 @@
-import { HeroStickers } from "@/components/stickers";
 import Image from "next/image";
 import Link from "next/link";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -135,9 +134,9 @@ export default async function HomePage() {
       </header>
 
       <main id="main-content">
-        <section className="hero band-cream relative pb-16 pt-10 md:pb-24 md:pt-16">
-          <div className="shell grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-start md:gap-12">
-            <div className="relative z-10 min-w-0 space-y-6">
+        <section className="hero band-cream relative flex items-center py-6 md:py-16">
+          <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
+            <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
               <h1 className="font-display text-[clamp(min(2.5rem,18vw),13vw,6rem)] uppercase leading-[0.96] tracking-[0.01em] md:text-[clamp(3rem,6.6vw,6rem)]">
                 Rizky Alfiansyah
               </h1>
@@ -158,7 +157,7 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="relative h-[360px] min-w-0 sm:h-[420px] md:-mt-8 md:h-[490px]">
+            <div className="relative h-[clamp(312px,37svh,360px)] min-w-0 sm:h-[420px] md:h-[490px]">
               <div className="hero-portrait">
                 <Image
                   src="/rizky.webp"
@@ -169,7 +168,6 @@ export default async function HomePage() {
                   preload
                 />
               </div>
-              <HeroStickers />
             </div>
           </div>
         </section>

@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 const ink = "var(--on-accent)";
 const paper = "#fffaf0";
@@ -19,79 +17,12 @@ function Sticker({ color, face, children }: { color: string; face: string; child
 const windowFace = "M15 13H78Q88 13 88 23V69Q88 79 78 79H15Q5 79 5 69V23Q5 13 15 13Z";
 const tile = "M24 12H69Q82 12 82 25V67Q82 80 69 80H24Q11 80 11 67V25Q11 12 24 12Z";
 
-const terminal = (
-  <Sticker color="accent" face={windowFace}>
-    <path d="M6 32H87" />
-    <path stroke={paper} d="M36 23H78" />
-    <path strokeWidth="5" d="M16 23h1m8 0h1M23 46l12 10-12 10m21-1h20" />
-  </Sticker>
-);
-
 const brackets = (
   <Sticker color="orchid" face={tile}>
     <path strokeWidth="6" d="M32 33L19 46l13 13m29-26 13 13-13 13" />
     <path stroke={paper} strokeWidth="5" d="M51 28L42 64" />
   </Sticker>
 );
-
-const objects = [
-  ["terminal", "Rust worker", terminal],
-  ["chat", "LLM chat",
-    <Sticker key="chat" color="accent-2" face="M21 12H72Q89 12 89 29V51Q89 68 72 68H42L19 84L23 68Q5 68 5 51V29Q5 12 21 12Z">
-      <path stroke={paper} d="M14 30Q14 21 23 21H32" />
-      <path strokeWidth="9" d="M29 42h.1M47 42h.1M65 42h.1" />
-    </Sticker>],
-  ["pin", "WFC Spot",
-    <Sticker key="pin" color="mint" face="M47 89Q15 57 15 36A32 32 0 1 1 79 36Q79 57 47 89Z">
-      <circle cx="47" cy="36" r="13" fill={paper} />
-      <path stroke={paper} d="M24 33Q26 20 38 15" />
-    </Sticker>],
-  ["film", "DartClip",
-    <Sticker key="film" color="cyan" face={windowFace}>
-      <path d="M6 27H87M6 65H87" />
-      <path stroke={paper} strokeWidth="5" strokeDasharray="6 10" d="M13 20H83M13 72H83" />
-      <path fill={paper} d="M38 33L61 46 38 59Z" />
-    </Sticker>],
-  ["code", "Next.js", brackets],
-] as const;
-
-export function HeroStickers() {
-  const layer = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const hero = layer.current?.closest<HTMLElement>(".hero");
-    if (!hero || !layer.current) return;
-
-    // Hit-test from the hero so the illustrations stay transparent to pointer input.
-    const stickers = Array.from(layer.current.children);
-    const clear = () => stickers.forEach(el => el.removeAttribute("data-hover"));
-    const track = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || event.buttons) return;
-      const hit = stickers.find(el => {
-        const rect = el.getBoundingClientRect();
-        return event.clientX >= rect.left && event.clientX <= rect.right &&
-          event.clientY >= rect.top && event.clientY <= rect.bottom;
-      });
-      stickers.forEach(el => el.toggleAttribute("data-hover", el === hit));
-    };
-    hero.addEventListener("pointermove", track);
-    hero.addEventListener("pointerleave", clear);
-    hero.addEventListener("pointerdown", clear);
-    return () => {
-      hero.removeEventListener("pointermove", track);
-      hero.removeEventListener("pointerleave", clear);
-      hero.removeEventListener("pointerdown", clear);
-    };
-  }, []);
-
-  return (
-    <div ref={layer} aria-hidden="true" className="floaters">
-      {objects.map(([name, label, art]) => (
-        <span key={name} className={`floater ${name}`} data-label={label}>{art}</span>
-      ))}
-    </div>
-  );
-}
 
 const labels: Record<string, ReactNode> = {
   "02": (

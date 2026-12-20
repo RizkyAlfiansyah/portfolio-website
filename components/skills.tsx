@@ -135,10 +135,22 @@ function SkillButton({ label, children, className, onClick }: {
   );
 }
 
-// Cell, horizontal fraction of the copy column, vertical offset and tilt.
-const launches = [
-  [2, .06, 0, -15], [11, .22, 45, 11], [12, .41, 12, -8],
-  [5, .6, 58, 14], [6, .77, 0, -13], [15, .95, 66, 10]
+// Grid cell, fractional position in the portrait column, tilt and relative size.
+const orbit = [
+  [2, .12, .09, -14, 1],
+  [11, .02, .38, 10, .82],
+  [17, .07, .69, -12, .94],
+  [26, .22, .97, 14, .8],
+  [6, .84, .05, 13, .88],
+  [15, .98, .32, -10, .78],
+  [32, .93, .61, 11, 1],
+  [39, .91, .92, -14, .85]
+];
+const compactOrbit = [
+  [2, .1, .18, -14, 1],
+  [17, .09, .74, 10, .9],
+  [6, .89, .24, 12, .94],
+  [32, .92, .81, -10, .85]
 ];
 
 function clamp(value: number) {
@@ -147,18 +159,37 @@ function clamp(value: number) {
 
 function useSkillLanding() {
   const grid = useRef<HTMLDivElement>(null);
+  const tooltip = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const root = grid.current;
-    const copy = document.querySelector<HTMLElement>(".hero .shell > :first-child");
-    const objects = document.querySelector<HTMLElement>(".hero .floaters");
-    if (!root || !copy) return;
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const portrait = hero?.querySelector<HTMLElement>(".hero-portrait")?.parentElement;
+    const label = tooltip.current;
+    if (!root || !hero || !portrait || !label) return;
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".skill-tile"));
+    const hide = () => { label.hidden = true; };
+    const hover = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      for (const tile of tiles) {
+        if (!tile.hasAttribute("data-floating")) continue;
+        const rect = tile.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) continue;
+        label.textContent = tile.dataset.name!;
+        label.style.left = `${Math.max(85, Math.min(innerWidth - 85, rect.left + rect.width / 2))}px`;
+        label.style.top = `${rect.bottom + 6}px`;
+        label.hidden = false;
+        return;
+      }
+      hide();
+    };
     let frame = 0;
     let render = () => {};
     function schedule() {
+      hide();
       if (!frame) frame = requestAnimationFrame(() => {
         frame = 0;
         render();
@@ -166,33 +197,35 @@ function useSkillLanding() {
     }
 
     function measure() {
-      if (!root || !copy) return;
+      if (!root || !portrait) return;
+      hide();
       if (reduced.matches) {
         render = () => {};
         tiles.forEach(tile => {
           tile.removeAttribute("style");
           tile.removeAttribute("data-floating");
         });
-        objects?.style.removeProperty("opacity");
         return;
       }
 
       const mobile = innerWidth < 768;
-      const source = copy.getBoundingClientRect();
+      const source = portrait.getBoundingClientRect();
+      const positions = mobile ? compactOrbit : orbit;
+      const size = Math.min(mobile ? 55 : 78, source.width * (mobile ? .16 : .18));
       const top = root.getBoundingClientRect().top + scrollY;
       const start = Math.max(0, top - innerHeight + (mobile ? 40 : 0));
-      const distance = Math.max(1, Math.min(top - start - 80, innerHeight * (mobile ? .35 : .69)));
+      const distance = Math.max(1, Math.min(top - start - 80, innerHeight * .69));
       const paths = tiles.map((tile, i) => {
-        const launch = !mobile && launches.find(([cell]) => cell === Number(tile.dataset.cell));
-        if (!launch) return { tile, delay: (i % 7) * .035 + (mobile ? 0 : .57) };
+        const launch = positions.find(([cell]) => cell === Number(tile.dataset.cell));
+        if (!launch) return { tile, delay: (i % 7) * .035 + .57 };
         const target = tile.parentElement!.getBoundingClientRect();
-        const [, x, y, tilt] = launch;
+        const [, x, y, tilt, ratio] = launch;
         return {
           tile, tilt,
           dx: source.left + source.width * x - target.left - target.width / 2,
-          dy: source.bottom + 56 + y - target.top - target.height / 2,
-          scale: Math.min(.9, 62 / target.width),
-          delay: x * .16
+          dy: source.top + source.height * y - target.top - target.height / 2,
+          scale: size * ratio / (target.width - 5),
+          delay: (1 - y) * .16
         };
       });
 
@@ -201,16 +234,17 @@ function useSkillLanding() {
         const progress = clamp((scrollY - start) / distance);
         if (progress === last) return;
         last = progress;
-        if (objects) objects.style.opacity = String(1 - clamp(progress * 1.8));
         for (const path of paths) {
           const { tile, delay } = path;
           const flying = path.dx !== undefined;
-          const t = clamp((progress - delay) / (flying ? .8 : mobile ? .5 : .22));
+          const t = clamp((progress - delay) / (flying ? .8 : .22));
           tile.toggleAttribute("data-floating", flying && t === 0);
           const left = (1 - t) ** 2;
+          // Let the upper stickers clear the hero copy before moving across it.
+          const across = clamp((t - .22) / .78);
           const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
           tile.style.translate = flying
-            ? `${path.dx * left * (1 + t * .6)}px ${path.dy * (1 - t * t) * (1 - t)}px`
+            ? `${path.dx * (1 - across) ** 2 * (1 + 2 * across)}px ${path.dy * (1 - t * t) * (1 - t)}px`
             : `0 ${left * 26}px`;
           tile.style.transform = flying
             ? `rotate(${path.tilt * left}deg) scale(${1 - (1 - path.scale) * left + settle})`
@@ -227,7 +261,10 @@ function useSkillLanding() {
     });
     const observer = new ResizeObserver(measure);
     observer.observe(root);
-    observer.observe(copy);
+    observer.observe(hero);
+    observer.observe(portrait);
+    hero.addEventListener("pointermove", hover);
+    hero.addEventListener("pointerleave", hide);
     reduced.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
@@ -235,18 +272,20 @@ function useSkillLanding() {
       reduced.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
-      objects?.style.removeProperty("opacity");
+      hero.removeEventListener("pointermove", hover);
+      hero.removeEventListener("pointerleave", hide);
     };
   }, []);
-  return grid;
+  return { grid, tooltip };
 }
 
 export function Skills() {
   const [paused, setPaused] = useState(false);
-  const grid = useSkillLanding();
+  const { grid, tooltip } = useSkillLanding();
 
   return (
     <section id="skills" className="band-cream py-16 md:py-24" data-paused={paused}>
+      <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
           <SkillsIntro />
@@ -256,7 +295,7 @@ export function Skills() {
               const [cell, name, category] = brand;
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span aria-hidden="true" data-cell={cell} className="skill-tile">
+                  <span aria-hidden="true" data-cell={cell} data-name={name} className="skill-tile">
                     <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>

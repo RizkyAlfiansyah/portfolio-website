@@ -615,6 +615,7 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 
 @media (prefers-reduced-motion: no-preference) {
   .skill-tile[data-floating] {
+    filter: drop-shadow(0 10px 9px rgb(0 0 0 / .2));
     animation: hover-skill 4.8s ease-in-out infinite;
     animation-composition: add;
   }
@@ -798,6 +799,14 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   }
 }
 
+.hero {
+  min-height: calc(100svh - 70px);
+}
+
+@media (width < 768px) {
+  .hero { min-height: calc(100svh - 130px); }
+}
+
 .hero::before, .hero::after {
   content: "";
   position: absolute;
@@ -865,76 +874,6 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   rotate: 8deg;
   pointer-events: none;
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / .13));
-}
-
-.floaters {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  --shade: rgb(0 0 0 / .13);
-  --depth: 0 18px 26px;
-}
-
-.dark .floaters { --shade: rgb(0 0 0 / .28); }
-
-.floater {
-  position: absolute;
-  width: min(8vw, 110px);
-  rotate: var(--tilt);
-  pointer-events: none;
-}
-
-.floater svg {
-  filter: drop-shadow(var(--depth) var(--shade)) blur(var(--blur, 0px));
-}
-
-.floater.terminal { top: 8%; left: 3%; --tilt: -10deg; --delay: -2s; --drift: 36px; }
-.floater.chat { top: 15%; right: 1%; --tilt: 12deg; --delay: -4s; --drift: 32px; }
-.floater.pin { top: 56%; left: -2%; width: min(6vw, 84px); --tilt: -13deg; --delay: -1s; --drift: 24px; }
-.floater.film { bottom: 1%; right: -2%; --tilt: -12deg; --delay: -3s; --drift: 20px; }
-.floater.code { bottom: -9%; left: 23%; width: min(5vw, 68px); --tilt: 14deg; --delay: -5s; --drift: 14px; --blur: 1.5px; }
-
-@media (hover: hover) {
-
-  .floater.code:is(:hover, [data-hover])::after { top: auto; bottom: 100%; }
-
-  .floater:is(:hover, [data-hover])::after {
-    content: attr(data-label);
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    translate: -50%;
-    rotate: calc(-1 * var(--tilt));
-    background: white;
-    color: var(--on-accent);
-    padding: 4px 12px;
-    border-radius: 99px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow: var(--shadow-md);
-  }
-}
-
-@media (width < 768px) {
-  .floaters { --depth: 0 8px 10px; }
-  .dark .floaters { --shade: rgb(0 0 0 / .3); }
-  .floater { width: 66px; }
-  .floater.pin, .floater.code { display: none; }
-  .floater.film { right: 0; bottom: 8%; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .floater svg { animation: bob 6s ease-in-out var(--delay) infinite alternate; }
-
-  @supports (animation-timeline: scroll()) {
-    .floater {
-      animation: drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 750px;
-    }
-  }
 }
 
 @keyframes bob {
