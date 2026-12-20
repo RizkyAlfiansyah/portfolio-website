@@ -10,7 +10,6 @@ import { ManifestoBand } from "@/components/manifesto-band";
 import { Skills } from "@/components/skills";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
-import Lanyard from "@/components/lanyard";
 import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/components/icons";
 import { getProjects } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
@@ -160,7 +159,16 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="relative h-[360px] min-w-0 sm:h-[420px] md:-mt-8 md:h-[490px]">
-              <Lanyard overflowPadding={48} className="h-full" />
+              <div className="hero-portrait">
+                <Image
+                  src="/rizky.webp"
+                  alt="Portrait of Rizky Alfiansyah"
+                  width={1255}
+                  height={2048}
+                  sizes="(min-width: 768px) 282px, (min-width: 640px) 242px, 208px"
+                  preload
+                />
+              </div>
               <HeroStickers />
             </div>
           </div>
