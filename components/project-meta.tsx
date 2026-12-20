@@ -1,5 +1,6 @@
 import type { ProjectSummary } from "@/lib/projects";
 import { ActionIcon } from "@/components/icons";
+import { SkillIcon } from "@/components/skill-icon";
 
 export function ProjectMeta({ project }: { project: ProjectSummary }) {
   return (
@@ -16,9 +17,12 @@ export function ProjectMeta({ project }: { project: ProjectSummary }) {
 
 export function TechStack({ items, limit = items.length }: { items: string[]; limit?: number }) {
   return items.length ? (
-    <ul className="flex flex-wrap gap-2 font-mono text-xs">
+    <ul className="flex flex-wrap items-center gap-2 font-mono text-xs">
       {items.slice(0, limit).map((item) => (
-        <li className="border border-[var(--band-line-soft)] px-2 py-1" key={item}>{item}</li>
+        <li className="flex max-w-full items-center gap-1.5 border border-[var(--band-line-soft)] px-2 py-1" key={item}>
+          <SkillIcon name={item} className="size-5 shrink-0 rounded-sm bg-white p-0.5" />
+          <span className="[overflow-wrap:anywhere]">{item}</span>
+        </li>
       ))}
       {items.length > limit && <li className="py-1">+{items.length - limit}</li>}
     </ul>
