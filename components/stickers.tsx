@@ -62,7 +62,7 @@ export function HeroStickers() {
     const hero = layer.current?.closest<HTMLElement>(".hero");
     if (!hero || !layer.current) return;
 
-    // Observe hover through the canvas so even a swinging card keeps its entire drag surface.
+    // Hit-test from the hero so the illustrations stay transparent to pointer input.
     const stickers = Array.from(layer.current.children);
     const clear = () => stickers.forEach(el => el.removeAttribute("data-hover"));
     const track = (event: PointerEvent) => {

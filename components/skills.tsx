@@ -138,7 +138,7 @@ function SkillButton({ label, children, className, onClick }: {
 // Cell, horizontal fraction of the copy column, vertical offset and tilt.
 const launches = [
   [2, .06, 0, -15], [11, .22, 45, 11], [12, .41, 12, -8],
-  [5, .6, 58, 14], [6, .77, 0, -13], [15, .95, 38, 10]
+  [5, .6, 58, 14], [6, .77, 0, -13], [15, .95, 66, 10]
 ];
 
 function clamp(value: number) {
@@ -183,9 +183,9 @@ function useSkillLanding() {
       const start = Math.max(0, top - innerHeight + (mobile ? 40 : 0));
       const distance = Math.max(1, Math.min(top - start - 80, innerHeight * (mobile ? .35 : .69)));
       const paths = tiles.map((tile, i) => {
-        const target = tile.parentElement!.getBoundingClientRect();
         const launch = !mobile && launches.find(([cell]) => cell === Number(tile.dataset.cell));
         if (!launch) return { tile, delay: (i % 7) * .035 + (mobile ? 0 : .57) };
+        const target = tile.parentElement!.getBoundingClientRect();
         const [, x, y, tilt] = launch;
         return {
           tile, tilt,
@@ -210,7 +210,7 @@ function useSkillLanding() {
           const left = (1 - t) ** 2;
           const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
           tile.style.translate = flying
-            ? `${path.dx * left}px ${path.dy * (1 - t * t) * (1 - t)}px`
+            ? `${path.dx * left * (1 + t * .6)}px ${path.dy * (1 - t * t) * (1 - t)}px`
             : `0 ${left * 26}px`;
           tile.style.transform = flying
             ? `rotate(${path.tilt * left}deg) scale(${1 - (1 - path.scale) * left + settle})`
@@ -222,16 +222,17 @@ function useSkillLanding() {
     }
 
     measure();
+    document.fonts.ready.then(() => {
+      if (root.isConnected) measure();
+    });
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     observer.observe(copy);
     reduced.addEventListener("change", measure);
-    window.addEventListener("resize", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
       observer.disconnect();
       reduced.removeEventListener("change", measure);
-      window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
       objects?.style.removeProperty("opacity");

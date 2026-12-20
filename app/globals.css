@@ -608,9 +608,14 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   filter: drop-shadow(0 6px 5px rgb(0 0 0 / .2));
 }
 
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* The first measurement sets each tile's inline opacity. */
+  .skill-cell .skill-tile { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .skill-tile[data-floating] {
-    animation: hover-skill 4.8s ease-in-out;
+    animation: hover-skill 4.8s ease-in-out infinite;
     animation-composition: add;
   }
 
