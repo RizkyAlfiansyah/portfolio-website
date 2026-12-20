@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { IconType } from "react-icons";
-import {
-  SiAirtable, SiAntdesign, SiBootstrap, SiCoolify, SiCss, SiFirebase, SiGit, SiGooglemaps,
-  SiHtml5, SiJavascript, SiKotlin, SiLaravel, SiNextdotjs, SiPhp, SiReact,
-  SiRedux, SiSass, SiTailwindcss, SiTypescript, SiVercel, SiWebflow
-} from "react-icons/si";
-import { DokployIcon } from "@/components/dokploy-icon";
+import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
 import { SectionLabel } from "@/components/section-label";
 
@@ -16,29 +10,29 @@ const state = "State Management & APIs";
 const tools = "Other Technologies & Tools";
 const deployment = "DevOps & Deployment";
 
-const brands: [cell: number, name: string, category: string, Icon: IconType, color: string][] = [
-  [2, "React.js", frontend, SiReact, "#087ea4"],
-  [5, "Next.js", frontend, SiNextdotjs, "#000000"],
-  [6, "TypeScript", frontend, SiTypescript, "#3178c6"],
-  [9, "Dokploy", deployment, DokployIcon, "#000000"],
-  [11, "JavaScript (ES6+)", frontend, SiJavascript, "#f7df1e"],
-  [12, "HTML5", frontend, SiHtml5, "#e34f26"],
-  [15, "CSS3", frontend, SiCss, "#663399"],
-  [17, "Tailwind CSS", frontend, SiTailwindcss, "#06b6d4"],
-  [19, "Sass", frontend, SiSass, "#cc6699"],
-  [20, "Ant Design", frontend, SiAntdesign, "#1677ff"],
-  [22, "Bootstrap", frontend, SiBootstrap, "#7952b3"],
-  [23, "Webflow Component Integration", frontend, SiWebflow, "#146ef5"],
-  [26, "Redux", state, SiRedux, "#764abc"],
-  [27, "Google Maps API", state, SiGooglemaps, "#34a853"],
-  [29, "Airtable API", state, SiAirtable, "#18bfff"],
-  [32, "Firebase", state, SiFirebase, "#dd2c00"],
-  [33, "Git", tools, SiGit, "#f05032"],
-  [36, "Kotlin (Mobile)", tools, SiKotlin, "#7f52ff"],
-  [39, "Vercel", deployment, SiVercel, "#000000"],
-  [42, "PHP", tools, SiPhp, "#777bb4"],
-  [45, "Laravel", tools, SiLaravel, "#ff2d20"],
-  [47, "Coolify", deployment, SiCoolify, "#6b16ed"]
+const brands: [cell: number, name: string, category: string][] = [
+  [2, "React.js", frontend],
+  [5, "Next.js", frontend],
+  [6, "TypeScript", frontend],
+  [9, "Dokploy", deployment],
+  [11, "JavaScript (ES6+)", frontend],
+  [12, "HTML5", frontend],
+  [15, "CSS3", frontend],
+  [17, "Tailwind CSS", frontend],
+  [19, "Sass", frontend],
+  [20, "Ant Design", frontend],
+  [22, "Bootstrap", frontend],
+  [23, "Webflow Component Integration", frontend],
+  [26, "Redux", state],
+  [27, "Google Maps API", state],
+  [29, "Airtable API", state],
+  [32, "Firebase", state],
+  [33, "Git", tools],
+  [36, "Kotlin (Mobile)", tools],
+  [39, "Vercel", deployment],
+  [42, "PHP", tools],
+  [45, "Laravel", tools],
+  [47, "Coolify", deployment]
 ];
 
 const concepts = [
@@ -146,11 +140,11 @@ export function Skills() {
           <div className="skill-grid">
             {cells.map((brand, i) => {
               if (!brand) return <span key={i} aria-hidden="true" />;
-              const [cell, name, category, Icon, color] = brand;
+              const [cell, name, category] = brand;
               return (
                 <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span className="skill-tile" style={{ color, animationDelay: `-${cell * 2.7}s` }}>
-                    <Icon aria-hidden="true" className={`size-3/5 ${Icon === SiJavascript ? "bg-black" : ""}`} />
+                  <span className="skill-tile" style={{ animationDelay: `-${cell * 2.7}s` }}>
+                    <SkillIcon name={name} className="size-3/5" />
                   </span>
                 </SkillButton>
               );
@@ -170,8 +164,8 @@ export function Skills() {
             <div className="marquee-track">
               {[0, 1].map((copy) => (
                 <div key={copy} className="flex shrink-0 items-center">
-                  {brands.map(([, name, , Icon]) => (
-                    <Icon key={name} className="mx-4 size-6 md:mx-5 md:size-7" />
+                  {brands.map(([, name]) => (
+                    <SkillIcon key={name} name={name} monochrome className="mx-4 size-6 md:mx-5 md:size-7" />
                   ))}
                 </div>
               ))}
