@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons";
+import { Tear } from "@/components/tear";
 import type { ProjectDetail } from "@/lib/projects";
 
 export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] }) {
@@ -16,6 +17,7 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
 
   return (
     <section className="band-ink section-bg py-20 md:py-32" aria-labelledby="gallery-heading">
+      <Tear position="top" fill="var(--band-cream-bg)" />
       <div className="shell">
         <h2 className="ttl mb-10" id="gallery-heading">Screen gallery</h2>
         <div className="card-list grid items-start gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -42,6 +44,7 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
           })}
         </div>
       </div>
+      <Tear position="bottom" fill="var(--band-cream-bg)" />
       <dialog ref={dialog} className="lightbox band-ink" aria-label="Project screenshots"
         onClose={(event) => {
           if (!event.currentTarget.open) setIndex(null);

@@ -245,6 +245,31 @@ html:has(.lightbox[open]) {
   --band-surface: var(--raised);
 }
 
+/* Both bands use ink. Blend only the empty bottom padding into the Projects tear. */
+.before-projects {
+  background-image: linear-gradient(transparent calc(100% - 4rem), var(--band-cream-bg));
+}
+
+/* Torn paper edge separators & ragged strip rules */
+.tear {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(40px, 6vw, 90px);
+  pointer-events: none;
+  display: block;
+  z-index: 3;
+}
+
+.tear--top {
+  top: -1px;
+}
+
+.tear--bot {
+  bottom: -1px;
+  transform: scaleY(-1);
+}
+
 .ragged-rule {
   display: block;
   width: 100%;
