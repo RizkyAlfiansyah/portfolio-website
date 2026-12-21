@@ -172,16 +172,13 @@ a:active, button:active {
   -webkit-text-stroke-width: .07em;
   line-height: 1.12;
   width: fit-content;
+  max-width: 100%;
   text-wrap: balance;
 }
 
 @media (width >= 768px) {
   .hero-name { font-size: min(7vw, 6rem); }
-  .role-line {
-    font-size: min(3.2vw, 2.75rem);
-    width: max-content;
-    max-width: calc(100% + 3rem);
-  }
+  .role-line { font-size: min(3vw, 2.5625rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
