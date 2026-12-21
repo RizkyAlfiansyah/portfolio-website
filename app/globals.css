@@ -168,7 +168,8 @@ a:active, button:active {
 }
 
 .role-line {
-  font-size: min(7.6vw, 3rem);
+  font-size: min(6.5vw, 3rem);
+  -webkit-text-stroke-width: .07em;
   line-height: 1.12;
   width: fit-content;
   text-wrap: balance;
@@ -176,7 +177,11 @@ a:active, button:active {
 
 @media (width >= 768px) {
   .hero-name { font-size: min(7vw, 6rem); }
-  .role-line { font-size: min(4.4vw, 3.5rem); }
+  .role-line {
+    font-size: min(3.2vw, 2.75rem);
+    width: max-content;
+    max-width: calc(100% + 3rem);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
