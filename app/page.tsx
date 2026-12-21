@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Fragment } from "react";
 import { SiGithub } from "react-icons/si";
 import { SectionReveals } from "@/components/section-reveals";
-import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
-import { MobileMenu } from "@/components/mobile-menu";
+import { CvLink, SiteHeader } from "@/components/site-header";
+import { ProjectGrid } from "@/components/project-grid";
 import { GithubActivity } from "@/components/github-activity";
 import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel } from "@/components/section-label";
@@ -18,10 +18,8 @@ import { siteUrl } from "@/lib/site";
 
 export const revalidate = 300;
 
-const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
 const githubUrl = "https://github.com/RizkyAlfiansyah";
 const location = "Denpasar, Bali, Indonesia";
-const sections = ["Skills", "Experience", "Projects", "Contact"];
 
 const experiences = [
   {
@@ -106,39 +104,13 @@ const background = [
   }
 ];
 
-function CvLink({ compact = false }: { compact?: boolean }) {
-  return (
-    <a className={compact ? "icon-button" : "hard-btn"} href={resumeUrl} download
-      aria-label="Download CV" title="Download CV">
-      <ActionIcon name="download" />
-      {!compact && "CV"}
-    </a>
-  );
-}
-
 export default async function HomePage() {
   const projects = await getProjects();
 
   return (
     <div id="top">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <header className="shell site-header">
-        <div className="site-bar card band-cream flex items-center justify-between px-3 py-1.5 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-2.5">
-          <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top" className="sticker-link">
-            <span className="skill-tile font-display text-lg leading-none">RA</span>
-          </a>
-          <nav aria-label="Primary" className="hidden md:col-start-2 md:flex md:gap-3">
-            {sections.map((label) => (
-              <a key={label} href={`#${label.toLowerCase()}`} className="nav-item">{label}</a>
-            ))}
-          </nav>
-          <div className="row-start-1 flex justify-self-end gap-3 md:col-start-3">
-            <div className="hidden md:flex"><CvLink compact /></div>
-            <AnimatedThemeToggle />
-            <MobileMenu sections={sections} resumeUrl={resumeUrl} />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main-content">
         <SectionReveals />
@@ -243,35 +215,33 @@ export default async function HomePage() {
           <div className="shell">
             <SectionLabel number="07">Portfolio</SectionLabel>
             <h2 className="ttl">Projects</h2>
-            <RaggedRule className="mb-10 mt-8 md:mb-16" />
+            <RaggedRule className="mb-8 mt-8" />
             {!projects.length && <p className="card">No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
-            <div className="card-list grid gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
+            <ProjectGrid items={projects.map(({ slug, category }) => ({ slug, category }))}>
               {projects.map((project, index) => (
-                <article key={project.slug} className="min-w-0 md:even:translate-y-12">
-                  <Link className="card block h-full overflow-hidden p-0" href={`/projects/${encodeURIComponent(project.slug)}`} aria-labelledby={`project-${index}`}>
-                    <div className="project-cover relative aspect-[16/10] overflow-hidden">
-                      {project.coverImage?.url ? (
-                        <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
-                          sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
-                      ) : (
-                        <div aria-hidden="true" className="grid h-full place-content-center font-display text-8xl">
-                          <span className="underline decoration-accent-light">{String(index + 1).padStart(2, "0")}</span>
-                        </div>
-                      )}
-                      <ProjectPending />
-                    </div>
-                    <div className="space-y-4 p-5 lg:p-6">
-                      <ProjectMeta project={project} />
-                      <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
-                        {project.title}
-                      </h3>
-                      <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
-                      <TechStack items={project.techStack} limit={4} />
-                    </div>
-                  </Link>
-                </article>
+                <Fragment key={project.slug}>
+                  <div className="project-cover relative aspect-[16/10] overflow-hidden">
+                    {project.coverImage?.url ? (
+                      <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
+                        sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
+                    ) : (
+                      <div aria-hidden="true" className="grid h-full place-content-center font-display text-8xl">
+                        <span className="underline decoration-accent-light">{String(index + 1).padStart(2, "0")}</span>
+                      </div>
+                    )}
+                    <ProjectPending />
+                  </div>
+                  <div className="space-y-4 p-5 lg:p-6">
+                    <ProjectMeta project={project} />
+                    <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
+                      {project.title}
+                    </h3>
+                    <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
+                    <TechStack items={project.techStack} limit={4} />
+                  </div>
+                </Fragment>
               ))}
-            </div>
+            </ProjectGrid>
           </div>
           <Tear position="bottom" fill="var(--band-cream-bg)" />
         </section>

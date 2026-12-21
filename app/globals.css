@@ -112,7 +112,7 @@ a:active, button:active {
   transition: transform .16s ease;
 }
 
-.nav-item:is(:hover, :focus-visible)::after {
+.nav-item:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
 }
 
@@ -452,21 +452,64 @@ html:has(.lightbox[open]) {
   :is(a, button).card:active { translate: 5px 7px; --depth: 1px 1px; }
 }
 
-.tag {
-  color: var(--tag, var(--rose-text));
-  background-color: color-mix(in srgb, currentColor 13%, var(--band-bg));
-  background-clip: padding-box;
-  border-color: color-mix(in srgb, currentColor 33%, transparent);
-  box-shadow: var(--shadow-sm);
+#projects [data-category="personal"] article:not([data-category="personal"]),
+#projects [data-category="client"] article:not([data-category="client"]),
+#projects [data-category="freelance"] article:not([data-category="freelance"]) {
+  display: none;
+}
+
+@media (width >= 768px) {
+  #projects [data-category=""] article:nth-child(even),
+  #projects [data-category="personal"] article:nth-child(even of [data-category="personal"]),
+  #projects [data-category="client"] article:nth-child(even of [data-category="client"]),
+  #projects [data-category="freelance"] article:nth-child(even of [data-category="freelance"]) {
+    translate: 0 3rem;
+  }
 }
 
 #projects .folio { color: var(--ink); }
-.folio .tag:last-child { --tag: var(--accent-text); }
-li.tag:nth-child(6n+1) { --tag: var(--green); }
-li.tag:nth-child(6n+2) { --tag: var(--lilac); }
-li.tag:nth-child(6n+3) { --tag: var(--plum); }
-li.tag:nth-child(6n+5) { --tag: var(--sky); }
-li.tag:nth-child(6n) { --tag: var(--accent-text); }
+
+.project-chip {
+  --face: var(--accent);
+  --outline: #16171d;
+  color: var(--outline);
+  background: var(--face);
+  border: 2px solid var(--outline);
+  border-radius: 8px;
+  box-shadow: 2px 3px 0 -2px color-mix(in srgb, var(--face) 72%, black),
+              2px 3px 0 var(--outline);
+  @apply inline-flex items-center justify-center gap-1.5 px-2 py-1 font-mono text-xs uppercase tracking-wide;
+}
+
+.project-chip[data-kind="personal"] { --face: var(--mint); }
+.project-chip[data-kind="client"] { --face: var(--cyan); }
+.project-chip[data-kind="freelance"] { --face: var(--orchid); }
+.project-chip[data-kind="in-development"],
+.project-chip[data-kind="private"] { --face: var(--accent-2); }
+
+button.project-chip {
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+
+.project-chip[aria-pressed="false"] {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--ink);
+}
+
+.project-chip[aria-pressed="true"] {
+  translate: 2px 3px;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .project-chip[aria-pressed="false"]:hover {
+    background: var(--face);
+    color: var(--outline);
+    border-color: var(--outline);
+  }
+}
 
 .chip {
   background-color: var(--raised);
@@ -649,7 +692,9 @@ a:is(:hover, :focus-visible) .project-name {
   height: 48px;
 }
 
-#top :is(.site-bar .icon-button, .hard-btn, .hard-btn-ghost, .back-top) {
+.site-header :is(.icon-button, .hard-btn),
+.project-page .icon-button,
+#top :is(.hard-btn, .hard-btn-ghost, .back-top) {
   --face: var(--accent);
   --outline: #16171d;
   --depth: 3px 4px;

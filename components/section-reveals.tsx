@@ -19,14 +19,14 @@ function pose(element: HTMLElement) {
 export function SectionReveals() {
   useLayoutEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const elements = Array.from(document.querySelectorAll<HTMLElement>(
+    const elements = () => document.querySelectorAll<HTMLElement>(
       "main .lbl, main h2, main .card:not(.marquee), footer .card, #top footer .folio"
-    ));
+    );
     let updates: ((y: number) => void)[] = [];
 
     function clear() {
       updates = [];
-      for (const { style } of elements) {
+      for (const { style } of elements()) {
         style.opacity = "";
         style.transform = "";
       }
@@ -47,7 +47,7 @@ export function SectionReveals() {
       let previousCard = -Infinity;
       let stagger = 0;
       try {
-        for (const element of elements) {
+        for (const element of elements()) {
           const rect = element.getBoundingClientRect();
           const top = rect.top + y;
           if (!rect.height || !Number.isFinite(top) || top < height) continue;
@@ -87,6 +87,9 @@ export function SectionReveals() {
     const scroll = onScrollFrame(measure, render);
     const observer = new ResizeObserver(scroll.resize);
     observer.observe(document.body);
+    const grid = document.querySelector("#projects .card-list");
+    const cards = new MutationObserver(scroll.resize);
+    if (grid) cards.observe(grid, { childList: true });
     reduced.addEventListener("change", scroll.resize);
     measure();
     return () => {
@@ -94,6 +97,7 @@ export function SectionReveals() {
       html.classList.remove("scroll-ready");
       scroll.dispose();
       observer.disconnect();
+      cards.disconnect();
       reduced.removeEventListener("change", scroll.resize);
       clear();
     };
