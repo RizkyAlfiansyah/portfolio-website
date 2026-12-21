@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="shell pb-8 pt-12 md:pb-12 md:pt-20">
             <header className="card">
               <ProjectMeta project={project} />
-              <h1 className="my-6 text-balance font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.94] tracking-[0.01em]">
+              <h1 className="sticker-text my-6 text-balance text-[clamp(1.625rem,8vw,6rem)] leading-tight">
                 {project.title}
               </h1>
               {(project.tagline || project.summary) && (
@@ -111,7 +111,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           {project.privacyNote && (
             <aside className="shell mb-8">
-              <div className="card flex gap-4 p-4 font-mono text-sm leading-relaxed">
+              <div className="card flex gap-4 p-4 text-sm leading-relaxed">
                 <span className="shrink-0"><ActionIcon name="lock" /></span>
                 <p>{project.privacyNote}</p>
               </div>
@@ -127,8 +127,8 @@ export default async function ProjectPage({ params }: Props) {
           )}
           <div className="shell card-list grid gap-8 pb-12 md:pb-20">
             {sections.map(({ title, body }, index) => (
-              <section key={title} className="card grid min-w-0 gap-5 py-8 md:grid-cols-[1fr_1.65fr] md:gap-12 md:py-12">
-                <h2 className="flex items-baseline gap-4 font-display text-3xl leading-none md:text-4xl">
+              <section key={title} className="card grid min-w-0 gap-5 py-8 lg:grid-cols-[1fr_1.65fr] lg:gap-12 md:py-12">
+                <h2 className="flex items-baseline gap-3 font-display text-2xl leading-tight lg:text-3xl">
                   <span className="folio shrink-0" aria-hidden="true">0{index + 1} /</span>
                   {title}
                 </h2>
@@ -155,7 +155,7 @@ export default async function ProjectPage({ params }: Props) {
                   className={`card relative flex items-center gap-4 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
                   <span className="shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>
-                  <span className="font-display text-3xl leading-tight md:text-5xl">
+                  <span className="font-display text-2xl leading-tight lg:text-4xl">
                     <span className="project-name">{neighbor.title}</span>
                   </span>
                 </Link>

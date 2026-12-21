@@ -124,7 +124,7 @@ export default async function HomePage() {
       <header className="shell site-header">
         <div className="site-bar card band-cream flex items-center justify-between px-3 py-1.5 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-2.5">
           <a href="#top" aria-label="Rizky Alfiansyah, back to top" title="Back to top" className="sticker-link">
-            <span className="skill-tile font-display text-2xl leading-none">RA</span>
+            <span className="skill-tile font-display text-lg leading-none">RA</span>
           </a>
           <nav aria-label="Primary" className="hidden md:col-start-2 md:flex md:gap-3">
             {sections.map((label) => (
@@ -144,14 +144,20 @@ export default async function HomePage() {
         <section className="hero band-cream section-bg flex items-center">
           <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
-              <h1 className="font-display text-[clamp(min(2.5rem,18vw),13vw,6rem)] uppercase leading-[0.96] tracking-[0.01em] md:text-[clamp(3rem,6.6vw,6rem)]">
-                Rizky Alfiansyah
+              <h1 className="hero-name sticker-text" aria-label="Rizky Alfiansyah">
+                Rizky{" "}
+                <span className="surname" aria-label="Alfiansyah">
+                  {Array.from("Alfiansyah", (letter, i) => (
+                    <span key={i} aria-hidden="true" style={{
+                      animationDuration: `${480 + (i * 3 % 5) * 20}ms`,
+                      animationDelay: `-${i * 137}ms`
+                    }}>{letter}</span>
+                  ))}
+                </span>
               </h1>
-              <p className="font-display text-[clamp(1.75rem,7.6vw,3.75rem)] leading-none tracking-[0.02em] md:text-[clamp(2rem,4.1vw,3.75rem)]">
-                <span className="role-line decoration-accent-light underline decoration-4 underline-offset-4">Forward Deployed Engineer</span>
-              </p>
+              <p className="role-line sticker-text">Forward Deployed Engineer</p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)] max-[380px]:text-base max-[380px]:leading-6">
-                I’m Ren, based in Bali. I’ve spent 4+ years building web products with React,
+                I’m Rizky, based in Bali. I’ve spent 4+ years building web products with React,
                 Next.js and TypeScript. I also build and deploy AI products like DartClip,
                 which uses an LLM to find highlights in long videos.
               </p>
@@ -169,6 +175,7 @@ export default async function HomePage() {
                   height={2048}
                   sizes="(min-width: 768px) 282px, (min-width: 640px) 242px, 208px"
                   preload
+                  fetchPriority="high"
                 />
               </div>
             </div>
@@ -255,7 +262,7 @@ export default async function HomePage() {
                     </div>
                     <div className="space-y-4 p-5 lg:p-6">
                       <ProjectMeta project={project} />
-                      <h3 id={`project-${index}`} className="font-display text-4xl leading-none tracking-wide lg:text-5xl">
+                      <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
                         {project.title}
                       </h3>
                       <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>

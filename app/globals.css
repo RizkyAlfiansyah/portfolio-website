@@ -135,23 +135,70 @@ a:active, button:active {
 }
 
 .job-title {
-  @apply font-display text-3xl leading-tight tracking-wide lg:text-4xl;
+  @apply font-display text-2xl leading-tight xl:text-3xl;
 }
 
 .email-link {
-  @apply inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,8vw,3rem)];
+  @apply inline-flex min-h-11 items-center font-mono text-[clamp(1rem,5.5vw,2rem)];
+}
+
+.sticker-text, .ttl {
+  @apply font-display font-black;
+  color: var(--accent);
+  -webkit-text-stroke: max(3px, .07em) #16171d;
+  paint-order: stroke fill;
+  text-shadow: .05em .06em #16171d;
+}
+
+.hero-name {
+  font-size: min(13vw, 6rem);
+  line-height: 1.05;
+}
+
+.surname {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+  color: var(--accent-2);
+  transform: rotate(-2deg);
+}
+
+.surname > span {
+  display: inline-block;
 }
 
 .role-line {
-  display: block;
+  font-size: min(7.6vw, 3rem);
+  line-height: 1.12;
   width: fit-content;
   text-wrap: balance;
 }
 
+@media (width >= 768px) {
+  .hero-name { font-size: min(7vw, 6rem); }
+  .role-line { font-size: min(4.4vw, 3.5rem); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .surname > span {
+    animation: jitter .52s steps(2, end) infinite paused;
+  }
+
+  .hero[data-animate] .surname > span {
+    animation-play-state: running;
+  }
+
   .role-line {
     animation: type-role 900ms steps(20) backwards;
   }
+}
+
+@keyframes jitter {
+  0% { transform: translate(0) rotate(0); }
+  25% { transform: translate(1.35px, -1.05px) rotate(-1.2deg); }
+  50% { transform: translate(-1px, .9px) rotate(.9deg); }
+  75% { transform: translate(.75px, 1.1px) rotate(-.7deg); }
+  100% { transform: translate(-.8px, -.65px) rotate(.65deg); }
 }
 
 @keyframes type-role {
@@ -212,7 +259,7 @@ html:has(.lightbox[open]) {
   color: var(--on-accent);
   border: 2px solid var(--soft);
   box-shadow: var(--shadow-md);
-  @apply inline-flex min-h-[44px] items-center px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em];
+  @apply inline-flex min-h-[44px] items-center px-4 py-2 font-mono text-xs uppercase tracking-[0.06em];
 }
 
 .skip-link:focus {
@@ -291,7 +338,7 @@ html:has(.lightbox[open]) {
   align-items: center;
   padding: 7px 16px 6px;
   font-family: var(--font-mono), monospace;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -314,13 +361,9 @@ html:has(.lightbox[open]) {
 }
 
 .ttl {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 400;
-  font-size: clamp(3rem, 5.4vw, 5.25rem);
-  line-height: 0.92;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--band-ink);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 .mani {
@@ -331,10 +374,8 @@ html:has(.lightbox[open]) {
 
 .mani__text {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.125rem, 4.75vw, 4.75rem);
+  font-size: clamp(1.5rem, 4.25vw, 4rem);
   line-height: 1.16;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
   text-wrap: balance;
   color: var(--band-ink);
 }
@@ -373,7 +414,7 @@ html:has(.lightbox[open]) {
 .card-list > :nth-child(5n) { --card-accent: var(--orchid); }
 
 .card-list > .card .ttl {
-  font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+  font-size: clamp(1.625rem, 3vw, 2.5rem);
 }
 
 .project-cover {
@@ -455,7 +496,7 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   border: 2px solid var(--soft);
   box-shadow: inset 0 0 0 0 transparent, var(--shadow-sm);
   transition: transform 140ms ease, box-shadow 140ms ease;
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.06em];
 }
 
 .hard-btn:hover {
@@ -474,7 +515,7 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
   border: 2px solid var(--soft);
   box-shadow: var(--shadow-sm);
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em];
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.06em];
 }
 
 .hard-btn-ghost:hover {
@@ -489,7 +530,7 @@ li.tag:nth-child(6n) { --tag: var(--accent-text); }
 }
 
 .link {
-  @apply font-mono text-sm font-medium;
+  @apply font-mono text-sm;
 }
 
 :not(p) > .link {
@@ -515,10 +556,6 @@ a:is(:hover, :focus-visible) .project-name {
 }
 
 #skills { overflow-x: clip; }
-
-.skills-intro .ttl {
-  color: var(--accent-text);
-}
 
 .skill-grid {
   @apply grid w-full max-w-md grid-cols-5 gap-[8px] justify-self-center min-[350px]:grid-cols-6 md:max-w-none md:grid-cols-8 md:gap-[1.2vw] xl:gap-5;
@@ -743,7 +780,7 @@ a:is(:hover, :focus-visible) .project-name {
   background-color: var(--raised);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--soft), var(--shadow-lg);
-  @apply absolute bottom-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] border-b-8 border-transparent bg-clip-padding px-3 py-2 text-sm font-medium;
+  @apply absolute bottom-full left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] border-b-8 border-transparent bg-clip-padding px-3 py-2 text-sm font-semibold;
 }
 
 .marquee {
@@ -989,7 +1026,7 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-portrait img { animation: bob 10s ease-in-out infinite; }
+  .hero[data-animate] .hero-portrait img { animation: bob 10s ease-in-out infinite; }
 
   @supports (animation-timeline: scroll()) {
     .hero-portrait {

@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Mono, Instrument_Sans } from "next/font/google";
+import { Fragment_Mono, Gluten, Lexend } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
+const lexend = Lexend({
+  weight: ["400", "600"],
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap"
 });
 
-const bebasNeue = Bebas_Neue({
+const gluten = Gluten({
   subsets: ["latin"],
-  weight: "400",
+  weight: "900",
   variable: "--font-display",
   display: "swap"
 });
 
-const dmMono = DM_Mono({
+const fragmentMono = Fragment_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
   variable: "--font-mono",
   display: "swap"
 });
@@ -82,7 +83,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${instrumentSans.variable} ${bebasNeue.variable} ${dmMono.variable}`}
+      className={`${lexend.variable} ${gluten.variable} ${fragmentMono.variable}`}
     >
       <head>
         <script

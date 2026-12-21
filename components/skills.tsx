@@ -262,6 +262,7 @@ function useSkillLanding() {
 
     let scheduled: ReturnType<typeof mode>;
     function syncCycle() {
+      hero?.toggleAttribute("data-animate", visible && !document.hidden && !root?.closest('[data-paused="true"]'));
       const current = mode();
       if (current === scheduled) return;
       scheduled = current;
@@ -428,6 +429,7 @@ function useSkillLanding() {
       removeDrag();
       settles.forEach(animation => animation.cancel());
       visibility.disconnect();
+      hero.removeAttribute("data-animate");
       root.removeEventListener("pointerenter", enter);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("focusin", syncCycle);
@@ -475,8 +477,8 @@ export function Skills() {
             })}
           </div>
         </div>
-        <div className="card marquee mt-8 font-display tracking-wide motion-reduce:flex-col motion-reduce:items-start md:mt-10">
-          <span className="shrink-0 text-2xl md:text-3xl">Plus</span>
+        <div className="card marquee mt-8 motion-reduce:flex-col motion-reduce:items-start md:mt-10">
+          <span className="shrink-0 font-display text-2xl md:text-3xl">Plus</span>
           <div className="min-w-0 motion-safe:overflow-clip">
             <div className="marquee-track">
               {[0, 1].map((copy) => (
@@ -492,7 +494,7 @@ export function Skills() {
             </div>
           </div>
           <SkillButton
-            label={paused ? "Play skills animations" : "Pause skills animations"}
+            label={paused ? "Play hero and skills animations" : "Pause hero and skills animations"}
             className="icon-button motion-reduce:hidden"
             onClick={() => setPaused(!paused)}
           >
