@@ -143,8 +143,8 @@ export default async function HomePage() {
       <main id="main-content">
         <SectionReveals />
         <Hero>
-          <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
-            <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
+          <div className="shell grid gap-6 max-md:grid-rows-[auto_minmax(9rem,1fr)] max-md:self-stretch md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
+            <div className="relative z-10 flex min-w-0 flex-col gap-4 md:gap-6">
               <h1 className="hero-name sticker-text" aria-label="Rizky Alfiansyah">
                 Rizky{" "}
                 <span className="surname">
@@ -156,7 +156,7 @@ export default async function HomePage() {
                   ))}
                 </span>
               </h1>
-              <p className="role-line sticker-text">Forward Deployed Engineer</p>
+              <p className="role-line sticker-text -mt-1 md:-mt-2">Forward Deployed Engineer</p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)] max-[380px]:text-base max-[380px]:leading-6">
                 I’m Rizky, based in Bali. I’ve spent 4+ years building web products with React,
                 Next.js and TypeScript. I also build and deploy AI products like DartClip,
@@ -167,7 +167,7 @@ export default async function HomePage() {
                 <a className="hard-btn-ghost" href="#projects">Projects</a>
               </div>
             </div>
-            <div className="relative h-[clamp(312px,37svh,360px)] min-w-0 sm:h-[420px] md:h-[490px]">
+            <div className="relative min-w-0 max-md:[contain:size] md:h-[490px]">
               <div className="hero-portrait">
                 <Image
                   src="/rizky.webp"

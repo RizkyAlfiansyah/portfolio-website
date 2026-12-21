@@ -121,7 +121,18 @@ function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-// Jitter disjoint lanes so a busy batch cannot crowd the copy or portrait.
+// Leave room for the pop animation, rotation and hover drift, plus the text outline and jitter.
+function clearHeroCopy(spot: ReturnType<typeof heroSpot>, zones: DOMRect[], mobile: boolean) {
+  const clearance = spot.size * .72 + 6 + 24;
+  for (const box of zones) {
+    if (spot.x <= box.left - clearance || spot.x >= box.right + clearance ||
+        spot.y <= box.top - clearance || spot.y >= box.bottom + clearance) continue;
+    if (mobile) spot.y = box.bottom + clearance;
+    else spot.x = box.right + clearance;
+  }
+  return spot;
+}
+
 function heroSpot(source: DOMRect, copy: DOMRect, bounds: DOMRect, room: number,
   mobile: boolean, position: number, [u, v, angle, scale]: number[]) {
   const size = Math.min(mobile ? 44 : 70, source.width * .135) * (.8 + scale * .2);
@@ -158,6 +169,8 @@ function useSkillLanding() {
     const label = tooltip.current;
     if (!root || !hero || !portrait || !label) return;
 
+    const copyColumn = portrait.previousElementSibling!;
+    const protectedElements = [...Array.from(copyColumn.children), copyColumn.querySelector(".surname")!];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".skill-tile"));
     const hide = () => { label.hidden = true; };
@@ -335,7 +348,8 @@ function useSkillLanding() {
       const mobile = innerWidth < 768;
       const source = portrait.getBoundingClientRect();
       const bounds = hero.getBoundingClientRect();
-      const copy = portrait.previousElementSibling!.getBoundingClientRect();
+      const copy = copyColumn.getBoundingClientRect();
+      const zones = protectedElements.map(element => element.getBoundingClientRect());
       const room = copy.top - bounds.top - document.querySelector("header")!.getBoundingClientRect().bottom;
       batch = Math.min(mobile ? 4 : 6, tiles.length);
       const top = root.getBoundingClientRect().top + scrollY;
@@ -356,7 +370,8 @@ function useSkillLanding() {
           const tile = tiles[index];
           const target = targets[index];
           const wave = Math.floor(i / batch);
-          const { x, y, tilt, size, via } = heroSpot(source, copy, bounds, room, mobile, i % batch, rolls[i]);
+          const spot = heroSpot(source, copy, bounds, room, mobile, i % batch, rolls[i]);
+          const { x, y, tilt, size, via } = clearHeroCopy(spot, zones, mobile);
           const delay = wave * (mobile ? .075 : .095) + (i % batch) * .009;
           const elapsed = via === undefined ? progress - delay : early - delay * .55;
           const reveal = wave === 0 ? 1 : clamp(elapsed / .055);
@@ -420,6 +435,7 @@ function useSkillLanding() {
     observer.observe(root);
     observer.observe(hero);
     observer.observe(portrait);
+    protectedElements.forEach(element => observer.observe(element));
     hero.addEventListener("pointermove", hover);
     hero.addEventListener("pointerleave", hide);
     reduced.addEventListener("change", scroll.resize);
