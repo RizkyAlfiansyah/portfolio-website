@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Fragment } from "react";
 import { SiGithub } from "react-icons/si";
 import { SectionReveals } from "@/components/section-reveals";
 import { CvLink, SiteHeader } from "@/components/site-header";
@@ -217,31 +217,29 @@ export default async function HomePage() {
             <h2 className="ttl">Projects</h2>
             <RaggedRule className="mb-8 mt-8" />
             {!projects.length && <p className="card">No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
-            <ProjectGrid categories={projects.map(project => project.category)}>
+            <ProjectGrid items={projects.map(({ slug, category }) => ({ slug, category }))}>
               {projects.map((project, index) => (
-                <article key={project.slug} className="min-w-0 md:even:translate-y-12">
-                  <Link className="card block h-full overflow-hidden p-0" href={`/projects/${encodeURIComponent(project.slug)}`} aria-labelledby={`project-${index}`}>
-                    <div className="project-cover relative aspect-[16/10] overflow-hidden">
-                      {project.coverImage?.url ? (
-                        <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
-                          sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
-                      ) : (
-                        <div aria-hidden="true" className="grid h-full place-content-center font-display text-8xl">
-                          <span className="underline decoration-accent-light">{String(index + 1).padStart(2, "0")}</span>
-                        </div>
-                      )}
-                      <ProjectPending />
-                    </div>
-                    <div className="space-y-4 p-5 lg:p-6">
-                      <ProjectMeta project={project} />
-                      <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
-                        {project.title}
-                      </h3>
-                      <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
-                      <TechStack items={project.techStack} limit={4} />
-                    </div>
-                  </Link>
-                </article>
+                <Fragment key={project.slug}>
+                  <div className="project-cover relative aspect-[16/10] overflow-hidden">
+                    {project.coverImage?.url ? (
+                      <Image src={project.coverImage.url} alt={project.coverImage.alt || project.title} fill
+                        sizes="(min-width: 1336px) 585px, (min-width: 768px) 44vw, 92vw" className="object-cover object-top" />
+                    ) : (
+                      <div aria-hidden="true" className="grid h-full place-content-center font-display text-8xl">
+                        <span className="underline decoration-accent-light">{String(index + 1).padStart(2, "0")}</span>
+                      </div>
+                    )}
+                    <ProjectPending />
+                  </div>
+                  <div className="space-y-4 p-5 lg:p-6">
+                    <ProjectMeta project={project} />
+                    <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
+                      {project.title}
+                    </h3>
+                    <p className="max-w-prose leading-relaxed text-[var(--band-muted)]">{project.summary}</p>
+                    <TechStack items={project.techStack} limit={4} />
+                  </div>
+                </Fragment>
               ))}
             </ProjectGrid>
           </div>

@@ -112,7 +112,7 @@ a:active, button:active {
   transition: transform .16s ease;
 }
 
-.nav-item:is(:hover, :focus-visible)::after {
+.nav-item:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
 }
 
@@ -448,6 +448,21 @@ html:has(.lightbox[open]) {
     :is(a, button).card:hover { translate: 0 -4px; --depth: 6px 12px; }
   }
   :is(a, button).card:active { translate: 5px 7px; --depth: 1px 1px; }
+}
+
+#projects [data-category="personal"] article:not([data-category="personal"]),
+#projects [data-category="client"] article:not([data-category="client"]),
+#projects [data-category="freelance"] article:not([data-category="freelance"]) {
+  display: none;
+}
+
+@media (width >= 768px) {
+  #projects [data-category=""] article:nth-child(even),
+  #projects [data-category="personal"] article:nth-child(even of [data-category="personal"]),
+  #projects [data-category="client"] article:nth-child(even of [data-category="client"]),
+  #projects [data-category="freelance"] article:nth-child(even of [data-category="freelance"]) {
+    translate: 0 3rem;
+  }
 }
 
 #projects .folio { color: var(--ink); }

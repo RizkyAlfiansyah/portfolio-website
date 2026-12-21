@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons";
 
@@ -63,12 +64,12 @@ export function MobileMenu({ sections, resumeUrl, home }: { home: string; sectio
         </div>
         <nav aria-label="Primary" className="my-8">
           {sections.map(name => (
-            <a key={name} href={`${home}#${name.toLowerCase()}`} onClick={() => panel.current?.close(name.toLowerCase())}
+            <Link key={name} href={`${home}#${name.toLowerCase()}`} onClick={() => panel.current?.close(name.toLowerCase())}
               aria-current={current === name ? "location" : undefined}
               className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-mono text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
               {name}
               {current === name && <ActionIcon name="next" />}
-            </a>
+            </Link>
           ))}
         </nav>
         <a href={resumeUrl} download className="hard-btn w-full" onClick={() => panel.current?.close()}>

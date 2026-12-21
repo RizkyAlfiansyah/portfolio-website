@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ActionIcon } from "@/components/icons";
@@ -20,12 +21,13 @@ export function SiteHeader({ detail = false }: { detail?: boolean }) {
   return (
     <header className="shell site-header">
       <div className="site-bar card band-cream flex items-center justify-between px-3 py-1.5 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5 md:py-2.5">
-        <a href={detail ? "/" : "#top"} aria-label="Rizky Alfiansyah, home" title={detail ? "Home" : "Back to top"} className="sticker-link">
+        <Link href={detail ? "/" : "#top"} aria-label="Rizky Alfiansyah, home" title={detail ? "Home" : "Back to top"} className="sticker-link">
           <span className="skill-tile font-display text-lg leading-none">RA</span>
-        </a>
+        </Link>
         <nav aria-label="Primary" className="hidden md:col-start-2 md:flex md:gap-3">
           {sections.map((label) => (
-            <a key={label} href={`${home}#${label.toLowerCase()}`} className="nav-item">{label}</a>
+            <Link key={label} aria-current={detail && label === "Projects" ? "location" : undefined}
+              href={`${home}#${label.toLowerCase()}`} className="nav-item">{label}</Link>
           ))}
         </nav>
         <div className="row-start-1 flex justify-self-end gap-3 md:col-start-3">

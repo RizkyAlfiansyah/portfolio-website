@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionIcon } from "@/components/icons";
 import { SectionReveals } from "@/components/section-reveals";
+import { ProjectBackLink } from "@/components/project-back-link";
 import { SiteHeader } from "@/components/site-header";
 import { ProjectGallery } from "@/components/project-gallery";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
@@ -74,6 +75,10 @@ export default async function ProjectPage({ params }: Props) {
         <SectionReveals />
         <article className="section-bg">
           <div className="shell pb-8 pt-12 md:pb-12 md:pt-20">
+            <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-4">
+              <ProjectBackLink category={project.category} />
+              <span className="folio">Projects / {project.category}</span>
+            </nav>
             <header className="card">
               <ProjectMeta project={project} />
               <h1 className="sticker-text my-6 text-balance text-[clamp(1.625rem,8vw,6rem)] leading-tight">

@@ -87,6 +87,9 @@ export function SectionReveals() {
     const scroll = onScrollFrame(measure, render);
     const observer = new ResizeObserver(scroll.resize);
     observer.observe(document.body);
+    const grid = document.querySelector("#projects .card-list");
+    const cards = new MutationObserver(scroll.resize);
+    if (grid) cards.observe(grid, { childList: true });
     reduced.addEventListener("change", scroll.resize);
     measure();
     return () => {
@@ -94,6 +97,7 @@ export function SectionReveals() {
       html.classList.remove("scroll-ready");
       scroll.dispose();
       observer.disconnect();
+      cards.disconnect();
       reduced.removeEventListener("change", scroll.resize);
       clear();
     };

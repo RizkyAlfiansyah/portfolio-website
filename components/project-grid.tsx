@@ -1,23 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectSummary } from "@/lib/projects";
 
-export function ProjectGrid({ categories, children }: {
-  categories: ProjectSummary["category"][];
+// Runs before the server-rendered cards are parsed, while the page is still static.
+const initialFilter = `{
+  const root = document.currentScript.parentElement;
+  const category = new URLSearchParams(location.search).get("category");
+  if (category && root.dataset.categories.split(" ").includes(category)) root.dataset.category = category;
+}`;
+
+export function ProjectGrid({ items, children }: {
+  items: Pick<ProjectSummary, "slug" | "category">[];
   children: ReactNode;
 }) {
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState("");
   const grid = useRef<HTMLDivElement>(null);
   const animate = useRef(false);
-  const counts = new Map<string, number>([["", categories.length]]);
-  for (const category of categories) counts.set(category, (counts.get(category) ?? 0) + 1);
+  const counts = new Map<string, number>([["", items.length]]);
+  for (const { category } of items) counts.set(category, (counts.get(category) ?? 0) + 1);
 
   useLayoutEffect(() => {
     function restore() {
-      const value = new URLSearchParams(location.search).get("category");
-      const category = categories.find(item => item === value) ?? "";
+      const url = new URL(location.href);
+      const value = url.searchParams.get("category");
+      const category = items.find(item => item.category === value)?.category ?? "";
+      if (value !== null && !category) {
+        url.searchParams.delete("category");
+        history.replaceState(null, "", url);
+      }
       animate.current = false;
       setSelected(category);
       setVisible(category);
@@ -25,7 +38,7 @@ export function ProjectGrid({ categories, children }: {
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [categories]);
+  }, [items]);
 
   useLayoutEffect(() => {
     const list = grid.current;
@@ -52,10 +65,11 @@ export function ProjectGrid({ categories, children }: {
     setSelected(category);
   }
 
-  if (!categories.length) return null;
+  if (!items.length) return null;
   const count = counts.get(visible);
   return (
-    <>
+    <div data-categories={Array.from(counts.keys()).join(" ")} data-category={visible} suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: initialFilter }} />
       <div role="group" aria-label="Filter projects by category"
         className="mb-10 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap md:mb-14">
         {Array.from(counts, ([category, total]) => (
@@ -69,8 +83,20 @@ export function ProjectGrid({ categories, children }: {
         Showing {count} {visible} {count === 1 ? "project" : "projects"}
       </p>
       <div ref={grid} className="card-list grid origin-top gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
-        {Children.toArray(children).filter((_, index) => !visible || categories[index] === visible)}
+        {Children.map(children, (content, index) => {
+          const { slug, category } = items[index];
+          if (visible && category !== visible) return null;
+          const path = `/projects/${encodeURIComponent(slug)}`;
+          return (
+            <article key={slug} data-category={category} className="min-w-0">
+              <Link className="card block h-full overflow-hidden p-0" aria-labelledby={`project-${index}`}
+                href={visible ? `${path}?category=${encodeURIComponent(visible)}` : path}>
+                {content}
+              </Link>
+            </article>
+          );
+        })}
       </div>
-    </>
+    </div>
   );
 }
