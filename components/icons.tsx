@@ -345,6 +345,7 @@ const paths = {
   zoom: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 10h8m-4-4v8",
   pause: "M8 4v16M16 4v16",
   play: "M6 3v18l14-9z",
+  calendar: "M3 5h18v16H3zM3 10h18M8 2v6m8-6v6",
   lock: "M4 10h16v11H4zM7 10V7a5 5 0 0 1 10 0v3"
 };
 

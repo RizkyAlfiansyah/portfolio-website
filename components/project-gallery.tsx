@@ -33,7 +33,9 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
                   }}>
                   <Image src={image.url} alt={image.alt || caption || `${viewport} screenshot`} fill
                     className="object-contain" sizes="(min-width: 1024px) 375px, (min-width: 640px) 45vw, 92vw" />
-                  <span className="absolute bottom-2 right-2 bg-[var(--band-bg)] p-2"><ActionIcon name="zoom" /></span>
+                  <span className="absolute bottom-4 right-4">
+                    <span className="skill-tile size-10"><ActionIcon name="zoom" /></span>
+                  </span>
                 </button>
                 <figcaption className="mt-5">
                   <span className="folio block">{String(i + 1).padStart(2, "0")} / {viewport}</span>

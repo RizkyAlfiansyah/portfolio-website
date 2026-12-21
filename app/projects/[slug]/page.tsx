@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionIcon } from "@/components/icons";
 import { SectionReveals } from "@/components/section-reveals";
-import { AnimatedThemeToggle } from "@/components/magicui/animated-theme-toggle";
+import { SiteHeader } from "@/components/site-header";
 import { ProjectGallery } from "@/components/project-gallery";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
@@ -67,17 +67,9 @@ export default async function ProjectPage({ params }: Props) {
   ].filter(({ body }) => typeof body === "string" ? body.trim() : body);
 
   return (
-    <div className="band-cream min-h-screen">
+    <div className="project-page band-cream min-h-screen">
       <a href="#case-study" className="skip-link">Skip to project</a>
-      <header className="shell site-header">
-        <nav aria-label="Portfolio" className="site-bar card flex items-center gap-4 px-3 py-1.5 md:px-5 md:py-2.5">
-          <Link href="/#projects" className="icon-button" aria-label="Back to projects" title="Back to projects">
-            <ActionIcon name="back" />
-          </Link>
-          <span className="folio mr-auto">Projects / {project.category}</span>
-          <AnimatedThemeToggle />
-        </nav>
-      </header>
+      <SiteHeader detail />
       <main id="case-study">
         <SectionReveals />
         <article className="section-bg">
@@ -112,7 +104,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.privacyNote && (
             <aside className="shell mb-8">
               <div className="card flex gap-4 p-4 text-sm leading-relaxed">
-                <span className="shrink-0"><ActionIcon name="lock" /></span>
+                <span className="skill-tile size-10 shrink-0"><ActionIcon name="lock" /></span>
                 <p>{project.privacyNote}</p>
               </div>
             </aside>
@@ -154,7 +146,7 @@ export default async function ProjectPage({ params }: Props) {
                   href={`/projects/${encodeURIComponent(neighbor.slug)}`}
                   className={`card relative flex items-center gap-4 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
-                  <span className="shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>
+                  <span className="skill-tile size-10 shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>
                   <span className="font-display text-2xl leading-tight lg:text-4xl">
                     <span className="project-name">{neighbor.title}</span>
                   </span>

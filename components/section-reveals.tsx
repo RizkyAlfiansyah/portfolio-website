@@ -19,14 +19,14 @@ function pose(element: HTMLElement) {
 export function SectionReveals() {
   useLayoutEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const elements = Array.from(document.querySelectorAll<HTMLElement>(
+    const elements = () => document.querySelectorAll<HTMLElement>(
       "main .lbl, main h2, main .card:not(.marquee), footer .card, #top footer .folio"
-    ));
+    );
     let updates: ((y: number) => void)[] = [];
 
     function clear() {
       updates = [];
-      for (const { style } of elements) {
+      for (const { style } of elements()) {
         style.opacity = "";
         style.transform = "";
       }
@@ -47,7 +47,7 @@ export function SectionReveals() {
       let previousCard = -Infinity;
       let stagger = 0;
       try {
-        for (const element of elements) {
+        for (const element of elements()) {
           const rect = element.getBoundingClientRect();
           const top = rect.top + y;
           if (!rect.height || !Number.isFinite(top) || top < height) continue;
