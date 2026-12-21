@@ -127,8 +127,8 @@ export default async function ProjectPage({ params }: Props) {
           )}
           <div className="shell card-list grid gap-8 pb-12 md:pb-20">
             {sections.map(({ title, body }, index) => (
-              <section key={title} className="card grid min-w-0 gap-5 py-8 lg:grid-cols-[1fr_1.65fr] lg:gap-12 md:py-12">
-                <h2 className="flex items-baseline gap-3 font-display text-2xl leading-tight lg:text-3xl">
+              <section key={title} className="card grid min-w-0 gap-5 py-8 md:grid-cols-[1fr_1.65fr] md:gap-12 md:py-12">
+                <h2 className="flex items-baseline gap-3 font-display text-2xl leading-tight md:text-[1.375rem] lg:text-3xl">
                   <span className="folio shrink-0" aria-hidden="true">0{index + 1} /</span>
                   {title}
                 </h2>

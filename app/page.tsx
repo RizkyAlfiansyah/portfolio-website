@@ -9,6 +9,7 @@ import { Tear, RaggedRule } from "@/components/tear";
 import { SectionLabel } from "@/components/section-label";
 import { ManifestoBand } from "@/components/manifesto-band";
 import { Skills } from "@/components/skills";
+import { Hero } from "@/components/hero";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
 import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/components/icons";
@@ -141,12 +142,12 @@ export default async function HomePage() {
 
       <main id="main-content">
         <SectionReveals />
-        <section className="hero band-cream section-bg flex items-center">
+        <Hero>
           <div className="shell grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="relative z-10 min-w-0 space-y-4 md:space-y-6">
               <h1 className="hero-name sticker-text" aria-label="Rizky Alfiansyah">
                 Rizky{" "}
-                <span className="surname" aria-label="Alfiansyah">
+                <span className="surname">
                   {Array.from("Alfiansyah", (letter, i) => (
                     <span key={i} aria-hidden="true" style={{
                       animationDuration: `${480 + (i * 3 % 5) * 20}ms`,
@@ -175,12 +176,11 @@ export default async function HomePage() {
                   height={2048}
                   sizes="(min-width: 768px) 282px, (min-width: 640px) 242px, 208px"
                   preload
-                  fetchPriority="high"
                 />
               </div>
             </div>
           </div>
-        </section>
+        </Hero>
 
         <Skills />
 

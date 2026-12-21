@@ -262,7 +262,6 @@ function useSkillLanding() {
 
     let scheduled: ReturnType<typeof mode>;
     function syncCycle() {
-      hero?.toggleAttribute("data-animate", visible && !document.hidden && !root?.closest('[data-paused="true"]'));
       const current = mode();
       if (current === scheduled) return;
       scheduled = current;
@@ -429,7 +428,6 @@ function useSkillLanding() {
       removeDrag();
       settles.forEach(animation => animation.cancel());
       visibility.disconnect();
-      hero.removeAttribute("data-animate");
       root.removeEventListener("pointerenter", enter);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("focusin", syncCycle);
