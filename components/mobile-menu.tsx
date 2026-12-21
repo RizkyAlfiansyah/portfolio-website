@@ -65,7 +65,7 @@ export function MobileMenu({ sections, resumeUrl }: { sections: string[]; resume
           {sections.map(name => (
             <a key={name} href={`#${name.toLowerCase()}`} onClick={() => panel.current?.close(name.toLowerCase())}
               aria-current={current === name ? "location" : undefined}
-              className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-display text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
+              className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-mono text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
               {name}
               {current === name && <ActionIcon name="next" />}
             </a>
