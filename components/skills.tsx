@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useMessages } from "./locale";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { LocaleContext, useMessages } from "./locale";
+import { trackUmamiOnce } from "@/lib/umami";
 import { flushSync } from "react-dom";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { onScrollFrame } from "@/components/scroll-frame";
@@ -155,6 +156,7 @@ function heroSpot(source: DOMRect, copy: DOMRect, bounds: DOMRect, room: number,
 
 function useSkillLanding() {
   const t = useMessages();
+  const locale = useContext(LocaleContext);
   const [order, setOrder] = useState(cells);
   const status = useRef<HTMLSpanElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -405,7 +407,8 @@ function useSkillLanding() {
       dragging = active;
       if (active) settles.forEach(animation => animation.cancel());
       syncCycle();
-    }, ({ from, to, dx, dy }) => move(from, to, dx, dy, true));
+    }, ({ from, to, dx, dy }) => move(from, to, dx, dy, true),
+      () => trackUmamiOnce("skill_drag", { locale }));
 
     const visibility = new IntersectionObserver(entries => {
       for (const entry of entries) {

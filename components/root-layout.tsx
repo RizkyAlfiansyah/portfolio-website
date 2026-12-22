@@ -2,6 +2,7 @@ import { messages } from "@/lib/messages";
 import type { Locale } from "@/lib/locale";
 import type { Metadata } from "next";
 import { Fragment_Mono, Gluten, Lexend } from "next/font/google";
+import Script from "next/script";
 import { LocaleContext } from "@/components/locale";
 import { siteUrl, languages, ogLocale } from "@/lib/site";
 import "@/app/globals.css";
@@ -99,7 +100,15 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body><LocaleContext value={locale}>{children}</LocaleContext></body>
+      <body>
+        <Script
+          src="https://stats.rencraft.tech/script.js"
+          strategy="afterInteractive"
+          data-website-id="1c81485d-09ca-49b0-b3e7-62ce5d62e390"
+          data-domains="rencraft.tech,www.rencraft.tech"
+        />
+        <LocaleContext value={locale}>{children}</LocaleContext>
+      </body>
     </html>
   );
 }

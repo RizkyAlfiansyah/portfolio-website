@@ -8,11 +8,16 @@ import { ActionIcon } from "@/components/icons";
 
 const resumeUrl = process.env.NEXT_PUBLIC_CV_URL || "/cv-rizky-alfiansyah.pdf";
 
-export function CvLink({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+export function CvLink({ locale, compact = false, location = "navbar" }: {
+  locale: Locale;
+  compact?: boolean;
+  location?: "navbar" | "hero" | "contact" | "mobile_menu";
+}) {
   const t = messages[locale];
   return (
     <a className={compact ? "icon-button" : "hard-btn"} href={resumeUrl} download
-      aria-label={t.download} title={t.download}>
+      aria-label={t.download} title={t.download}
+      data-umami-event="cv_download" data-umami-event-location={location} data-umami-event-locale={locale}>
       <ActionIcon name="download" />
       {!compact && "CV"}
     </a>
@@ -35,7 +40,7 @@ export function SiteHeader({ locale, detail = false }: { locale: Locale; detail?
           ))}
         </nav>
         <div className="row-start-1 flex justify-self-end gap-3 md:col-start-3">
-          <div className="hidden md:flex"><CvLink locale={locale} compact /></div>
+          <div className="hidden md:flex"><CvLink locale={locale} compact location="navbar" /></div>
           <LanguageSwitch />
           <AnimatedThemeToggle />
           <MobileMenu home={home} resumeUrl={resumeUrl} />

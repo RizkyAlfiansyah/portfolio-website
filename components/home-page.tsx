@@ -53,7 +53,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 {t.hero}
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <CvLink locale={locale} />
+                <CvLink locale={locale} location="hero" />
                 <a className="hard-btn-ghost" href="#projects">{t.nav.projects}</a>
               </div>
             </div>
@@ -169,7 +169,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
             <SectionLabel number="08">{t.code}</SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="ttl">{t.activity}</h2>
-              <a className="link" href={githubUrl} target="_blank" rel="noreferrer">@RizkyAlfiansyah</a>
+              <a className="link" href={githubUrl} target="_blank" rel="noreferrer"
+                data-umami-event="contact_click" data-umami-event-channel="github" data-umami-event-locale={locale}>@RizkyAlfiansyah</a>
             </div>
             <RaggedRule className="mb-10 mt-8" />
             <GithubActivity username="RizkyAlfiansyah" />
@@ -184,24 +185,29 @@ export default async function HomePage({ locale }: { locale: Locale }) {
             <RaggedRule className="my-10" />
             <div className="card flex flex-wrap items-start justify-between gap-10">
               <div className="space-y-4">
-                <a className="email-link" href="mailto:rizkkyaf@gmail.com">rizkkyaf@gmail.com</a>
+                <a className="email-link" href="mailto:rizkkyaf@gmail.com"
+                  data-umami-event="contact_click" data-umami-event-channel="email" data-umami-event-locale={locale}>rizkkyaf@gmail.com</a>
                 <div className="flex items-center gap-3">
                   <IconPhone className="h-4 w-4" />
-                  <a className="link" href="tel:+6282290139151">+62 822-9013-9151</a>
+                  <a className="link" href="tel:+6282290139151"
+                    data-umami-event="contact_click" data-umami-event-channel="other" data-umami-event-locale={locale}>+62 822-9013-9151</a>
                 </div>
                 <p className="flex items-center gap-3"><IconMapPin className="h-4 w-4" />{location}</p>
               </div>
               <div className="contact-actions flex flex-wrap gap-3 md:gap-4">
-                <a className="sticker-link" href={new URL(t.homePath, siteUrl).href} title={t.website} aria-label={t.website}>
+                <a className="sticker-link" href={new URL(t.homePath, siteUrl).href} title={t.website} aria-label={t.website}
+                  data-umami-event="contact_click" data-umami-event-channel="other" data-umami-event-locale={locale}>
                   <span className="skill-tile"><ActionIcon name="external" /></span>
                 </a>
-                <a className="sticker-link" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn">
+                <a className="sticker-link" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn"
+                  data-umami-event="contact_click" data-umami-event-channel="linkedin" data-umami-event-locale={locale}>
                   <span className="skill-tile"><IconLinkedInSimple className="size-5" /></span>
                 </a>
-                <a className="sticker-link" href={githubUrl} title="GitHub" aria-label="GitHub">
+                <a className="sticker-link" href={githubUrl} title="GitHub" aria-label="GitHub"
+                  data-umami-event="contact_click" data-umami-event-channel="github" data-umami-event-locale={locale}>
                   <span className="skill-tile"><SiGithub aria-hidden className="size-6" /></span>
                 </a>
-                <CvLink locale={locale} />
+                <CvLink locale={locale} location="contact" />
               </div>
             </div>
           </div>
@@ -214,7 +220,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
           <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
         </div>
       </footer>
-      <a className="icon-button back-top" href="#top" title={t.top} aria-label={t.top}>
+      <a className="icon-button back-top" href="#top" title={t.top} aria-label={t.top}
+        data-umami-event="back_to_top" data-umami-event-locale={locale}>
         <ActionIcon name="up" />
       </a>
     </div>

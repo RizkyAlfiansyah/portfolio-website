@@ -22,7 +22,8 @@ export function enableSkillDrag(
   status: HTMLElement,
   ready: (keyboard?: boolean) => boolean,
   pause: (active: boolean) => void,
-  place: (move: Placement) => void
+  place: (move: Placement) => void,
+  onDrag?: () => void
 ) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -56,6 +57,7 @@ export function enableSkillDrag(
     if (drag.pointer) drag.button.setPointerCapture(drag.pointer.pointerId);
     target(drag, drag.from);
     status.textContent = t.pick(drag.button.firstElementChild?.getAttribute("data-name") ?? "");
+    onDrag?.();
   }
 
   function start(button: HTMLButtonElement, pointer?: PointerEvent) {

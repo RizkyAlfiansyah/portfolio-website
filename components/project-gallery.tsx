@@ -1,15 +1,16 @@
 "use client";
 
-import { useMessages } from "@/components/locale";
+import { LocaleContext, useMessages } from "@/components/locale";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons";
 import { Tear } from "@/components/tear";
 import type { ProjectDetail } from "@/lib/projects";
 
-export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] }) {
+export function ProjectGallery({ gallery, slug }: { gallery: ProjectDetail["gallery"]; slug: string }) {
   const t = useMessages();
+  const locale = useContext(LocaleContext);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
   const current = index === null ? null : gallery[index];
@@ -29,7 +30,9 @@ export function ProjectGallery({ gallery }: { gallery: ProjectDetail["gallery"] 
             return (
               <figure key={i}>
                 <button type="button" aria-label={label} title={label} aria-haspopup="dialog"
-                  data-viewport={viewport} className="card relative block aspect-[4/3] overflow-hidden p-0" onClick={(event) => {
+                  data-viewport={viewport} className="card relative block aspect-[4/3] overflow-hidden p-0"
+                  data-umami-event="gallery_open" data-umami-event-slug={slug} data-umami-event-locale={locale}
+                  onClick={(event) => {
                     event.currentTarget.focus({ preventScroll: true });
                     setIndex(i);
                     dialog.current?.showModal();

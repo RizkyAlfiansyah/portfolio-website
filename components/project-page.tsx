@@ -13,7 +13,7 @@ import { ProjectGallery } from "@/components/project-gallery";
 import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
 import { RaggedRule } from "@/components/tear";
-import { getProjectBySlug } from "@/lib/projects";
+import { getProjectBySlug, getProjects } from "@/lib/projects";
 
 export async function projectMetadata(projectSlug: string, locale: Locale): Promise<Metadata> {
   const result = await getProjectBySlug(projectSlug, locale);
@@ -39,10 +39,19 @@ export async function projectMetadata(projectSlug: string, locale: Locale): Prom
   };
 }
 
+function hostOf(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
 export default async function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) {
   const t = messages[locale];
-  const result = await getProjectBySlug(slug, locale);
+  const [result, projects] = await Promise.all([getProjectBySlug(slug, locale), getProjects(locale)]);
   if (!result) notFound();
+  const categories = new Map(projects.map(project => [project.slug, project.category]));
   const { project, navigation } = result;
   const { coverImage, liveUrl, repoUrl, gallery, highlights, techStack } = project;
   const sections = [
@@ -77,7 +86,7 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
             </nav>
             <header className="card">
               <ProjectMeta locale={locale} project={project} />
-              <h1 className="sticker-text my-6 text-balance text-[clamp(1.625rem,8vw,6rem)] leading-tight">
+              <h1 className="sticker-text my-6 text-balance text-[clamp(1.5rem,5vw,3.625rem)] leading-tight">
                 {project.title}
               </h1>
               {(project.tagline || project.summary) && (
@@ -90,12 +99,14 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
                   {project.client && <div><dt className="folio mb-1">{t.client}</dt><dd>{project.client}</dd></div>}
                 </dl>
                 {liveUrl && /^https?:\/\//i.test(liveUrl) && (
-                  <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.demo} title={t.demo}>
+                  <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.demo} title={t.demo}
+                    data-umami-event="outbound_click" data-umami-event-host={hostOf(liveUrl)} data-umami-event-locale={locale}>
                     <ActionIcon name="external" />
                   </a>
                 )}
                 {repoUrl && /^https?:\/\//i.test(repoUrl) && (
-                  <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.source} title={t.source}>
+                  <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.source} title={t.source}
+                    data-umami-event="outbound_click" data-umami-event-host={hostOf(repoUrl)} data-umami-event-locale={locale}>
                     <ActionIcon name="code" />
                   </a>
                 )}
@@ -131,7 +142,7 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
               </section>
             ))}
           </div>
-          {gallery.length > 0 && <ProjectGallery gallery={gallery} />}
+          {gallery.length > 0 && <ProjectGallery gallery={gallery} slug={project.slug} />}
         </article>
       </main>
       {(navigation.prev || navigation.next) && (
@@ -145,6 +156,9 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
               return (
                 <Link key={direction} rel={direction} aria-label={label} title={label}
                   href={`${t.prefix}/projects/${encodeURIComponent(neighbor.slug)}`}
+                  data-umami-event="project_open" data-umami-event-slug={neighbor.slug}
+                  data-umami-event-category={categories.get(neighbor.slug) ?? ""}
+                  data-umami-event-from="detail_nav" data-umami-event-locale={locale}
                   className={`card relative flex items-center gap-4 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
                   <span className="skill-tile size-10 shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>

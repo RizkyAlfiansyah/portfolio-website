@@ -23,7 +23,8 @@ export function LanguageSwitch() {
   }
 
   return (
-    <button type="button" className="icon-button" aria-label={label} title={label} onClick={switchLanguage}>
+    <button type="button" className="icon-button" aria-label={label} title={label} onClick={switchLanguage}
+      data-umami-event="language_switch" data-umami-event-to={target} data-umami-event-locale={locale}>
       <TbWorld aria-hidden className="size-6" />
     </button>
   );
