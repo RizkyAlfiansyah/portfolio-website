@@ -180,7 +180,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
             <SectionLabel number="09">{t.inquiries}</SectionLabel>
-            <h2 className="ttl">Contact</h2>
+            <h2 className="ttl">{t.nav.contact}</h2>
             <RaggedRule className="my-10" />
             <div className="card flex flex-wrap items-start justify-between gap-10">
               <div className="space-y-4">

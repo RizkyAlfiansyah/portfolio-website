@@ -19,11 +19,6 @@ export function LanguageSwitch() {
     const url = new URL(location.href);
     const path = url.pathname.slice(ui[locale].prefix.length);
     url.pathname = ui[target].prefix + (path === "/" ? "" : path);
-    try {
-      document.cookie = `locale=${target}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    } catch {
-      // Navigation still works when the browser blocks storage.
-    }
     location.assign(url);
   }
 

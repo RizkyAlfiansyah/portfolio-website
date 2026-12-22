@@ -34,7 +34,7 @@ export const ui = {
     dropped: (name: string) => `Dropped ${name}.`
   },
   id: {
-    homePath: "/id", prefix: "/id", language: "Switch to English",
+    homePath: "/id", prefix: "/id", language: "Ganti ke Bahasa Inggris",
     nav: { skills: "Keahlian", experience: "Pengalaman", projects: "Proyek", contact: "Kontak" },
     download: "Unduh CV", home: "Beranda", primary: "Navigasi utama", top: "Kembali ke atas",
     menu: "Menu", open: "Buka menu", close: "Tutup menu",
