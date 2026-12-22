@@ -1,13 +1,14 @@
 "use client";
 
-import { LanguageSwitch, useMessages } from "@/components/locale";
+import { LocaleContext, LanguageSwitch, useMessages } from "@/components/locale";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons";
 
 export function MobileMenu({ resumeUrl, home }: { home: string; resumeUrl: string }) {
   const t = useMessages();
+  const locale = useContext(LocaleContext);
   const sections = Object.keys(t.nav) as (keyof typeof t.nav)[];
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
@@ -77,7 +78,8 @@ export function MobileMenu({ resumeUrl, home }: { home: string; resumeUrl: strin
             </Link>
           ))}
         </nav>
-        <a href={resumeUrl} download className="hard-btn w-full" onClick={() => panel.current?.close()}>
+        <a href={resumeUrl} download className="hard-btn w-full" onClick={() => panel.current?.close()}
+          data-umami-event="cv_download" data-umami-event-location="mobile_menu" data-umami-event-locale={locale}>
           <ActionIcon name="download" /> {t.download}
         </a>
       </dialog>

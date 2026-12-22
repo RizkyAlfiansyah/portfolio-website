@@ -1,12 +1,13 @@
 "use client";
 
-import { useMessages } from "@/components/locale";
+import { LocaleContext, useMessages } from "@/components/locale";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { IconMoon, IconSun } from "@/components/icons";
 
 export function AnimatedThemeToggle() {
   const t = useMessages();
+  const locale = useContext(LocaleContext);
   const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
 
@@ -22,7 +23,8 @@ export function AnimatedThemeToggle() {
 
   const label = dark ? t.light : t.dark;
   return (
-    <button type="button" onClick={toggle} className="icon-button" aria-label={label} title={label}>
+    <button type="button" onClick={toggle} className="icon-button" aria-label={label} title={label}
+      data-umami-event="theme_toggle" data-umami-event-to={dark ? "light" : "dark"} data-umami-event-locale={locale}>
       {dark ? <IconSun /> : <IconMoon />}
     </button>
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMessages } from "@/components/locale";
+import { LocaleContext, useMessages } from "@/components/locale";
 
 import Link from "next/link";
-import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectSummary } from "@/lib/projects";
 
 // Runs before the server-rendered cards are parsed, while the page is still static.
@@ -18,6 +18,7 @@ export function ProjectGrid({ items, children }: {
   children: ReactNode;
 }) {
   const t = useMessages();
+  const locale = useContext(LocaleContext);
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState("");
   const grid = useRef<HTMLDivElement>(null);
@@ -78,7 +79,8 @@ export function ProjectGrid({ items, children }: {
         className="mb-10 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap md:mb-14">
         {Array.from(counts, ([category, total]) => (
           <button key={category} type="button" className="project-chip" data-kind={category}
-            aria-pressed={selected === category} onClick={() => select(category)}>
+            aria-pressed={selected === category} onClick={() => select(category)}
+            data-umami-event="project_filter" data-umami-event-category={category || "all"} data-umami-event-locale={locale}>
             {category ? categoryName(category) : t.all} <span>({total})</span>
           </button>
         ))}
@@ -94,7 +96,9 @@ export function ProjectGrid({ items, children }: {
           return (
             <article key={slug} data-category={category} className="min-w-0">
               <Link className="card block h-full overflow-hidden p-0" aria-labelledby={`project-${index}`}
-                href={visible ? `${path}?category=${encodeURIComponent(visible)}` : path}>
+                href={visible ? `${path}?category=${encodeURIComponent(visible)}` : path}
+                data-umami-event="project_open" data-umami-event-slug={slug} data-umami-event-category={category}
+                data-umami-event-from="grid" data-umami-event-locale={locale}>
                 {content}
               </Link>
             </article>
