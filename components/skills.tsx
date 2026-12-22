@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useMessages } from "./locale";
 import { flushSync } from "react-dom";
 import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { onScrollFrame } from "@/components/scroll-frame";
@@ -9,55 +10,51 @@ import { SkillIcon } from "@/components/skill-icon";
 import { ActionIcon } from "@/components/icons";
 import { SectionLabel } from "@/components/section-label";
 
-const frontend = "Frontend Development";
-const state = "State Management & APIs";
-const tools = "Other Technologies & Tools";
-const deployment = "DevOps & Deployment";
-
-const brands: [cell: number, name: string, category: string][] = [
-  [2, "React.js", frontend],
-  [5, "Next.js", frontend],
-  [6, "TypeScript", frontend],
-  [9, "Dokploy", deployment],
-  [11, "JavaScript (ES6+)", frontend],
-  [12, "HTML5", frontend],
-  [15, "CSS3", frontend],
-  [17, "Tailwind CSS", frontend],
-  [19, "Sass", frontend],
-  [20, "Ant Design", frontend],
-  [22, "Bootstrap", frontend],
-  [23, "Webflow Component Integration", frontend],
-  [26, "Redux", state],
-  [27, "Google Maps API", state],
-  [29, "Airtable API", state],
-  [32, "Firebase", state],
-  [33, "Git", tools],
-  [36, "Kotlin (Mobile)", tools],
-  [39, "Vercel", deployment],
-  [42, "PHP", tools],
-  [45, "Laravel", tools],
-  [47, "Coolify", deployment]
+const brands: [cell: number, name: string, category: "frontend" | "state" | "tools" | "deployment"][] = [
+  [2, "React.js", "frontend"],
+  [5, "Next.js", "frontend"],
+  [6, "TypeScript", "frontend"],
+  [9, "Dokploy", "deployment"],
+  [11, "JavaScript (ES6+)", "frontend"],
+  [12, "HTML5", "frontend"],
+  [15, "CSS3", "frontend"],
+  [17, "Tailwind CSS", "frontend"],
+  [19, "Sass", "frontend"],
+  [20, "Ant Design", "frontend"],
+  [22, "Bootstrap", "frontend"],
+  [23, "Webflow", "frontend"],
+  [26, "Redux", "state"],
+  [27, "Google Maps API", "state"],
+  [29, "Airtable API", "state"],
+  [32, "Firebase", "state"],
+  [33, "Git", "tools"],
+  [36, "Kotlin", "tools"],
+  [39, "Vercel", "deployment"],
+  [42, "PHP", "tools"],
+  [45, "Laravel", "tools"],
+  [47, "Coolify", "deployment"]
 ];
 
 const concepts = [
-  ["LLM API Integration", TbMessage],
-  ["Prompt Engineering", TbPrompt],
-  ["Structured Response Parsing", TbBraces],
-  ["AI-Assisted Workflow Automation", TbAutomation],
-  ["Zustand", TbLayersIntersect],
-  ["RESTful API Integration", TbApi],
-  ["Responsive Web Design", TbDeviceMobile],
-  ["UI/UX Design Validation", TbPencilCheck]
+  ["llm", TbMessage],
+  ["prompt", TbPrompt],
+  ["parsing", TbBraces],
+  ["automation", TbAutomation],
+  ["zustand", TbLayersIntersect],
+  ["rest", TbApi],
+  ["responsive", TbDeviceMobile],
+  ["validation", TbPencilCheck]
 ] as const;
 
 const cells = Array.from({ length: 48 }, (_, i) => brands.find(([cell]) => cell === i + 1));
 
 function SkillsIntro() {
+  const t = useMessages();
   return (
     <div className="skills-intro">
-      <SectionLabel number="01">Stack</SectionLabel>
-      <h2 className="ttl">Skills</h2>
-      <p className="mt-4 text-[var(--band-muted)] md:text-sm lg:text-xl">Frontend, AI &amp; deployment</p>
+      <SectionLabel number="01">{t.stackLabel}</SectionLabel>
+      <h2 className="ttl">{t.nav.skills}</h2>
+      <p className="mt-4 text-[var(--band-muted)] md:text-sm lg:text-xl">{t.subtitle}</p>
     </div>
   );
 }
@@ -157,6 +154,7 @@ function heroSpot(source: DOMRect, copy: DOMRect, bounds: DOMRect, room: number,
 }
 
 function useSkillLanding() {
+  const t = useMessages();
   const [order, setOrder] = useState(cells);
   const status = useRef<HTMLSpanElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -397,7 +395,7 @@ function useSkillLanding() {
       root.setAttribute("data-ready", "");
     }
 
-    const removeDrag = enableSkillDrag(root, status.current!, (keyboard = false) => {
+    const removeDrag = enableSkillDrag(t, root, status.current!, (keyboard = false) => {
       if (keyboard && !reduced.matches && !landed) {
         root.closest("section")!.scrollIntoView({ block: "start", behavior: "instant" });
         render(true);
@@ -463,14 +461,14 @@ function useSkillLanding() {
 }
 
 export function Skills() {
+  const t = useMessages();
   const [paused, setPaused] = useState(false);
   const { grid, tooltip, order, status } = useSkillLanding();
 
   return (
     <section tabIndex={-1} id="skills" className="band-cream section-bg py-16 md:py-24" data-paused={paused}>
       <span id="skill-instructions" className="sr-only">
-        Drag to move, or hold on touch. Press Space or Enter to pick up and drop.
-        Use arrow keys to choose a cell. Escape cancels.
+        {t.instructions}
       </span>
       <span ref={status} className="sr-only" role="status" aria-live="polite" aria-atomic="true" />
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
@@ -481,9 +479,10 @@ export function Skills() {
             {order.map((brand, i) => {
               if (!brand) return <span key={i} aria-hidden="true" />;
               const [cell, name, category] = brand;
+              const label = name === "Webflow" ? t.webflow : name === "Kotlin" ? t.kotlin : name;
               return (
-                <SkillButton key={name} label={`${name} · ${category}`} className="skill-cell">
-                  <span aria-hidden="true" data-tone={cell % 5} data-name={name} className="skill-tile">
+                <SkillButton key={name} label={`${label} · ${t[category]}`} className="skill-cell">
+                  <span aria-hidden="true" data-tone={cell % 5} data-name={label} className="skill-tile">
                     <SkillIcon monochrome name={name} className="size-3/5" />
                   </span>
                 </SkillButton>
@@ -492,7 +491,7 @@ export function Skills() {
           </div>
         </div>
         <div className="card marquee mt-8 motion-reduce:flex-col motion-reduce:items-start md:mt-10">
-          <span className="shrink-0 font-display text-2xl md:text-3xl">Plus</span>
+          <span className="shrink-0 font-display text-2xl md:text-3xl">{t.plus}</span>
           <div className="min-w-0 motion-safe:overflow-clip">
             <div className="marquee-track">
               {[0, 1].map((copy) => (
@@ -500,7 +499,7 @@ export function Skills() {
                   {concepts.map(([name, Icon]) => (
                     <li key={name} className="flex items-center gap-3 pr-3 md:gap-5 md:pr-5">
                       <span className="skill-tile"><Icon aria-hidden="true" className="size-3/5" /></span>
-                      {name}
+                      {t[name]}
                     </li>
                   ))}
                 </ul>
@@ -508,7 +507,7 @@ export function Skills() {
             </div>
           </div>
           <SkillButton
-            label={paused ? "Play hero and skills animations" : "Pause hero and skills animations"}
+            label={paused ? t.play : t.pause}
             className="icon-button motion-reduce:hidden"
             onClick={() => setPaused(!paused)}
           >

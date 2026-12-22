@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/components/locale";
+
 import Link from "next/link";
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectSummary } from "@/lib/projects";
@@ -15,6 +17,7 @@ export function ProjectGrid({ items, children }: {
   items: Pick<ProjectSummary, "slug" | "category">[];
   children: ReactNode;
 }) {
+  const t = useMessages();
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState("");
   const grid = useRef<HTMLDivElement>(null);
@@ -66,27 +69,28 @@ export function ProjectGrid({ items, children }: {
   }
 
   if (!items.length) return null;
-  const count = counts.get(visible);
+  const count = counts.get(visible) ?? 0;
+  const categoryName = (key: string) => t.categories[key as ProjectSummary["category"]] ?? key;
   return (
     <div data-categories={Array.from(counts.keys()).join(" ")} data-category={visible} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: initialFilter }} />
-      <div role="group" aria-label="Filter projects by category"
+      <div role="group" aria-label={t.filter}
         className="mb-10 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap md:mb-14">
         {Array.from(counts, ([category, total]) => (
           <button key={category} type="button" className="project-chip" data-kind={category}
             aria-pressed={selected === category} onClick={() => select(category)}>
-            {category || "All"} <span>({total})</span>
+            {category ? categoryName(category) : t.all} <span>({total})</span>
           </button>
         ))}
       </div>
       <p className="sr-only" role="status">
-        Showing {count} {visible} {count === 1 ? "project" : "projects"}
+        {t.showing(count, categoryName(visible).toLowerCase())}
       </p>
       <div ref={grid} className="card-list grid origin-top gap-x-10 gap-y-14 md:grid-cols-2 md:pb-12 lg:gap-x-14">
         {Children.map(children, (content, index) => {
           const { slug, category } = items[index];
           if (visible && category !== visible) return null;
-          const path = `/projects/${encodeURIComponent(slug)}`;
+          const path = `${t.prefix}/projects/${encodeURIComponent(slug)}`;
           return (
             <article key={slug} data-category={category} className="min-w-0">
               <Link className="card block h-full overflow-hidden p-0" aria-labelledby={`project-${index}`}

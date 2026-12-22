@@ -1,3 +1,6 @@
+import { messages } from "@/lib/messages";
+import type { Locale } from "@/lib/locale";
+import { languages, ogLocale } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,20 +15,12 @@ import { ProjectPending } from "@/components/project-pending";
 import { RaggedRule } from "@/components/tear";
 import { getProjectBySlug } from "@/lib/projects";
 
-type Props = { params: Promise<{ slug: string }> };
-
-export const revalidate = 300;
-
-// Generate pages on first visit so CMS outages don't stall builds across 50 slugs.
-export function generateStaticParams() {
-  return [];
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const result = await getProjectBySlug((await params).slug);
-  if (!result) return { title: "Project unavailable", robots: { index: false } };
+export async function projectMetadata(projectSlug: string, locale: Locale): Promise<Metadata> {
+  const result = await getProjectBySlug(projectSlug, locale);
+  if (!result) return { title: messages[locale].missing, robots: { index: false } };
   const { title, slug, summary, tagline, coverImage } = result.project;
-  const canonical = `/projects/${encodeURIComponent(slug)}`;
+  const urls = languages(`/projects/${encodeURIComponent(slug)}`);
+  const canonical = urls[locale];
   const description = summary || tagline || title;
   const images = coverImage?.url
     ? [{
@@ -38,22 +33,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical },
-    openGraph: { type: "article", title, description, url: canonical, images },
+    alternates: { canonical, languages: urls },
+    openGraph: { type: "article", locale: ogLocale[locale], title, description, url: canonical, images },
     twitter: { card: "summary_large_image", title, description, images }
   };
 }
 
-export default async function ProjectPage({ params }: Props) {
-  const result = await getProjectBySlug((await params).slug);
+export default async function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) {
+  const t = messages[locale];
+  const result = await getProjectBySlug(slug, locale);
   if (!result) notFound();
   const { project, navigation } = result;
   const { coverImage, liveUrl, repoUrl, gallery, highlights, techStack } = project;
   const sections = [
-    { title: "Overview", body: project.overview },
-    { title: "The challenge", body: project.challenge },
-    { title: "The solution & architecture", body: project.solution },
-    { title: "Key highlights", body: highlights.length > 0 && (
+    { title: t.overview, body: project.overview },
+    { title: t.challenge, body: project.challenge },
+    { title: t.solution, body: project.solution },
+    { title: t.highlights, body: highlights.length > 0 && (
       <ol className="divide-y divide-[var(--band-line-soft)]">
         {highlights.map((highlight, index) => (
           <li key={index} className="flex gap-5 py-3 first:pt-0">
@@ -63,24 +59,24 @@ export default async function ProjectPage({ params }: Props) {
         ))}
       </ol>
     ) },
-    { title: "Tech stack", body: techStack.length > 0 && <TechStack items={techStack} /> },
-    { title: "Impact", body: project.impact }
+    { title: t.stack, body: techStack.length > 0 && <TechStack items={techStack} /> },
+    { title: t.impact, body: project.impact }
   ].filter(({ body }) => typeof body === "string" ? body.trim() : body);
 
   return (
     <div className="project-page band-cream min-h-screen">
-      <a href="#case-study" className="skip-link">Skip to project</a>
-      <SiteHeader detail />
+      <a href="#case-study" className="skip-link">{t.skipProject}</a>
+      <SiteHeader locale={locale} detail />
       <main id="case-study">
         <SectionReveals />
         <article className="section-bg">
           <div className="shell pb-8 pt-12 md:pb-12 md:pt-20">
-            <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-4">
+            <nav aria-label={t.breadcrumb} className="mb-6 flex items-center gap-4">
               <ProjectBackLink category={project.category} />
-              <span className="folio">Projects / {project.category}</span>
+              <span className="folio">{t.nav.projects} / {t.categories[project.category]}</span>
             </nav>
             <header className="card">
-              <ProjectMeta project={project} />
+              <ProjectMeta locale={locale} project={project} />
               <h1 className="sticker-text my-6 text-balance text-[clamp(1.625rem,8vw,6rem)] leading-tight">
                 {project.title}
               </h1>
@@ -90,16 +86,16 @@ export default async function ProjectPage({ params }: Props) {
               <RaggedRule className="mb-6 mt-8" />
               <div className="flex flex-wrap items-center gap-6">
                 <dl className="mr-auto flex flex-wrap gap-x-16 gap-y-4">
-                  {project.role && <div><dt className="folio mb-1">Role</dt><dd>{project.role}</dd></div>}
-                  {project.client && <div><dt className="folio mb-1">Client</dt><dd>{project.client}</dd></div>}
+                  {project.role && <div><dt className="folio mb-1">{t.role}</dt><dd>{project.role}</dd></div>}
+                  {project.client && <div><dt className="folio mb-1">{t.client}</dt><dd>{project.client}</dd></div>}
                 </dl>
                 {liveUrl && /^https?:\/\//i.test(liveUrl) && (
-                  <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Live demo" title="Live demo">
+                  <a href={liveUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.demo} title={t.demo}>
                     <ActionIcon name="external" />
                   </a>
                 )}
                 {repoUrl && /^https?:\/\//i.test(repoUrl) && (
-                  <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label="Source code" title="Source code">
+                  <a href={repoUrl} className="icon-button" target="_blank" rel="noreferrer" aria-label={t.source} title={t.source}>
                     <ActionIcon name="code" />
                   </a>
                 )}
@@ -140,15 +136,15 @@ export default async function ProjectPage({ params }: Props) {
       </main>
       {(navigation.prev || navigation.next) && (
         <footer>
-          <nav className="shell card-list grid gap-6 py-10 sm:grid-cols-2 md:py-16" aria-label="More projects">
+          <nav className="shell card-list grid gap-6 py-10 sm:grid-cols-2 md:py-16" aria-label={t.more}>
             {(["prev", "next"] as const).map((direction) => {
               const neighbor = navigation[direction];
               if (!neighbor) return null;
               const previous = direction === "prev";
-              const label = `${previous ? "Previous" : "Next"} project, ${neighbor.title}`;
+              const label = `${previous ? t.prev : t.next}, ${neighbor.title}`;
               return (
                 <Link key={direction} rel={direction} aria-label={label} title={label}
-                  href={`/projects/${encodeURIComponent(neighbor.slug)}`}
+                  href={`${t.prefix}/projects/${encodeURIComponent(neighbor.slug)}`}
                   className={`card relative flex items-center gap-4 ${previous ? "" : "flex-row-reverse text-right sm:col-start-2"}`}>
                   <ProjectPending />
                   <span className="skill-tile size-10 shrink-0"><ActionIcon name={previous ? "back" : "next"} /></span>

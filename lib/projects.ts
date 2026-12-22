@@ -1,3 +1,4 @@
+import type { Locale } from "./locale";
 import "server-only";
 import { cache } from "react";
 import { fallbackProjects } from "./projects-fallback";
@@ -66,10 +67,10 @@ async function request<T>(path: string) {
   }
 }
 
-async function publishedProjects() {
+async function publishedProjects(locale: Locale) {
   const projects: ProjectSummary[] = [];
   for (let page = 1; ; page++) {
-    const { data, status } = await request<{ docs: ProjectSummary[]; hasNextPage?: boolean }>(`?locale=en&limit=100&page=${page}`);
+    const { data, status } = await request<{ docs: ProjectSummary[]; hasNextPage?: boolean }>(`?locale=${locale}&limit=100&page=${page}`);
     if (status !== 200) return null;
     if (!Array.isArray(data?.docs)) return [];
     projects.push(...data.docs);
@@ -77,22 +78,44 @@ async function publishedProjects() {
   }
 }
 
-export async function getProjects(): Promise<ProjectSummary[]> {
-  return (await publishedProjects()) ?? fallbackProjects;
+function translated<T>(english: T, local: T | undefined): T {
+  if (local == null || (typeof local === "string" && !local.trim())) return english;
+  if (Array.isArray(english) && Array.isArray(local)) {
+    return english.map((item, i) => translated(item, local[i])).concat(local.slice(english.length)) as T;
+  }
+  if (english && typeof english === "object" && typeof local === "object") {
+    const result = { ...english };
+    for (const key in local) result[key] = translated(english[key], local[key]);
+    return result;
+  }
+  return local;
 }
 
-export const getProjectBySlug = cache(async (slug: string) => {
+export async function getProjects(locale: Locale): Promise<ProjectSummary[]> {
+  const [english, local] = await Promise.all([
+    publishedProjects("en"), locale === "id" ? publishedProjects("id") : null
+  ]);
+  const projects = english ?? fallbackProjects;
+  if (locale === "en") return projects;
+  const bySlug = new Map(local?.map(project => [project.slug, project]));
+  return projects.map(project => translated(project, bySlug.get(project.slug)));
+}
+
+export const getProjectBySlug = cache(async (slug: string, locale: Locale) => {
   if (!slug || slug === "." || slug === "..") return null;
-  const { data, status } = await request<DetailResponse>(`/${encodeURIComponent(slug)}?locale=en`);
-  if (status === 200) {
-    return data?.doc ? { project: data.doc, navigation: data.navigation } : null;
+  const detail = (language: Locale) => request<DetailResponse>(`/${encodeURIComponent(slug)}?locale=${language}`);
+  const [{ data, status }, local] = await Promise.all([detail("en"), locale === "id" ? detail("id") : null]);
+  if (data?.doc) {
+    if (locale === "en") return { project: data.doc, navigation: data.navigation };
+    const { doc, navigation } = translated(data, local?.data ?? undefined);
+    return { project: doc, navigation };
   }
 
   // Before deployment the CMS returns a route-level 404 even for known projects.
-  const published = await publishedProjects();
+  const published = await publishedProjects("en");
   if (status === 404 && published) return null;
 
-  const projects = published ?? fallbackProjects;
+  const projects = locale === "id" ? await getProjects(locale) : published ?? fallbackProjects;
   const index = projects.findIndex((project) => project.slug === slug);
   if (index < 0) return null;
 

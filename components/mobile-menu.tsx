@@ -1,10 +1,14 @@
 "use client";
 
+import { LanguageSwitch, useMessages } from "@/components/locale";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ActionIcon } from "@/components/icons";
 
-export function MobileMenu({ sections, resumeUrl, home }: { home: string; sections: string[]; resumeUrl: string }) {
+export function MobileMenu({ resumeUrl, home }: { home: string; resumeUrl: string }) {
+  const t = useMessages();
+  const sections = Object.keys(t.nav) as (keyof typeof t.nav)[];
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState("");
@@ -19,10 +23,10 @@ export function MobileMenu({ sections, resumeUrl, home }: { home: string; sectio
   function show() {
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
     const active = sections.find(name => {
-      const rect = document.getElementById(name.toLowerCase())?.getBoundingClientRect();
+      const rect = document.getElementById(name)?.getBoundingClientRect();
       return rect && rect.top <= innerHeight / 3 && rect.bottom > innerHeight / 3;
     });
-    setCurrent(home ? "Projects" : atEnd ? "Contact" : active ?? "");
+    setCurrent(home ? "projects" : atEnd ? "contact" : active ?? "");
     if (!panel.current) return;
     panel.current.returnValue = "";
     panel.current.showModal();
@@ -31,7 +35,7 @@ export function MobileMenu({ sections, resumeUrl, home }: { home: string; sectio
   return (
     <div className="flex md:hidden">
       <button ref={trigger} type="button" className="icon-button" onClick={show}
-        aria-label="Open menu" title="Open menu" aria-controls="mobile-menu" aria-haspopup="dialog">
+        aria-label={t.open} title={t.open} aria-controls="mobile-menu" aria-haspopup="dialog">
         <ActionIcon name="menu" />
       </button>
       <dialog id="mobile-menu" ref={panel} className="mobile-menu card" aria-labelledby="menu-title"
@@ -55,25 +59,26 @@ export function MobileMenu({ sections, resumeUrl, home }: { home: string; sectio
           }
         }}
       >
-        <div className="flex items-center justify-between">
-          <h2 id="menu-title" className="folio">Menu</h2>
-          <button type="button" className="icon-button" aria-label="Close menu" title="Close menu"
+        <div className="flex items-center gap-3">
+          <h2 id="menu-title" className="folio mr-auto">{t.menu}</h2>
+          <LanguageSwitch />
+          <button type="button" className="icon-button" aria-label={t.close} title={t.close}
             onClick={() => panel.current?.close()}>
             <ActionIcon name="close" />
           </button>
         </div>
-        <nav aria-label="Primary" className="my-8">
+        <nav aria-label={t.primary} className="my-8">
           {sections.map(name => (
-            <Link key={name} href={`${home}#${name.toLowerCase()}`} onClick={() => panel.current?.close(name.toLowerCase())}
+            <Link key={name} href={`${home}#${name}`} onClick={() => panel.current?.close(name)}
               aria-current={current === name ? "location" : undefined}
-              className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-mono text-4xl hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
-              {name}
+              className="flex min-h-16 items-center justify-between border-b border-[var(--soft)] font-mono text-[clamp(1.5rem,8vw,2.25rem)] hover:text-[var(--accent-text)] aria-[current=location]:text-[var(--accent-text)]">
+              {t.nav[name]}
               {current === name && <ActionIcon name="next" />}
             </Link>
           ))}
         </nav>
         <a href={resumeUrl} download className="hard-btn w-full" onClick={() => panel.current?.close()}>
-          <ActionIcon name="download" /> Download CV
+          <ActionIcon name="download" /> {t.download}
         </a>
       </dialog>
     </div>

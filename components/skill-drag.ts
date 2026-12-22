@@ -1,3 +1,5 @@
+import type { ui } from "@/lib/locale";
+
 type Placement = {
   from: number;
   to: number;
@@ -15,6 +17,7 @@ type Drag = Placement & {
 };
 
 export function enableSkillDrag(
+  t: typeof ui.en,
   grid: HTMLElement,
   status: HTMLElement,
   ready: (keyboard?: boolean) => boolean,
@@ -34,10 +37,10 @@ export function enableSkillDrag(
     const column = Math.round((d.boxes[d.to].left - d.bounds.left) /
       (d.boxes[1].left - d.boxes[0].left)) + 1;
     const name = target.querySelector<HTMLElement>(".skill-tile")?.dataset.name;
-    const position = `Row ${row}, column ${column}.`;
-    if (dropped) return name ? `${position} Swapped with ${name}.` : position;
-    if (d.to === d.from) return `${position} Original cell.`;
-    return `${position} ${name ? "Swap with " + name : "Empty cell"}.`;
+    const position = t.position(row, column);
+    if (dropped) return name ? `${position} ${t.swapped} ${name}.` : position;
+    if (d.to === d.from) return `${position} ${t.original}.`;
+    return `${position} ${name ? t.swap + " " + name : t.blank}.`;
   }
 
   function target(d: Drag, to: number) {
@@ -52,7 +55,7 @@ export function enableSkillDrag(
     drag.button.dataset.dragging = "";
     if (drag.pointer) drag.button.setPointerCapture(drag.pointer.pointerId);
     target(drag, drag.from);
-    status.textContent = `Picked up ${drag.button.firstElementChild?.getAttribute("data-name")}. Use arrows to choose a cell.`;
+    status.textContent = t.pick(drag.button.firstElementChild?.getAttribute("data-name") ?? "");
   }
 
   function start(button: HTMLButtonElement, pointer?: PointerEvent) {
@@ -89,7 +92,7 @@ export function enableSkillDrag(
       }
       place({ from, to, dx, dy });
       if (!pointer && !cancel) button.focus({ preventScroll: true });
-      status.textContent = to === from ? `${name} returned to its cell.` : `Dropped ${name}. ${destination}`;
+      status.textContent = to === from ? t.returned(name ?? "") : `${t.dropped(name ?? "")} ${destination}`;
     }
     pause(false);
   }
