@@ -57,6 +57,7 @@ export function siteMetadata(locale: Locale): Metadata {
       type: "website",
       url: urls[locale],
       locale: ogLocale[locale],
+      alternateLocale: [ogLocale[locale === "en" ? "id" : "en"]],
       title,
       description,
       siteName: "Rizky Alfiansyah",

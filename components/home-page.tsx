@@ -17,6 +17,8 @@ import { ProjectPending } from "@/components/project-pending";
 import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/components/icons";
 import { getProjects } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
+import { homeGraph } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 
 const githubUrl = "https://github.com/RizkyAlfiansyah";
@@ -33,6 +35,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
       <SiteHeader locale={locale} />
 
       <main id="main-content">
+        <JsonLd data={homeGraph(locale)} />
         <SectionReveals />
         <Hero>
           <div className="shell grid gap-6 max-md:grid-rows-[auto_minmax(9rem,1fr)] max-md:self-stretch md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
