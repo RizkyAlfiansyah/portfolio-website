@@ -14,6 +14,8 @@ import { ProjectMeta, TechStack } from "@/components/project-meta";
 import { ProjectPending } from "@/components/project-pending";
 import { RaggedRule } from "@/components/tear";
 import { getProjectBySlug, getProjects } from "@/lib/projects";
+import { projectGraph } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 export async function projectMetadata(projectSlug: string, locale: Locale): Promise<Metadata> {
   const result = await getProjectBySlug(projectSlug, locale);
@@ -34,7 +36,7 @@ export async function projectMetadata(projectSlug: string, locale: Locale): Prom
     title,
     description,
     alternates: { canonical, languages: urls },
-    openGraph: { type: "article", locale: ogLocale[locale], title, description, url: canonical, images },
+    openGraph: { type: "article", locale: ogLocale[locale], alternateLocale: [ogLocale[locale === "en" ? "id" : "en"]], title, description, url: canonical, images },
     twitter: { card: "summary_large_image", title, description, images }
   };
 }
@@ -74,6 +76,7 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
 
   return (
     <div className="project-page band-cream min-h-screen">
+      <JsonLd data={projectGraph(project, locale)} />
       <a href="#case-study" className="skip-link">{t.skipProject}</a>
       <SiteHeader locale={locale} detail />
       <main id="case-study">
