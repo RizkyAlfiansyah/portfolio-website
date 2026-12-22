@@ -1,3 +1,5 @@
+import { messages } from "@/lib/messages";
+import type { Locale } from "@/lib/locale";
 import Image from "next/image";
 import { Fragment } from "react";
 import { SiGithub } from "react-icons/si";
@@ -16,101 +18,19 @@ import { ActionIcon, IconMapPin, IconPhone, IconLinkedInSimple } from "@/compone
 import { getProjects } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
 
-export const revalidate = 300;
 
 const githubUrl = "https://github.com/RizkyAlfiansyah";
 const location = "Denpasar, Bali, Indonesia";
 
-const experiences = [
-  {
-    role: "Frontend Developer",
-    company: "Palm Code, Bali, Indonesia",
-    period: "May 2023 – Present",
-    highlights: [
-      "Build and maintain web apps with React.js, Next.js, TypeScript and Tailwind CSS.",
-      "Integrate LLM APIs, design prompts and parse structured responses to automate user workflows.",
-      "Develop ERP finance screens for invoicing, expense tracking, financial reporting and transaction management.",
-      "Review designs for accessibility and feasibility, then work with backend engineers to connect the screens to RESTful APIs."
-    ]
-  },
-  {
-    role: "Freelance Frontend Web Developer",
-    company: "Airestate, United States (Remote)",
-    period: "March 2024 – June 2024",
-    highlights: [
-      "Built property search and browsing in Next.js and TypeScript, using Zustand to manage search state.",
-      "Integrated a Webflow component library into the React frontend and styled it with Tailwind CSS.",
-      "Connected listings from Airtable to an interactive Google map."
-    ]
-  },
-  {
-    role: "Freelance Frontend Web Developer",
-    company: "Kangean Energy Indonesia Ltd., Jakarta (Remote)",
-    period: "August 2023 – March 2024",
-    highlights: [
-      "Set up the ERP frontend with React.js, Next.js, TypeScript and Tailwind CSS.",
-      "Reviewed how staff would use each screen before turning the designs into responsive interfaces.",
-      "Checked API specifications with backend developers and connected the ERP data."
-    ]
-  },
-  {
-    role: "Freelance Frontend Web Developer",
-    company: "Accelego Kreasi Digital, Jakarta (Remote)",
-    period: "February 2023 – April 2023",
-    highlights: [
-      "Built reusable components with React.js, Next.js, Tailwind CSS and Ant Design.",
-      "Reviewed UI designs and built responsive inventory screens.",
-      "Checked API contracts against the documentation with backend engineers and integrated the endpoints."
-    ]
-  },
-  {
-    role: "Frontend Web Developer",
-    company: "PT. Integrasi Inti Sinergi, Jakarta (Remote)",
-    period: "April 2022 – April 2023",
-    highlights: [
-      "Built and maintained web applications with React.js, Next.js and Sass.",
-      "Organized components and styles so the team could update features after launch.",
-      "Worked with backend engineers to check API specifications and connect user flows."
-    ]
-  }
-];
-
-const background = [
-  {
-    id: "teaching",
-    label: "Mentorship",
-    title: "Teaching",
-    role: "React.js Instructor (Part-Time)",
-    company: "Superprof, Makassar (Remote)",
-    period: "2022 – 2024",
-    text: "I helped students set up React projects, design reusable components and debug their assignments. I wrote practice exercises for each student’s skill level."
-  },
-  {
-    id: "internship",
-    label: "Early work",
-    title: "Internship",
-    role: "Software Engineer Intern",
-    company: "Dinas Pendidikan Sulawesi Selatan, Makassar",
-    period: "December 2019 – January 2020",
-    text: "I built a mobile attendance app with Kotlin and Firebase, checked the prototype against the department’s needs and fixed issues before rollout."
-  },
-  {
-    id: "education",
-    label: "Degree",
-    title: "Education",
-    role: "Bachelor of Informatics Engineering (Teknik Informatika)",
-    company: "Hasanuddin University, Makassar",
-    period: "August 2016 – June 2023"
-  }
-];
-
-export default async function HomePage() {
-  const projects = await getProjects();
+export default async function HomePage({ locale }: { locale: Locale }) {
+  const t = messages[locale];
+  const { experiences, background } = t;
+  const projects = await getProjects(locale);
 
   return (
     <div id="top">
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <SiteHeader />
+      <a href="#main-content" className="skip-link">{t.skip}</a>
+      <SiteHeader locale={locale} />
 
       <main id="main-content">
         <SectionReveals />
@@ -130,20 +50,18 @@ export default async function HomePage() {
               </h1>
               <p className="role-line sticker-text -mt-1 md:-mt-2">Forward Deployed Engineer</p>
               <p className="max-w-xl text-lg leading-relaxed text-[var(--band-muted)] max-[380px]:text-base max-[380px]:leading-6">
-                I’m Rizky, based in Bali. I’ve spent 4+ years building web products with React,
-                Next.js and TypeScript. I also build and deploy AI products like DartClip,
-                which uses an LLM to find highlights in long videos.
+                {t.hero}
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <CvLink />
-                <a className="hard-btn-ghost" href="#projects">Projects</a>
+                <CvLink locale={locale} />
+                <a className="hard-btn-ghost" href="#projects">{t.nav.projects}</a>
               </div>
             </div>
             <div className="relative min-w-0 max-md:[contain:size] md:h-[490px]">
               <div className="hero-portrait">
                 <Image
                   src="/rizky.webp"
-                  alt="Portrait of Rizky Alfiansyah"
+                  alt={t.portrait}
                   width={1255}
                   height={2048}
                   sizes="(min-width: 768px) 282px, (min-width: 640px) 242px, 208px"
@@ -156,13 +74,13 @@ export default async function HomePage() {
 
         <Skills />
 
-        <ManifestoBand />
+        <ManifestoBand locale={locale} />
 
         <section tabIndex={-1} id="experience" className="band-cream section-bg py-16 md:py-28">
           <div className="shell">
             <div className="text-center">
-              <SectionLabel number="03">Career</SectionLabel>
-              <h2 className="ttl">Experience</h2>
+              <SectionLabel number="03">{t.career}</SectionLabel>
+              <h2 className="ttl">{t.nav.experience}</h2>
             </div>
             <RaggedRule className="mb-10 mt-8" />
             <ol className="card-list grid gap-8 md:grid-cols-2 md:gap-10 md:pb-10">
@@ -172,7 +90,7 @@ export default async function HomePage() {
                     <div className="space-y-2">
                       <div className="folio flex flex-wrap items-center gap-3">
                         <span aria-hidden="true" className="font-display text-3xl">0{index + 1}</span>
-                        {!index && <span className="bg-accent-light px-2 py-1 text-ink-light">Current</span>}
+                        {!index && <span className="bg-accent-light px-2 py-1 text-ink-light">{t.current}</span>}
                         {job.period}
                       </div>
                       <h3 className="job-title">{job.role}</h3>
@@ -213,10 +131,10 @@ export default async function HomePage() {
         <section tabIndex={-1} id="projects" className="band-ink section-bg py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
-            <SectionLabel number="07">Portfolio</SectionLabel>
-            <h2 className="ttl">Projects</h2>
+            <SectionLabel number="07">{t.portfolio}</SectionLabel>
+            <h2 className="ttl">{t.nav.projects}</h2>
             <RaggedRule className="mb-8 mt-8" />
-            {!projects.length && <p className="card">No projects are published yet. <a className="link" href="#contact">Contact me for work samples</a></p>}
+            {!projects.length && <p className="card">{t.empty} <a className="link" href="#contact">{t.samples}</a></p>}
             <ProjectGrid items={projects.map(({ slug, category }) => ({ slug, category }))}>
               {projects.map((project, index) => (
                 <Fragment key={project.slug}>
@@ -232,7 +150,7 @@ export default async function HomePage() {
                     <ProjectPending />
                   </div>
                   <div className="space-y-4 p-5 lg:p-6">
-                    <ProjectMeta project={project} />
+                    <ProjectMeta locale={locale} project={project} />
                     <h3 id={`project-${index}`} className="font-display text-3xl leading-tight max-[350px]:text-2xl lg:text-4xl">
                       {project.title}
                     </h3>
@@ -248,9 +166,9 @@ export default async function HomePage() {
 
         <section id="github" className="band-cream section-bg py-16 md:py-28">
           <div className="shell">
-            <SectionLabel number="08">Code</SectionLabel>
+            <SectionLabel number="08">{t.code}</SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="ttl">GitHub Activity</h2>
+              <h2 className="ttl">{t.activity}</h2>
               <a className="link" href={githubUrl} target="_blank" rel="noreferrer">@RizkyAlfiansyah</a>
             </div>
             <RaggedRule className="mb-10 mt-8" />
@@ -261,8 +179,8 @@ export default async function HomePage() {
         <section tabIndex={-1} id="contact" className="band-ink section-bg py-20 md:py-36">
           <Tear position="top" fill="var(--band-cream-bg)" />
           <div className="shell">
-            <SectionLabel number="09">Inquiries</SectionLabel>
-            <h2 className="ttl">Contact</h2>
+            <SectionLabel number="09">{t.inquiries}</SectionLabel>
+            <h2 className="ttl">{t.nav.contact}</h2>
             <RaggedRule className="my-10" />
             <div className="card flex flex-wrap items-start justify-between gap-10">
               <div className="space-y-4">
@@ -274,7 +192,7 @@ export default async function HomePage() {
                 <p className="flex items-center gap-3"><IconMapPin className="h-4 w-4" />{location}</p>
               </div>
               <div className="contact-actions flex flex-wrap gap-3 md:gap-4">
-                <a className="sticker-link" href={siteUrl.href} title="Rencraft website" aria-label="Rencraft website">
+                <a className="sticker-link" href={new URL(t.homePath, siteUrl).href} title={t.website} aria-label={t.website}>
                   <span className="skill-tile"><ActionIcon name="external" /></span>
                 </a>
                 <a className="sticker-link" href="https://www.linkedin.com/in/rizkyalfnsyah" title="LinkedIn" aria-label="LinkedIn">
@@ -283,7 +201,7 @@ export default async function HomePage() {
                 <a className="sticker-link" href={githubUrl} title="GitHub" aria-label="GitHub">
                   <span className="skill-tile"><SiGithub aria-hidden className="size-6" /></span>
                 </a>
-                <CvLink />
+                <CvLink locale={locale} />
               </div>
             </div>
           </div>
@@ -296,7 +214,7 @@ export default async function HomePage() {
           <p className="folio">© {new Date().getFullYear()} Rizky Alfiansyah</p>
         </div>
       </footer>
-      <a className="icon-button back-top" href="#top" title="Back to top" aria-label="Back to top">
+      <a className="icon-button back-top" href="#top" title={t.top} aria-label={t.top}>
         <ActionIcon name="up" />
       </a>
     </div>
