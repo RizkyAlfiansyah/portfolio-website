@@ -67,9 +67,14 @@ async function request<T>(path: string) {
 }
 
 async function publishedProjects() {
-  const { data, status } = await request<{ docs: ProjectSummary[] }>("?locale=en&limit=50");
-  if (status !== 200) return null;
-  return Array.isArray(data?.docs) ? data.docs : [];
+  const projects: ProjectSummary[] = [];
+  for (let page = 1; ; page++) {
+    const { data, status } = await request<{ docs: ProjectSummary[]; hasNextPage?: boolean }>(`?locale=en&limit=100&page=${page}`);
+    if (status !== 200) return null;
+    if (!Array.isArray(data?.docs)) return [];
+    projects.push(...data.docs);
+    if (!data.hasNextPage || !data.docs.length) return projects;
+  }
 }
 
 export async function getProjects(): Promise<ProjectSummary[]> {
