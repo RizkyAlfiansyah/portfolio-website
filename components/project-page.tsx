@@ -77,7 +77,7 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
             </nav>
             <header className="card">
               <ProjectMeta locale={locale} project={project} />
-              <h1 className="sticker-text my-6 text-balance text-[clamp(1.625rem,8vw,6rem)] leading-tight">
+              <h1 className="sticker-text my-6 text-balance text-[clamp(1.5rem,5vw,3.625rem)] leading-tight">
                 {project.title}
               </h1>
               {(project.tagline || project.summary) && (
