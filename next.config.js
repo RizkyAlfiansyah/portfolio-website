@@ -10,6 +10,11 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "media.rencraft.tech",
+        pathname: "/cms/**"
+      },
+      {
+        protocol: "https",
         hostname: "cdn.simpleicons.org",
         pathname: "/**"
       },
