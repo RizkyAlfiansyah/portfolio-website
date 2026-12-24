@@ -675,13 +675,13 @@ a:is(:hover, :focus-visible) .project-name {
   padding: 1px 4px 5px 1px;
 }
 
-.sticker-link .skill-tile {
+.sticker-link > * {
   color: #16171d;
   transition: translate .18s ease;
 }
 
-.sticker-link:is(:hover, :focus-visible) .skill-tile { translate: 0 -3px; }
-.sticker-link:active .skill-tile { translate: 0 1px; }
+.sticker-link:is(:hover, :focus-visible) > * { translate: 0 -3px; }
+.sticker-link:active > * { translate: 0 1px; }
 
 .back-top {
   position: fixed;

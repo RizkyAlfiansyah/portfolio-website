@@ -31,7 +31,7 @@ export function SiteHeader({ locale, detail = false }: { locale: Locale; detail?
     <header className="shell site-header">
       <div className="site-bar card band-cream flex items-center justify-between px-3 py-1.5 md:grid md:grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] md:px-5 md:py-2.5">
         <Link href={detail ? t.homePath : "#top"} aria-label={`Rizky Alfiansyah, ${t.home}`} title={detail ? t.home : t.top} className="sticker-link">
-          <span className="skill-tile font-display text-lg leading-none">RA</span>
+          <img src="/avatar.png" width={38} height={38} alt="" />
         </Link>
         <nav aria-label={t.primary} className="hidden md:justify-self-center md:col-start-2 md:flex md:gap-3">
           {Object.entries(t.nav).map(([name, label]) => (
