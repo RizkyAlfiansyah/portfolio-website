@@ -66,15 +66,17 @@ export function createSwitchSound(load: () => Promise<ArrayBuffer>): SwitchSound
   function play(slices: Slice[], gain: number, key: number, kind: "press" | "release") {
     try {
       if (typeof window === "undefined" || sound.muted) return;
+      // iOS needs the resume call inside the input event, even while decoding.
+      const c = ensureContext();
+      if (!c || !input) return;
+      if (c.state !== "running") void c.resume().catch(() => {});
       if (!buffer) {
+        const deadline = performance.now() + 100;
         void decoding.then(() => {
-          if (buffer) play(slices, gain, key, kind);
+          if (buffer && performance.now() <= deadline) play(slices, gain, key, kind);
         });
         return;
       }
-      const c = ensureContext();
-      if (!c || !input) return;
-      if (c.state === "suspended") void c.resume().catch(() => {});
 
       const last = kind === "press" ? lastPress : lastRelease;
       let i = Math.floor(Math.random() * slices.length);
