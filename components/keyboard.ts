@@ -2,10 +2,18 @@ import { Mesh, Vector3 } from "three";
 import { createSwitchSound } from "@/lib/switch-sound";
 import { build, surface } from "./keyboard-scene";
 
-export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load: () => Promise<ArrayBuffer>) {
+export async function mountKeyboard(
+  grid: HTMLElement,
+  canvas: HTMLCanvasElement,
+  load: () => Promise<ArrayBuffer>,
+  onResize?: () => void,
+) {
   const read = () => Array.from(grid.querySelectorAll<HTMLButtonElement>(".skill-cell"));
   let buttons = read();
-  const { caps, board, camera, renderer, map, flecks, environment, keyLight, draw, resize } = build(canvas, buttons);
+  const narrow = matchMedia("(width < 768px)");
+  let compact = narrow.matches;
+  let view = await build(canvas, buttons, compact, true);
+  const poses = new Map<HTMLElement, { angle: number; scaleX: number; scaleY: number }>();
   const sound = createSwitchSound(load);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
@@ -16,21 +24,23 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     tiltX = 0,
     tiltY = 0;
   const rest = 3.2;
-  const motion = caps.map(() => ({ velocity: 0, held: 0, until: 0 }));
+  const motion = view.caps.map(() => ({ velocity: 0, held: 0, until: 0, landing: 1 }));
   grid.dataset.board = "";
 
-  // Project each footprint onto a transparent button. The original grid still reserves space for the hero.
+  // The same projection drives the hit polygon and the last frame of each flying tile.
   function project() {
+    const { camera, board, caps } = view;
     const rect = canvas.getBoundingClientRect();
+    const origin = grid.getBoundingClientRect();
     const point = (x: number, y: number, z: number) => {
       const v = new Vector3(x, y, z).applyMatrix4(board.matrixWorld).project(camera);
       return [rect.left + ((1 + v.x) * rect.width) / 2, rect.top + ((1 - v.y) * rect.height) / 2];
     };
-    const boxes = buttons.map((b) => b.getBoundingClientRect());
+
     buttons.forEach((button, i) => {
       const { key } = caps[i],
         { x, y, width, row, column } = key;
-      const box = boxes[i];
+
       const h = rest + surface(key, 0, 0);
       const [cx, cy] = point(x, y, h);
       const w = width / 2;
@@ -43,8 +53,17 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
         point(x - w, y + 3, h),
       ];
       const style = button.style;
-      style.setProperty("--x", (parseFloat(style.getPropertyValue("--x")) || 0) + cx - box.left - box.width / 2 + "px");
-      style.setProperty("--y", (parseFloat(style.getPropertyValue("--y")) || 0) + cy - box.top - box.height / 2 + "px");
+      const [rx, ry] = point(x + 8.8, y, h);
+      const [fx, fy] = point(x, y - 8.8, rest + surface(key, 0, -8.8));
+      const size = Math.max(44, Math.hypot(rx - cx, ry - cy) * 1.65);
+      poses.set(button, {
+        angle: (Math.atan2(ry - cy, rx - cx) * 180) / Math.PI,
+        scaleX: (Math.hypot(rx - cx, ry - cy) * 2) / (size - 5),
+        scaleY: (Math.hypot(fx - cx, fy - cy) * 2) / (size - 5),
+      });
+      style.setProperty("--key-size", size + "px");
+      style.setProperty("--x", cx - origin.left + "px");
+      style.setProperty("--y", cy - origin.top + "px");
       style.setProperty("--sides", (-width / 19) * 67 + "%");
       style.setProperty(
         "--hit",
@@ -62,9 +81,10 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
   function render() {
     frame = 0;
     if (!visible) return;
+    const { board, caps, pitch, draw } = view;
     const step = (value: number, target: number) =>
       reduced.matches || Math.abs(target - value) < 0.0006 ? target : value + (target - value) * 0.29;
-    const x = -0.61 + (reduced.matches ? 0 : tiltX),
+    const x = pitch + (reduced.matches ? 0 : tiltX),
       y = reduced.matches ? 0 : tiltY;
     const moving = board.rotation.x !== x || board.rotation.y !== y;
     board.rotation.x = step(board.rotation.x, x);
@@ -73,6 +93,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     const now = performance.now();
     caps.forEach(({ group, cap }, i) => {
       const state = motion[i];
+      if (state.landing < 1) return;
       const down = state.held > 0 || now < state.until;
       if (down && !state.held) invalidate();
       const focused = buttons[i].matches(":focus-visible,[data-target]");
@@ -93,7 +114,34 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     draw();
     if (moving) project();
   }
+  const inFlight = () => motion.some((state) => state.landing < 1);
+  function land(times: Map<HTMLElement, number>) {
+    let changed = false;
+    buttons.forEach((button, i) => {
+      const t = times.get(button) ?? 1;
+      const state = motion[i];
+      if (t === state.landing) return;
+      state.landing = t;
+      const { group, mechanism, cap, face } = view.caps[i];
+      cap.material.emissive.setHex(0);
+      cap.material.color.copy(face);
+      group.visible = t >= 0;
+      mechanism.visible = !group.visible;
+      if (group.visible) group.position.z = rest - 2.8 * Math.sin(Math.PI * t) ** 2;
+      state.velocity = 0;
+      changed = true;
+    });
+    if (!changed) return;
+    if (inFlight() && (tiltX || tiltY || hover !== -1)) {
+      hover = -1;
+      tiltX = tiltY = 0;
+      invalidate();
+    }
+    // Paint the handoff synchronously, even when a fast scroll outruns IntersectionObserver.
+    view.draw();
+  }
   function sync() {
+    const { caps } = view;
     const next = read();
     const legends = caps.map(({ logo, key, face }) => ({ logo, key, face }));
     next.forEach((button, i) => {
@@ -140,7 +188,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
   grid.addEventListener(
     "pointermove",
     (e) => {
-      if (e.pointerType === "touch" || e.buttons) return;
+      if (e.pointerType === "touch" || e.buttons || inFlight()) return;
       const box = canvas.getBoundingClientRect();
       tiltX = ((e.clientY - box.top) / box.height - 0.5) * 0.07;
       tiltY = ((e.clientX - box.left) / box.width - 0.5) * 0.09;
@@ -163,7 +211,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
   grid.addEventListener(
     "pointerdown",
     (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0 || inFlight()) return;
       touch = e.pointerType === "touch";
       const i = buttons.indexOf(e.target as HTMLButtonElement);
       if (!touch && i >= 0) mouseRelease = press(i);
@@ -187,7 +235,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
   grid.addEventListener(
     "click",
     (e) => {
-      if (touch || !e.detail) tap(buttons.indexOf(e.target as HTMLButtonElement));
+      if ((touch || !e.detail) && !inFlight()) tap(buttons.indexOf(e.target as HTMLButtonElement));
     },
     { signal },
   );
@@ -211,15 +259,38 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     invalidate();
   });
   visibility.observe(canvas);
-  const sizing = new ResizeObserver(() => {
-    resize();
+  function disposeScene() {
+    view.board.traverse((o) => {
+      if (o instanceof Mesh) {
+        o.geometry.dispose();
+        o.material.dispose();
+      }
+    });
+    view.keyLight.shadow.dispose();
+    view.environment.dispose();
+    view.map.dispose();
+    view.flecks.dispose();
+    view.renderer.dispose();
+  }
+  const sizing = new ResizeObserver(async () => {
+    if (compact !== narrow.matches) {
+      compact = narrow.matches;
+      disposeScene();
+      view = await build(canvas, buttons, compact);
+      motion.forEach((state) => {
+        state.landing = 1;
+      });
+    } else view.resize();
     project();
+    onResize?.();
   });
   sizing.observe(canvas);
   sizing.observe(grid);
-  project();
+  sync();
   return {
     sync,
+    land,
+    poses,
     dispose() {
       events.abort();
       cancelAnimationFrame(frame);
@@ -227,17 +298,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
       sizing.disconnect();
       targets.disconnect();
       delete grid.dataset.board;
-      board.traverse((o) => {
-        if (o instanceof Mesh) {
-          o.geometry.dispose();
-          o.material.dispose();
-        }
-      });
-      keyLight.shadow.dispose();
-      environment.dispose();
-      map.dispose();
-      flecks.dispose();
-      renderer.dispose();
+      disposeScene();
     },
   };
 }

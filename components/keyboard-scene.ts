@@ -3,18 +3,19 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { extrude } from "./key-logo";
 
-export function layout(count: number) {
-  const rows = Math.min(4, count);
+export function layout(count: number, compact = false) {
+  const rows = Math.min(compact ? 5 : 4, count);
   const bottom = Math.min(3, Math.ceil(count / rows));
   let remaining = count - bottom;
-  const length = Math.max(7.5, Math.ceil(remaining / Math.max(1, rows - 1)) + 0.5);
+  const length = Math.max(compact ? 5.5 : 7.5, Math.ceil(remaining / Math.max(1, rows - 1)) + 0.5);
   return Array.from({ length: rows }, (_, row) => {
-    const n = row === rows - 1 ? bottom : Math.ceil(remaining / (rows - 1 - row));
+    const slots = rows - 1 - row;
+    const n = !slots ? bottom : compact && row === 2 ? Math.floor(remaining / slots) : Math.ceil(remaining / slots);
     remaining -= n;
-    const first = Math.min(length - n + 1, [1, 1.25, 1.75, 1.75][row]);
+    const first = Math.min(length - n + 1, (compact ? [1, 1.25, 1.5, 1.125, 1.25] : [1, 1.25, 1.75, 1.75])[row]);
     let x = -length / 2;
     return Array.from({ length: n }, (_, column) => {
-      const space = row === 3 && column === 1;
+      const space = row === rows - 1 && n === 3 && column === 1;
       const units =
         n === 1 ? length : column === 0 ? first : space ? length - first * 2 : column === n - 1 ? length / 2 - x : 1;
       const key = { row, column, space, x: (x + units / 2) * 19, y: ((rows - 1) / 2 - row) * 19, width: units * 19 };
@@ -29,7 +30,7 @@ const inks = ["#54277c", "#764308", "#145132", "#841c43", "#114961"];
 
 export function surface({ row, space, width }: Key, x: number, y: number) {
   const curve = space ? -0.016 * y * y : 0.012 * Math.min(6.5, (Math.abs(x) * 13) / (width - 6)) ** 2;
-  return [11.5, 10, 9.4, 10][row] + [0.115, 0.04, -0.04, -0.1][row] * y + curve;
+  return [11.5, 10, 9.4, 10, 10][row] + [0.115, 0.04, -0.04, -0.1, -0.1][row] * y + curve;
 }
 
 function shell(key: Key) {
@@ -103,7 +104,11 @@ function grain(contrast: number) {
   return map;
 }
 
-export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
+// Give scrolling and painting a turn between the expensive parts of initial WebGL setup.
+const yieldFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+export async function build(canvas: HTMLCanvasElement, buttons: HTMLElement[], compact: boolean, initial = false) {
+  if (initial) await yieldFrame();
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new T.Scene(),
     board = new T.Group();
@@ -122,16 +127,19 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     light.lookAt(0, 0, 0);
     studio.add(light);
   }
+  if (initial) await yieldFrame();
   const generator = new T.PMREMGenerator(renderer);
   const environment = generator.fromScene(studio, 0.08);
   scene.environment = environment.texture;
   generator.dispose();
   panel.dispose();
   softbox.dispose();
-  const camera = new T.PerspectiveCamera(20, 5 / 3, 1, 600);
-  camera.position.z = 302;
+  if (initial) await yieldFrame();
+  const camera = new T.PerspectiveCamera(20, compact ? 1.1 : 5 / 3, 1, 600);
+  camera.position.z = compact ? 334 : 302;
   board.rotation.order = "ZXY";
-  board.rotation.set(-0.61, 0, -0.085);
+  const pitch = compact ? -0.4 : -0.61;
+  board.rotation.set(pitch, 0, compact ? -0.055 : -0.085);
   const map = grain(140),
     flecks = grain(36);
   function plastic(g: T.BufferGeometry, color: string, metal = false) {
@@ -155,7 +163,8 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     });
     return new T.Mesh(g, m);
   }
-  const keys = layout(buttons.length);
+  const keys = layout(buttons.length, compact);
+  const height = keys[0].y * 2 + 19;
   const width = keys[0].x * -2 + keys[0].width;
   function slab(w: number, h: number, d: number, z: number, r: number, c: string) {
     const geometry = new RoundedBoxGeometry(w, h, d, 7, r);
@@ -180,18 +189,38 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     board.add(mesh);
     return mesh;
   }
-  slab(width + 6, 82, 4, -6.4, 1.9, "#ff7298");
-  slab(width + 8, 84, 7, -1.45, 3.2, "#ffb526");
-  slab(width + 0.5, 76.5, 1, 1.62, 0.45, "#201822");
+  slab(width + 6, height + 6, 4, -6.4, 1.9, "#ff7298");
+  if (initial) await yieldFrame();
+  slab(width + 8, height + 8, 7, -1.45, 3.2, "#ffb526");
+  slab(width + 0.5, height + 0.5, 1, 1.62, 0.45, "#201822");
   const housing = new T.BoxGeometry(13.6, 13.6, 3.5);
   const switchMaterial = new T.MeshStandardMaterial({ color: "#493a44" });
+  const switchTop = new RoundedBoxGeometry(13.6, 13.6, 3.4, 2, 0.8);
+  const post = new T.BoxGeometry(4.2, 1.5, 3.5);
+  const housingMaterial = new T.MeshStandardMaterial({ color: "#bcb6ac" });
+  const postMaterial = new T.MeshStandardMaterial({ color: "#df8357" });
   const loader = new SVGLoader();
   const logoMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.57, envMapIntensity: 0.32 });
-  const caps = keys.map((key, i) => {
+  const caps = [];
+  let start = performance.now();
+  for (const [i, key] of keys.entries()) {
+    if (initial && (i === 0 || performance.now() - start > 10)) {
+      await yieldFrame();
+      start = performance.now();
+    }
     const group = new T.Group();
     const stem = new T.Mesh(housing, switchMaterial);
     stem.position.set(key.x, key.y, 3);
     board.add(stem);
+    const mechanism = new T.Group();
+    mechanism.position.set(key.x, key.y, 5);
+    const cross = new T.Mesh(post, postMaterial);
+    cross.position.z = 2.9;
+    const bar = cross.clone();
+    bar.rotation.z = Math.PI / 2;
+    mechanism.add(new T.Mesh(switchTop, housingMaterial), cross, bar);
+    mechanism.visible = false;
+    board.add(mechanism);
     group.position.set(key.x, key.y, 3.2);
     board.add(group);
     const tile = buttons[i].querySelector<HTMLElement>(".skill-tile")!;
@@ -227,8 +256,9 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     for (let j = 0; j < p.count; j++) p.setZ(j, p.getZ(j) + surface(key, p.getX(j), p.getY(j)));
     const logo = new T.Mesh(geo, logoMaterial);
     group.add(cap, logo);
-    return { group, cap, logo, key, face };
-  });
+    caps.push({ group, mechanism, cap, logo, key, face });
+  }
+  if (initial) await yieldFrame();
   const keyLight = new T.DirectionalLight(0xfff6ea, 1.66);
   keyLight.position.set(-70, 75, 140);
   const rim = new T.DirectionalLight(0xddeaff, 1.21);
@@ -253,5 +283,5 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     draw();
   }
   resize();
-  return { board, camera, renderer, caps, draw, resize, map, flecks, keyLight, environment };
+  return { pitch, board, camera, renderer, caps, draw, resize, map, flecks, keyLight, environment };
 }

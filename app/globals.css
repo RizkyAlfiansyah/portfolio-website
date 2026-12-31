@@ -813,7 +813,7 @@ a:is(:hover, :focus-visible) .project-name {
     animation-direction: reverse;
   }
 
-  .skill-grid:not([data-landed]) .skill-cell:focus-visible:not([data-dragging]) .skill-tile {
+  .skill-grid:not([data-board],[data-landed]) .skill-cell:focus-visible:not([data-dragging]) .skill-tile {
     translate: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -1107,18 +1107,52 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
   width: 100%;
   max-width: 28rem;
   justify-self: center;
+  --board-aspect: 1.1;
+  --board-space: 1.03;
+  --mute-space: 34px;
+}
+
+.keyboard:has(.skill-grid:not([data-fallback])) {
+  padding-bottom: var(--mute-space);
+}
+
+.skill-grid:not([data-fallback]) {
+  position: relative;
+  aspect-ratio: var(--board-space);
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.skill-grid:not([data-board], [data-fallback]) > * {
+  height: 100%;
+  min-height: 0;
+  justify-self: center;
+}
+
+.skill-grid[data-board] {
+  display: block;
+}
+
+.skill-grid[data-board] > span,
+.skill-grid[data-board]::before,
+.skill-grid[data-board]::after {
+  display: none;
 }
 
 @media (min-width: 768px) {
-  .keyboard { max-width: none; }
+  .keyboard {
+    --board-aspect: 5 / 3;
+    --board-space: 1.65;
+    --mute-space: 28px;
+    max-width: none;
+  }
 }
 
 .keyboard canvas {
   position: absolute;
   width: 112%;
   height: auto;
-  aspect-ratio: 5 / 3;
-  top: 50%;
+  aspect-ratio: var(--board-aspect);
+  top: calc((100% - var(--mute-space)) / 2);
   left: -6%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -1128,22 +1162,33 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
 .keyboard .keyboard-mute {
   position: absolute;
   bottom: 0;
-  right: 0;
+  left: 0;
   cursor: pointer;
   font-size: 1.35rem;
 }
 
-.keyboard:not(:has([data-board])) .keyboard-mute,
-.skill-grid[data-board] > span,
-.skill-grid[data-board]::before,
-.skill-grid[data-board]::after { visibility: hidden; }
+@media (min-width: 1400px) {
+  .keyboard .keyboard-mute {
+    left: auto;
+    right: 0;
+    bottom: -22px;
+  }
+}
+
+.keyboard:not(:has([data-board])) :is(canvas, .keyboard-mute) { visibility: hidden; }
 
 .skill-grid[data-board] .skill-cell {
-  left: var(--x);
-  top: var(--y);
+  position: absolute;
+  width: var(--key-size);
+  left: calc(var(--x) - var(--key-size) / 2);
+  top: calc(var(--y) - var(--key-size) / 2);
   pointer-events: none;
   outline: none;
   background: transparent;
+}
+
+.skill-grid[data-board] .skill-cell .skill-tile {
+  inset: 2.5px;
 }
 
 .skill-grid[data-board] .skill-cell::after {
@@ -1153,6 +1198,10 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
   cursor: pointer;
   clip-path: var(--hit);
   pointer-events: auto;
+}
+
+.skill-grid[data-board]:not([data-landed]) .skill-cell::after {
+  pointer-events: none;
 }
 
 .skill-grid[data-board] .skill-cell:is(:focus-visible, [data-target])::after {

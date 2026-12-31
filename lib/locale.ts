@@ -27,11 +27,11 @@ export const ui = {
     responsive: "Responsive Web Design", validation: "UI/UX Design Validation",
     play: "Play hero and skills animations", pause: "Pause hero and skills animations",
     mute: "Mute keyboard", unmute: "Unmute keyboard",
-    instructions: "Drag to move, or hold on touch. Press Space or Enter to pick up and drop. Use arrow keys to choose a cell. Escape cancels.",
+    instructions: "Drag a key to swap skills. On touchscreens, press and hold first. Press Space or Enter to pick up and drop a key. Use the arrow keys to choose a destination. Escape cancels.",
     position: (row: number, column: number) => `Row ${row}, column ${column}.`,
-    swapped: "Swapped with", original: "Original cell", swap: "Swap with", blank: "Empty cell",
-    pick: (name: string) => `Picked up ${name}. Use arrows to choose a cell.`,
-    returned: (name: string) => `${name} returned to its cell.`,
+    swapped: "Swapped with", original: "Starting position", swap: "Swap with", blank: "Available position",
+    pick: (name: string) => `Picked up the ${name} key. Use the arrow keys to choose a destination.`,
+    returned: (name: string) => `${name} returned to its starting position.`,
     dropped: (name: string) => `Dropped ${name}.`
   },
   id: {
@@ -60,11 +60,11 @@ export const ui = {
     responsive: "Desain web responsif", validation: "Validasi desain UI/UX",
     play: "Putar animasi pembuka dan keahlian", pause: "Jeda animasi pembuka dan keahlian",
     mute: "Matikan suara keyboard", unmute: "Aktifkan suara keyboard",
-    instructions: "Seret untuk memindahkan, atau tekan lama di layar sentuh. Tekan Spasi atau Enter untuk mengambil dan meletakkan. Pilih petak dengan tombol panah. Tekan Esc untuk membatalkan.",
+    instructions: "Seret tombol untuk menukar posisi. Di layar sentuh, tekan dan tahan dulu. Tekan Spasi atau Enter untuk memilih dan meletakkan tombol. Gunakan tombol panah untuk memilih tujuan. Tekan Esc untuk membatalkan.",
     position: (row: number, column: number) => `Baris ${row}, kolom ${column}.`,
-    swapped: "Bertukar dengan", original: "Petak awal", swap: "Tukar dengan", blank: "Petak kosong",
-    pick: (name: string) => `${name} dipilih. Gunakan tombol panah untuk memilih petak.`,
-    returned: (name: string) => `${name} kembali ke petak awal.`,
+    swapped: "Bertukar dengan", original: "Posisi awal", swap: "Tukar dengan", blank: "Posisi tersedia",
+    pick: (name: string) => `Tombol ${name} dipilih. Gunakan tombol panah untuk memilih tujuan.`,
+    returned: (name: string) => `${name} kembali ke posisi awal.`,
     dropped: (name: string) => `${name} diletakkan.`
   }
 };

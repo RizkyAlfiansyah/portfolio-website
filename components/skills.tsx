@@ -173,6 +173,8 @@ function useSkillLanding() {
     const protectedElements = [...Array.from(copyColumn.children), copyColumn.querySelector(".surname")!];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".skill-tile"));
+    const rotations = tiles.map(tile => parseFloat(getComputedStyle(tile).rotate) || 0);
+    const arrivals = new Map<HTMLElement, number>();
     const hide = () => { label.hidden = true; };
     const hover = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -199,7 +201,7 @@ function useSkillLanding() {
     let landed = false;
     let targets: DOMRect[] = [];
     let boxes: DOMRect[] = [];
-    let keyboard: ReturnType<typeof import("./keyboard").mountKeyboard> | undefined;
+    let keyboard: Awaited<ReturnType<typeof import("./keyboard").mountKeyboard>> | undefined;
     let dragging = false;
     let settles: Animation[] = [];
 
@@ -291,6 +293,10 @@ function useSkillLanding() {
       boxes = children.map(child => child.getBoundingClientRect());
       targets = tiles.map(tile => boxes[children.indexOf(tile.parentElement!)]);
       if (reduced.matches) {
+        landed = true;
+        root.setAttribute("data-landed", "");
+        arrivals.clear();
+        keyboard?.land(arrivals);
         settles.forEach(animation => animation.cancel());
         syncCycle();
         render = () => {};
@@ -331,11 +337,15 @@ function useSkillLanding() {
           const delay = wave * (mobile ? .075 : .095) + (i % batch) * .009;
           const elapsed = via === undefined ? progress - delay : early - delay * .55;
           const reveal = wave === 0 ? 1 : clamp(elapsed / .055);
-          const t = clamp((elapsed - (wave ? .045 : 0)) / (mobile ? .54 : .62));
+          const flight = landed ? 1 : clamp((elapsed - (wave ? .045 : 0)) / (mobile ? .54 : .62));
+          const button = tile.parentElement!;
+          const pose = keyboard?.poses.get(button);
+          const t = pose ? clamp(flight / .85) : flight;
+          if (pose) arrivals.set(button, flight < .85 ? -1 : clamp((flight - .85) / .15));
           const floating = wave === 0 && t === 0;
           tile.toggleAttribute("data-floating", floating);
           tile.style.willChange = (floating || reveal > 0) && t < 1 ? "transform" : "";
-          tile.style.opacity = String(keyboard ? reveal * clamp((1 - t) * 5) : reveal);
+          tile.style.opacity = String(pose && t === 1 ? 0 : reveal);
           // Route the upper sticker around the copy before descending.
           const down = via === undefined ? t : clamp((t - .18) / .82);
           const across = clamp((down - .52) / .48);
@@ -343,18 +353,22 @@ function useSkillLanding() {
           const dx = fromX - target.left - target.width / 2;
           const dy = y - target.top - target.height / 2;
           const scale = size * (.55 + .45 * reveal) / (target.width - 5);
-          const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
+          const settle = !pose && t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
           tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${dy * (1 - down * down) * (1 - down)}px`;
-          tile.style.transform = `rotate(${tilt * (1 - t) ** 2}deg) scale(${scale + (1 - scale) * t + settle})`;
+          const angle = tilt * (1 - t) ** 2 + (pose ? (pose.angle - rotations[index]) * t : 0);
+          const sx = scale + ((pose?.scaleX ?? 1) - scale) * t + settle;
+          const sy = scale + ((pose?.scaleY ?? 1) - scale) * t + settle;
+          tile.style.transform = `rotate(${angle}deg) scale(${sx}, ${sy})`;
         });
+        keyboard?.land(arrivals);
       };
       render();
       syncCycle();
       root.setAttribute("data-ready", "");
     }
 
-    const removeDrag = enableSkillDrag(t, root, status.current!, (keyboard = false) => {
-      if (keyboard && !reduced.matches && !landed) {
+    const removeDrag = enableSkillDrag(t, root, status.current!, (fromKeyboard = false) => {
+      if (fromKeyboard && !reduced.matches && !landed) {
         root.closest("section")!.scrollIntoView({ block: "start", behavior: "instant" });
         render(true);
       }
@@ -372,23 +386,36 @@ function useSkillLanding() {
     });
     visibility.observe(hero);
     let disposed = false;
-    const preload = new IntersectionObserver(async ([entry]) => {
-      if (!entry.isIntersecting || dragging) return;
-      preload.disconnect();
+    let loading = false;
+    let idle = 0;
+    const load = async () => {
+      if (disposed || loading) return;
+      loading = true;
       const canvas = root.parentElement!.querySelector("canvas")!;
-      if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) return;
       try {
+        if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) {
+          root.setAttribute("data-fallback", "");
+          return;
+        }
         const { mountKeyboard } = await import("./keyboard");
         if (disposed) return;
-        keyboard = mountKeyboard(root, canvas, () => fetch("/sounds/switch.wav").then(r => r.arrayBuffer()));
-        scroll.resize();
+        keyboard = await mountKeyboard(root, canvas, () => fetch("/sounds/switch.wav").then(r => r.arrayBuffer()), measure);
+        if (disposed) keyboard.dispose();
+        else measure();
       } catch {
         // Retain the working grid if the chunk or graphics driver fails.
         delete root.dataset.board;
+        root.setAttribute("data-fallback", "");
         canvas.hidden = true;
       }
-    }, { rootMargin: "360px" });
-    preload.observe(root);
+    };
+    const whenIdle = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(load) : window.setTimeout(load, 150);
+    };
+    if (scrollY > 0 || location.hash === "#skills") void load();
+    else if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    window.addEventListener("scroll", load, { once: true, passive: true });
     const pause = new MutationObserver(syncCycle);
     pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
     document.addEventListener("visibilitychange", syncCycle);
@@ -407,7 +434,10 @@ function useSkillLanding() {
       settles.forEach(animation => animation.cancel());
       visibility.disconnect();
       disposed = true;
-      preload.disconnect();
+      window.removeEventListener("load", whenIdle);
+      window.removeEventListener("scroll", load);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
       keyboard?.dispose();
       pause.disconnect();
       document.removeEventListener("visibilitychange", syncCycle);
@@ -436,7 +466,7 @@ export function Skills() {
       <span ref={status} className="sr-only" role="status" aria-live="polite" aria-atomic="true" />
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
+        <div className="grid items-center gap-4 md:gap-8 md:grid-cols-[1fr_2fr]">
           <SkillsIntro />
           <div className="keyboard">
             <canvas aria-hidden="true" />
