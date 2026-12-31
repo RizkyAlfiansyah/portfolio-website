@@ -172,7 +172,7 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
   slab(width + 6, 82, 4, -6.4, 1.9, "#ff7298");
   slab(width + 8, 84, 7, -1.45, 3.2, "#ffb526");
   slab(width + 0.5, 76.5, 1, 1.62, 0.45, "#201822");
-  const housing = new T.BoxGeometry(16.8, 16.8, 3.5);
+  const housing = new T.BoxGeometry(13.6, 13.6, 3.5);
   const switchMaterial = new T.MeshStandardMaterial({ color: "#493a44" });
   const loader = new SVGLoader();
   const logoMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.57, envMapIntensity: 0.32 });
