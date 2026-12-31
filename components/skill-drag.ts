@@ -33,9 +33,9 @@ export function enableSkillDrag(
 
   function describe(d: Drag, dropped = false) {
     const target = grid.children[d.to];
-    const row = Math.round((d.boxes[d.to].top - d.boxes[0].top) /
+    const row = grid.hasAttribute("data-board") ? Number(target.getAttribute("data-row")) + 1 : Math.round((d.boxes[d.to].top - d.boxes[0].top) /
       (d.boxes[d.columns].top - d.boxes[0].top)) + 1;
-    const column = Math.round((d.boxes[d.to].left - d.bounds.left) /
+    const column = grid.hasAttribute("data-board") ? Number(target.getAttribute("data-column")) + 1 : Math.round((d.boxes[d.to].left - d.bounds.left) /
       (d.boxes[1].left - d.boxes[0].left)) + 1;
     const name = target.querySelector<HTMLElement>(".skill-tile")?.dataset.name;
     const position = t.position(row, column);
@@ -108,6 +108,10 @@ export function enableSkillDrag(
     d.button.style.setProperty("--drag-y", `${d.dy}px`);
     const { left, right, top, bottom } = d.bounds;
     if (x < left || x > right || y < top || y > bottom) return target(d, -1);
+    if (grid.hasAttribute("data-board")) {
+      const button = document.elementFromPoint(x, y)?.closest("button");
+      return target(d, button ? Array.from(grid.children).indexOf(button) : -1);
+    }
     let nearest = 0, distance = Infinity;
     d.boxes.forEach((box, i) => {
       const delta = Math.hypot(box.left + box.width / 2 - x, box.top + box.height / 2 - y);
@@ -165,6 +169,23 @@ export function enableSkillDrag(
       event.preventDefault();
       const { columns, boxes, to } = drag;
       const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+      if (grid.hasAttribute("data-board")) {
+        const current = grid.children[to] as HTMLElement;
+        const horizontal = Math.abs(step[event.key]) === 1;
+        const row = Number(current.dataset.row) + (horizontal ? 0 : Math.sign(step[event.key]));
+        let distance = Infinity;
+        Array.from(grid.children).forEach((child, i) => {
+          if (child.getAttribute("data-row") !== String(row)) return;
+          if (horizontal && Number(child.getAttribute("data-column")) !== Number(current.dataset.column) + step[event.key]) return;
+          const dx = Math.abs(boxes[i].left - boxes[to].left);
+          if (dx < distance) {
+            distance = dx;
+            target(drag!, i);
+          }
+        });
+        status.textContent = describe(drag);
+        return;
+      }
       const next = to + step[event.key];
       if (!boxes[next] || (Math.abs(step[event.key]) === 1 && boxes[next].top !== boxes[to].top)) return;
       target(drag, next);
