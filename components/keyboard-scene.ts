@@ -128,8 +128,8 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
   generator.dispose();
   panel.dispose();
   softbox.dispose();
-  const camera = new T.OrthographicCamera(-85, 85, 51, -51, 1, 600);
-  camera.position.z = 300;
+  const camera = new T.PerspectiveCamera(20, 5 / 3, 1, 600);
+  camera.position.z = 302;
   board.rotation.order = "ZXY";
   board.rotation.set(-0.61, 0, -0.085);
   const map = grain(140),
@@ -148,9 +148,9 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
       bumpMap: map,
       bumpScale: metal ? 0.012 : 0.19,
       roughnessMap: metal ? null : map,
-      roughness: metal ? 0.44 : 0.69,
+      roughness: metal ? 0.56 : 0.69,
       metalness: metal ? 0.52 : 0,
-      envMapIntensity: metal ? 0.84 : 0.36,
+      envMapIntensity: metal ? 0.67 : 0.36,
       vertexColors: !metal,
     });
     return new T.Mesh(g, m);
@@ -158,12 +158,23 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
   const keys = layout(buttons.length);
   const width = keys[0].x * -2 + keys[0].width;
   function slab(w: number, h: number, d: number, z: number, r: number, c: string) {
-    const geometry = new RoundedBoxGeometry(w, h, d, 4, r);
+    const geometry = new RoundedBoxGeometry(w, h, d, 7, r);
     const pos = geometry.getAttribute("position");
-    if (d === 4)
-      for (let i = 0; i < pos.count; i++)
-        pos.setZ(i, pos.getZ(i) - ((pos.getY(i) + h / 2) / h) * (2 - pos.getZ(i)) * 0.8);
-    geometry.computeVertexNormals();
+    if (d === 4) {
+      // Transform the smooth normals with the wedge. Recomputing on unshared vertices would facet the bevel.
+      const normals = geometry.getAttribute("normal");
+      const n = new T.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        const slope = ((pos.getZ(i) - 2) * 0.8) / h;
+        const scale = ((pos.getY(i) + h / 2) * 0.8) / h;
+        pos.setZ(i, pos.getZ(i) + (pos.getZ(i) - 2) * scale);
+        n.fromBufferAttribute(normals, i);
+        n.z /= 1 + scale;
+        n.y -= slope * n.z;
+        n.normalize();
+        normals.setXYZ(i, n.x, n.y, n.z);
+      }
+    }
     const mesh = plastic(geometry, c, true);
     mesh.position.z = z;
     board.add(mesh);
@@ -218,11 +229,11 @@ export function build(canvas: HTMLCanvasElement, buttons: HTMLElement[]) {
     group.add(cap, logo);
     return { group, cap, logo, key, face };
   });
-  const keyLight = new T.DirectionalLight(0xfff6ea, 1.97);
+  const keyLight = new T.DirectionalLight(0xfff6ea, 1.66);
   keyLight.position.set(-70, 75, 140);
-  const rim = new T.DirectionalLight(0xddeaff, 1.42);
+  const rim = new T.DirectionalLight(0xddeaff, 1.21);
   rim.position.set(60, 120, 38);
-  scene.add(new T.HemisphereLight(0xffffff, 0xffedff, 0.94), keyLight, rim);
+  scene.add(new T.HemisphereLight(0xffffff, 0xffedff, 0.87), keyLight, rim);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   keyLight.castShadow = true;

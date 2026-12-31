@@ -12,12 +12,11 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
   const { signal } = events;
   let visible = false,
     frame = 0,
-    down = -1,
     hover = -1,
     tiltX = 0,
     tiltY = 0;
   const rest = 3.2;
-  const velocity = caps.map(() => 0);
+  const motion = caps.map(() => ({ velocity: 0, held: 0, until: 0 }));
   grid.dataset.board = "";
 
   // Project each footprint onto a transparent button. The original grid still reserves space for the hero.
@@ -58,7 +57,7 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     });
   }
   function invalidate() {
-    if (visible && !frame) frame = requestAnimationFrame(render);
+    if (!signal.aborted && visible && !frame) frame = requestAnimationFrame(render);
   }
   function render() {
     frame = 0;
@@ -71,21 +70,25 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     board.rotation.x = step(board.rotation.x, x);
     board.rotation.y = step(board.rotation.y, y);
     if (moving) invalidate();
+    const now = performance.now();
     caps.forEach(({ group, cap }, i) => {
+      const state = motion[i];
+      const down = state.held > 0 || now < state.until;
+      if (down && !state.held) invalidate();
       const focused = buttons[i].matches(":focus-visible,[data-target]");
       const active = focused || hover === i;
-      const z = rest + (down === i ? -4 : active && !reduced.matches ? 0.85 : 0);
+      const z = rest + (down ? -4 : active && !reduced.matches ? 0.85 : 0);
       const delta = z - group.position.z;
-      if (reduced.matches || Math.abs(delta) + Math.abs(velocity[i]) < 0.006) {
+      if (reduced.matches || Math.abs(delta) + Math.abs(state.velocity) < 0.006) {
         group.position.z = z;
-        velocity[i] = 0;
+        state.velocity = 0;
       } else {
-        velocity[i] = velocity[i] * 0.4 + delta * 0.31;
-        group.position.z += velocity[i];
+        state.velocity = state.velocity * 0.4 + delta * 0.31;
+        group.position.z += state.velocity;
         invalidate();
       }
-      cap.material.color.copy(caps[i].face).multiplyScalar(down === i ? 0.66 : 1);
-      cap.material.emissive.setHex(down === i ? 0 : focused ? 0x615343 : active ? 0x373029 : 0);
+      cap.material.color.copy(caps[i].face).multiplyScalar(down ? 0.66 : 1);
+      cap.material.emissive.setHex(down ? 0 : focused ? 0x615343 : active ? 0x373029 : 0);
     });
     draw();
     if (moving) project();
@@ -113,20 +116,26 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     project();
     invalidate();
   }
-  let timer = 0;
-  function tap(i: number) {
-    if (i < 0) return;
+  // A quick click can begin and end between two frames. Keep the travel visible without delaying its sound.
+  function press(i: number) {
+    const state = motion[i];
+    state.held++;
+    state.until = performance.now() + 55;
     sound.muted = grid.dataset.muted === "true";
     const audible = !sound.muted;
     sound.press(i);
-    down = i;
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      down = -1;
-      if (audible) sound.release(i);
-      invalidate();
-    }, 90);
     invalidate();
+    return (cancel = false) => {
+      state.held--;
+      if (cancel) state.until = 0;
+      else if (audible && !signal.aborted) sound.release(i);
+      invalidate();
+    };
+  }
+  function tap(i: number) {
+    if (i < 0) return;
+    const release = press(i);
+    window.setTimeout(release, 90);
   }
   grid.addEventListener(
     "pointermove",
@@ -149,27 +158,39 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     },
     { signal },
   );
+  let mouseRelease: ReturnType<typeof press> | undefined;
+  let touch = false;
   grid.addEventListener(
     "pointerdown",
     (e) => {
-      if (e.pointerType !== "touch" && e.button === 0) {
-        clearTimeout(timer);
-        down = buttons.indexOf(e.target as HTMLButtonElement);
-        invalidate();
-      }
+      if (!e.isPrimary || e.button !== 0) return;
+      touch = e.pointerType === "touch";
+      const i = buttons.indexOf(e.target as HTMLButtonElement);
+      if (!touch && i >= 0) mouseRelease = press(i);
     },
     { signal },
   );
-  const release = () => {
-    if (down !== -1) {
-      down = -1;
-      invalidate();
-    }
-  };
-  window.addEventListener("pointerup", release, { signal });
-  window.addEventListener("blur", release, { signal });
-  grid.addEventListener("pointercancel", release, { signal });
-  grid.addEventListener("click", (e) => tap(buttons.indexOf(e.target as HTMLButtonElement)), { signal });
+  function finishMouse(cancel = false) {
+    mouseRelease?.(cancel);
+    mouseRelease = undefined;
+  }
+  window.addEventListener(
+    "pointerup",
+    (e) => {
+      if (e.pointerType !== "touch" && e.button === 0) finishMouse();
+    },
+    { signal },
+  );
+  window.addEventListener("blur", () => finishMouse(true), { signal });
+  grid.addEventListener("pointercancel", () => finishMouse(true), { signal });
+  grid.addEventListener("skill-drag-start", () => finishMouse(true), { signal });
+  grid.addEventListener(
+    "click",
+    (e) => {
+      if (touch || !e.detail) tap(buttons.indexOf(e.target as HTMLButtonElement));
+    },
+    { signal },
+  );
   grid.addEventListener(
     "keydown",
     (e) => {
@@ -201,7 +222,6 @@ export function mountKeyboard(grid: HTMLElement, canvas: HTMLCanvasElement, load
     sync,
     dispose() {
       events.abort();
-      clearTimeout(timer);
       cancelAnimationFrame(frame);
       visibility.disconnect();
       sizing.disconnect();

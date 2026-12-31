@@ -53,6 +53,7 @@ export function enableSkillDrag(
   function pick() {
     if (!drag) return;
     drag.active = true;
+    if (drag.pointer) grid.dispatchEvent(new Event("skill-drag-start"));
     drag.button.dataset.dragging = "";
     if (drag.pointer) drag.button.setPointerCapture(drag.pointer.pointerId);
     target(drag, drag.from);
