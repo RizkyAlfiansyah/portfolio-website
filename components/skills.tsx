@@ -4,7 +4,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNod
 import { LocaleContext, useMessages } from "./locale";
 import { trackUmamiOnce } from "@/lib/umami";
 import { flushSync } from "react-dom";
-import { TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
+import { TbVolume, TbVolumeOff, TbApi, TbBraces, TbDeviceMobile, TbLayersIntersect, TbMessage, TbPencilCheck, TbPrompt, TbAutomation } from "react-icons/tb";
 import { onScrollFrame } from "@/components/scroll-frame";
 import { enableSkillDrag } from "@/components/skill-drag";
 import { SkillIcon } from "@/components/skill-icon";
@@ -173,6 +173,8 @@ function useSkillLanding() {
     const protectedElements = [...Array.from(copyColumn.children), copyColumn.querySelector(".surname")!];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".skill-tile"));
+    const rotations = tiles.map(tile => parseFloat(getComputedStyle(tile).rotate) || 0);
+    const arrivals = new Map<HTMLElement, number>();
     const hide = () => { label.hidden = true; };
     const hover = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -196,18 +198,14 @@ function useSkillLanding() {
     let pops: Animation[] = [];
     let visible = false;
     let timer = 0;
-    let gridVisible = false;
     let landed = false;
-    let interacting = false;
     let targets: DOMRect[] = [];
     let boxes: DOMRect[] = [];
-    let slide: Animation | undefined;
-    const recent: HTMLElement[] = [];
-    const placed = new Set<HTMLElement>();
+    let keyboard: Awaited<ReturnType<typeof import("./keyboard").mountKeyboard>> | undefined;
     let dragging = false;
     let settles: Animation[] = [];
 
-    function move(from: number, to: number, dx = 0, dy = 0, manual = false) {
+    function move(from: number, to: number, dx = 0, dy = 0) {
       if (!root) return;
       const moving = root.children[from].querySelector<HTMLElement>(".skill-tile")!;
       const other = root.children[to].querySelector<HTMLElement>(".skill-tile");
@@ -220,10 +218,11 @@ function useSkillLanding() {
         }));
         targets[tiles.indexOf(moving)] = boxes[to];
         if (other) targets[tiles.indexOf(other)] = boxes[from];
-        if (manual) {
-          placed.add(moving);
-          if (other) placed.add(other);
-        }
+      }
+      if (keyboard) {
+        keyboard.sync();
+        scroll.resize();
+        return;
       }
       if (reduced.matches) return;
       const x = boxes[from].left - boxes[to].left;
@@ -233,44 +232,14 @@ function useSkillLanding() {
         { transform: `translate(${x / 2}px, ${y / 2 - 8}px) rotate(5deg) scale(1.08)`, offset: .48 },
         { transform: "translateY(2px) scale(.97)", offset: .86 },
         { transform: "none" }
-      ], { duration: manual ? 290 : 620, easing: "ease-in-out" });
-      if (!manual) slide = settle(moving, x, y);
-      else {
-        settles = [settle(moving, x + dx, y + dy)];
-        if (other && moving !== other) settles.push(settle(other, -x, -y));
-      }
-    }
-
-    function availableMoves() {
-      if (!root) return [];
-      const children = Array.from(root.children);
-      const blanks = boxes.map((_, i) => i).filter(i => children[i].tagName === "SPAN");
-      return tiles.flatMap((tile, index) => {
-        if (placed.has(tile) || recent.includes(tile)) return [];
-        const from = targets[index];
-        return blanks.flatMap(to => {
-          const x = from.left - boxes[to].left;
-          const y = from.top - boxes[to].top;
-          if (Math.max(Math.abs(x), Math.abs(y)) > from.width * 1.5) return [];
-          return [{ tile, to }];
-        });
-      });
-    }
-
-    function slideIntoBlank(options: ReturnType<typeof availableMoves>) {
-      if (!root) return;
-      const { tile, to } = options[Math.floor(Math.random() * options.length)];
-      const from = Array.from(root.children).indexOf(tile.parentElement!);
-      recent.unshift(tile);
-      recent.length = Math.min(recent.length, 3);
-
-      move(from, to);
+      ], { duration: 290, easing: "ease-in-out" });
+      settles = [settle(moving, x + dx, y + dy)];
+      if (other && moving !== other) settles.push(settle(other, -x, -y));
     }
 
     function mode() {
       if (dragging || document.hidden || reduced.matches || root?.closest('[data-paused="true"]')) return;
       if (visible && scrollY <= 0 && batch) return "hero";
-      if (gridVisible && landed && !interacting && !root?.matches(":focus-within") && tiles.length > 1) return "grid";
     }
 
     let scheduled: ReturnType<typeof mode>;
@@ -280,16 +249,10 @@ function useSkillLanding() {
       scheduled = current;
       clearTimeout(timer);
       if (current !== "hero") pops.forEach(animation => animation.cancel());
-      if (current !== "grid") slide?.cancel();
       if (!current) return;
-      const options = current === "grid" ? availableMoves() : [];
-      if (current === "grid" && !options.length) return;
       timer = window.setTimeout(() => {
         scheduled = undefined;
-        if (mode() === current) {
-          if (current === "hero") nextBatch();
-          else slideIntoBlank(options);
-        }
+        if (mode() === current) nextBatch();
         syncCycle();
       }, 3200);
     }
@@ -330,6 +293,10 @@ function useSkillLanding() {
       boxes = children.map(child => child.getBoundingClientRect());
       targets = tiles.map(tile => boxes[children.indexOf(tile.parentElement!)]);
       if (reduced.matches) {
+        landed = true;
+        root.setAttribute("data-landed", "");
+        arrivals.clear();
+        keyboard?.land(arrivals);
         settles.forEach(animation => animation.cancel());
         syncCycle();
         render = () => {};
@@ -340,11 +307,6 @@ function useSkillLanding() {
         return;
       }
 
-      // A resize changes which cells are neighbors, even if the mode stays put.
-      if (scheduled === "grid") {
-        clearTimeout(timer);
-        scheduled = undefined;
-      }
       const mobile = innerWidth < 768;
       const source = portrait.getBoundingClientRect();
       const bounds = hero.getBoundingClientRect();
@@ -375,11 +337,15 @@ function useSkillLanding() {
           const delay = wave * (mobile ? .075 : .095) + (i % batch) * .009;
           const elapsed = via === undefined ? progress - delay : early - delay * .55;
           const reveal = wave === 0 ? 1 : clamp(elapsed / .055);
-          const t = clamp((elapsed - (wave ? .045 : 0)) / (mobile ? .54 : .62));
+          const flight = landed ? 1 : clamp((elapsed - (wave ? .045 : 0)) / (mobile ? .54 : .62));
+          const button = tile.parentElement!;
+          const pose = keyboard?.poses.get(button);
+          const t = pose ? clamp(flight / .85) : flight;
+          if (pose) arrivals.set(button, flight < .85 ? -1 : clamp((flight - .85) / .15));
           const floating = wave === 0 && t === 0;
           tile.toggleAttribute("data-floating", floating);
           tile.style.willChange = (floating || reveal > 0) && t < 1 ? "transform" : "";
-          tile.style.opacity = String(reveal);
+          tile.style.opacity = String(pose && t === 1 ? 0 : reveal);
           // Route the upper sticker around the copy before descending.
           const down = via === undefined ? t : clamp((t - .18) / .82);
           const across = clamp((down - .52) / .48);
@@ -387,18 +353,22 @@ function useSkillLanding() {
           const dx = fromX - target.left - target.width / 2;
           const dy = y - target.top - target.height / 2;
           const scale = size * (.55 + .45 * reveal) / (target.width - 5);
-          const settle = t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
+          const settle = !pose && t > .8 ? .06 * Math.sin((t - .8) * Math.PI * 5) : 0;
           tile.style.translate = `${dx * (1 - across) ** 2 * (1 + 2 * across)}px ${dy * (1 - down * down) * (1 - down)}px`;
-          tile.style.transform = `rotate(${tilt * (1 - t) ** 2}deg) scale(${scale + (1 - scale) * t + settle})`;
+          const angle = tilt * (1 - t) ** 2 + (pose ? (pose.angle - rotations[index]) * t : 0);
+          const sx = scale + ((pose?.scaleX ?? 1) - scale) * t + settle;
+          const sy = scale + ((pose?.scaleY ?? 1) - scale) * t + settle;
+          tile.style.transform = `rotate(${angle}deg) scale(${sx}, ${sy})`;
         });
+        keyboard?.land(arrivals);
       };
       render();
       syncCycle();
       root.setAttribute("data-ready", "");
     }
 
-    const removeDrag = enableSkillDrag(t, root, status.current!, (keyboard = false) => {
-      if (keyboard && !reduced.matches && !landed) {
+    const removeDrag = enableSkillDrag(t, root, status.current!, (fromKeyboard = false) => {
+      if (fromKeyboard && !reduced.matches && !landed) {
         root.closest("section")!.scrollIntoView({ block: "start", behavior: "instant" });
         render(true);
       }
@@ -407,27 +377,45 @@ function useSkillLanding() {
       dragging = active;
       if (active) settles.forEach(animation => animation.cancel());
       syncCycle();
-    }, ({ from, to, dx, dy }) => move(from, to, dx, dy, true),
+    }, ({ from, to, dx, dy }) => move(from, to, dx, dy),
       () => trackUmamiOnce("skill_drag", { locale }));
 
-    const visibility = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.target === hero) visible = entry.isIntersecting;
-        else gridVisible = entry.isIntersecting;
-      }
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
       syncCycle();
     });
     visibility.observe(hero);
-    visibility.observe(root);
-    const enter = (event: PointerEvent) => {
-      interacting = event.pointerType !== "touch";
-      syncCycle();
+    let disposed = false;
+    let loading = false;
+    let idle = 0;
+    const load = async () => {
+      if (disposed || loading) return;
+      loading = true;
+      const canvas = root.parentElement!.querySelector("canvas")!;
+      try {
+        if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) {
+          root.setAttribute("data-fallback", "");
+          return;
+        }
+        const { mountKeyboard } = await import("./keyboard");
+        if (disposed) return;
+        keyboard = await mountKeyboard(root, canvas, () => fetch("/sounds/switch.wav").then(r => r.arrayBuffer()), measure);
+        if (disposed) keyboard.dispose();
+        else measure();
+      } catch {
+        // Retain the working grid if the chunk or graphics driver fails.
+        delete root.dataset.board;
+        root.setAttribute("data-fallback", "");
+        canvas.hidden = true;
+      }
     };
-    const leave = () => { interacting = false; syncCycle(); };
-    root.addEventListener("pointerenter", enter);
-    root.addEventListener("pointerleave", leave);
-    root.addEventListener("focusin", syncCycle);
-    root.addEventListener("focusout", syncCycle);
+    const whenIdle = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(load) : window.setTimeout(load, 150);
+    };
+    if (scrollY > 0 || location.hash === "#skills") void load();
+    else if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    window.addEventListener("scroll", load, { once: true, passive: true });
     const pause = new MutationObserver(syncCycle);
     pause.observe(root.closest("section")!, { attributes: true, attributeFilter: ["data-paused"] });
     document.addEventListener("visibilitychange", syncCycle);
@@ -445,11 +433,12 @@ function useSkillLanding() {
       removeDrag();
       settles.forEach(animation => animation.cancel());
       visibility.disconnect();
-      root.removeEventListener("pointerenter", enter);
-      root.removeEventListener("pointerleave", leave);
-      root.removeEventListener("focusin", syncCycle);
-      root.removeEventListener("focusout", syncCycle);
-      slide?.cancel();
+      disposed = true;
+      window.removeEventListener("load", whenIdle);
+      window.removeEventListener("scroll", load);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+      keyboard?.dispose();
       pause.disconnect();
       document.removeEventListener("visibilitychange", syncCycle);
       clearTimeout(timer);
@@ -465,6 +454,7 @@ function useSkillLanding() {
 
 export function Skills() {
   const t = useMessages();
+  const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const { grid, tooltip, order, status } = useSkillLanding();
 
@@ -476,21 +466,27 @@ export function Skills() {
       <span ref={status} className="sr-only" role="status" aria-live="polite" aria-atomic="true" />
       <span ref={tooltip} hidden aria-hidden="true" className="pointer-events-none fixed z-30 -translate-x-1/2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-light shadow-md" />
       <div className="shell">
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
+        <div className="grid items-center gap-4 md:gap-8 md:grid-cols-[1fr_2fr]">
           <SkillsIntro />
-          <div className="skill-grid" ref={grid}>
-            {order.map((brand, i) => {
-              if (!brand) return <span key={i} aria-hidden="true" />;
-              const [cell, name, category] = brand;
-              const label = name === "Webflow" ? t.webflow : name === "Kotlin" ? t.kotlin : name;
-              return (
-                <SkillButton key={name} label={`${label} · ${t[category]}`} className="skill-cell">
-                  <span aria-hidden="true" data-tone={cell % 5} data-name={label} className="skill-tile">
-                    <SkillIcon monochrome name={name} className="size-3/5" />
-                  </span>
-                </SkillButton>
-              );
-            })}
+          <div className="keyboard">
+            <canvas aria-hidden="true" />
+            <div className="skill-grid" ref={grid} data-muted={muted}>
+              {order.map((brand, i) => {
+                if (!brand) return <span key={i} aria-hidden="true" />;
+                const [cell, name, category] = brand;
+                const label = name === "Webflow" ? t.webflow : name === "Kotlin" ? t.kotlin : name;
+                return (
+                  <SkillButton key={name} label={`${label} · ${t[category]}`} className="skill-cell">
+                    <span aria-hidden="true" data-tone={cell % 5} data-name={label} className="skill-tile">
+                      <SkillIcon monochrome name={name} className="size-3/5" />
+                    </span>
+                  </SkillButton>
+                );
+              })}
+            </div>
+            <SkillButton className="icon-button keyboard-mute" label={muted ? t.unmute : t.mute} onClick={() => setMuted(!muted)}>
+              {muted ? <TbVolumeOff aria-hidden /> : <TbVolume aria-hidden />}
+            </SkillButton>
           </div>
         </div>
         <div className="card marquee mt-8 motion-reduce:flex-col motion-reduce:items-start md:mt-10">
