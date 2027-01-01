@@ -3,6 +3,7 @@ export type SwitchSound = {
   press(key: number): void;
   release(key: number): void;
   muted: boolean;
+  dispose(): void;
 };
 
 type Slice = [start: number, length: number];
@@ -23,6 +24,7 @@ const RELEASES: Slice[] = [
 ];
 
 export function createSwitchSound(load: () => Promise<ArrayBuffer>): SwitchSound {
+  let disposed = false;
   let buffer: AudioBuffer | null = null;
   let ctx: AudioContext | null = null;
   let input: AudioNode | null = null;
@@ -34,7 +36,10 @@ export function createSwitchSound(load: () => Promise<ArrayBuffer>): SwitchSound
       if (typeof window === "undefined") return;
       const Offline = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
       if (!Offline) return;
-      buffer = await new Offline(1, 1, 32000).decodeAudioData(await load());
+      const bytes = await load();
+      if (disposed) return;
+      const decoded = await new Offline(1, 1, 32000).decodeAudioData(bytes);
+      if (!disposed) buffer = decoded;
     } catch {
       // Bad file or no Web Audio: stay silent.
     }
@@ -42,6 +47,13 @@ export function createSwitchSound(load: () => Promise<ArrayBuffer>): SwitchSound
 
   const sound: SwitchSound = {
     muted: false,
+    dispose() {
+      disposed = true;
+      void ctx?.close().catch(() => {});
+      ctx = null;
+      input = null;
+      buffer = null;
+    },
     press(key) {
       if (!sound.muted) play(PRESSES, 0.75, key, "press");
     },
@@ -65,7 +77,7 @@ export function createSwitchSound(load: () => Promise<ArrayBuffer>): SwitchSound
 
   function play(slices: Slice[], gain: number, key: number, kind: "press" | "release") {
     try {
-      if (typeof window === "undefined" || sound.muted) return;
+      if (disposed || typeof window === "undefined" || sound.muted) return;
       // iOS needs the resume call inside the input event, even while decoding.
       const c = ensureContext();
       if (!c || !input) return;

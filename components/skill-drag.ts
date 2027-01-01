@@ -126,7 +126,7 @@ export function enableSkillDrag(
 
   grid.addEventListener("pointerdown", event => {
     suppressClick = false;
-    if (drag || !ready() || event.button !== 0 || !event.isPrimary) return;
+    if (drag || !ready() || event.ctrlKey || event.button !== 0 || !event.isPrimary) return;
     if (event.target instanceof HTMLButtonElement) start(event.target, event);
   }, { signal });
   window.addEventListener("pointermove", event => {
@@ -157,6 +157,7 @@ export function enableSkillDrag(
   }, { passive: false, signal });
   grid.addEventListener("contextmenu", event => {
     if (drag?.pointer?.pointerType === "touch") event.preventDefault();
+    else if (drag?.pointer) cancel();
   }, { signal });
   grid.addEventListener("keydown", event => {
     if (!(event.target instanceof HTMLButtonElement) || drag?.pointer) return;

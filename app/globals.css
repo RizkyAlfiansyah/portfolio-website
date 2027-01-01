@@ -1204,25 +1204,10 @@ html:has(.mobile-menu[open]), body:has(.mobile-menu[open]) {
   pointer-events: none;
 }
 
-.skill-grid[data-board] .skill-cell:is(:focus-visible, [data-target])::after {
-  background: rgb(23 20 39 / .32);
-}
-
 .skill-grid[data-board] .skill-cell[data-dragging] .skill-tile {
   opacity: .9 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skill-grid[data-board] .skill-tile { opacity: 0; }
-}
-
-.skill-grid[data-board] .skill-cell:is(:focus-visible, [data-target])::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border: 3px solid #17141f;
-  box-shadow: 0 0 0 2px white;
-  border-radius: 12%;
-  rotate: 5deg;
-  z-index: 1;
 }

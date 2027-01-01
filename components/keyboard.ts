@@ -91,12 +91,13 @@ export async function mountKeyboard(
     board.rotation.y = step(board.rotation.y, y);
     if (moving) invalidate();
     const now = performance.now();
-    caps.forEach(({ group, cap }, i) => {
+    caps.forEach(({ group, cap, focus }, i) => {
       const state = motion[i];
       if (state.landing < 1) return;
       const down = state.held > 0 || now < state.until;
       if (down && !state.held) invalidate();
       const focused = buttons[i].matches(":focus-visible,[data-target]");
+      focus.visible = focused;
       const active = focused || hover === i;
       const z = rest + (down ? -4 : active && !reduced.matches ? 0.85 : 0);
       const delta = z - group.position.z;
@@ -211,7 +212,8 @@ export async function mountKeyboard(
   grid.addEventListener(
     "pointerdown",
     (e) => {
-      if (!e.isPrimary || e.button !== 0 || inFlight()) return;
+      finishMouse(true);
+      if (!e.isPrimary || e.ctrlKey || e.button !== 0 || inFlight()) return;
       touch = e.pointerType === "touch";
       const i = buttons.indexOf(e.target as HTMLButtonElement);
       if (!touch && i >= 0) mouseRelease = press(i);
@@ -225,17 +227,18 @@ export async function mountKeyboard(
   window.addEventListener(
     "pointerup",
     (e) => {
-      if (e.pointerType !== "touch" && e.button === 0) finishMouse();
+      if (e.pointerType !== "touch") finishMouse();
     },
     { signal },
   );
+  window.addEventListener("contextmenu", () => finishMouse(true), { signal });
   window.addEventListener("blur", () => finishMouse(true), { signal });
   grid.addEventListener("pointercancel", () => finishMouse(true), { signal });
   grid.addEventListener("skill-drag-start", () => finishMouse(true), { signal });
   grid.addEventListener(
     "click",
     (e) => {
-      if ((touch || !e.detail) && !inFlight()) tap(buttons.indexOf(e.target as HTMLButtonElement));
+      if (!e.ctrlKey && (touch || !e.detail) && !inFlight()) tap(buttons.indexOf(e.target as HTMLButtonElement));
     },
     { signal },
   );
@@ -272,8 +275,8 @@ export async function mountKeyboard(
     view.flecks.dispose();
     view.renderer.dispose();
   }
-  const sizing = new ResizeObserver(async () => {
-    if (compact !== narrow.matches) {
+  async function resize(rebuild = false) {
+    if (rebuild || compact !== narrow.matches) {
       compact = narrow.matches;
       disposeScene();
       view = await build(canvas, buttons, compact);
@@ -283,7 +286,11 @@ export async function mountKeyboard(
     } else view.resize();
     project();
     onResize?.();
-  });
+    invalidate();
+  }
+  // A restored context has lost the soft-box render target as well as the frame.
+  canvas.addEventListener("webglcontextrestored", () => void resize(true), { signal });
+  const sizing = new ResizeObserver(() => void resize());
   sizing.observe(canvas);
   sizing.observe(grid);
   sync();
@@ -293,12 +300,14 @@ export async function mountKeyboard(
     poses,
     dispose() {
       events.abort();
+      sound.dispose();
       cancelAnimationFrame(frame);
       visibility.disconnect();
       sizing.disconnect();
       targets.disconnect();
       delete grid.dataset.board;
       disposeScene();
+      view.renderer.forceContextLoss();
     },
   };
 }

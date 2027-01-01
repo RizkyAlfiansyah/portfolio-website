@@ -68,6 +68,7 @@ function shell(key: Key) {
   ring(2.64, 1.31, -0.31, 0.96);
   ring(2.82, 1.25, -0.1, 1);
   ring(3.1, 1.18, 0, 1);
+  const rimStart = indices.length;
   for (let i = 1; i <= 8; i++) ring(3.1 + i * 0.74, 1.18 * (1 - i / 9), 0, 1);
   const end = positions.length / 3;
   // Bridge opposite edges so long triangles never span the dish.
@@ -84,7 +85,12 @@ function shell(key: Key) {
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   g.setIndex(indices);
   g.computeVertexNormals();
-  return g;
+  // Reuse the first band on the dished top so the focus outline tracks the cap through travel and tilt.
+  const outline = new T.BufferGeometry();
+  outline.setAttribute("position", g.getAttribute("position"));
+  outline.setIndex(g.index);
+  outline.setDrawRange(rimStart, 64 * 6);
+  return { geometry: g, outline };
 }
 
 function grain(contrast: number) {
@@ -201,6 +207,12 @@ export async function build(canvas: HTMLCanvasElement, buttons: HTMLElement[], c
   const postMaterial = new T.MeshStandardMaterial({ color: "#df8357" });
   const loader = new SVGLoader();
   const logoMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.57, envMapIntensity: 0.32 });
+  const focusMaterial = new T.MeshBasicMaterial({
+    color: "#21172f",
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
   const caps = [];
   let start = performance.now();
   for (const [i, key] of keys.entries()) {
@@ -225,7 +237,11 @@ export async function build(canvas: HTMLCanvasElement, buttons: HTMLElement[], c
     board.add(group);
     const tile = buttons[i].querySelector<HTMLElement>(".skill-tile")!;
     const tone = Number(tile.dataset.tone);
-    const cap = plastic(shell(key), faces[tone]);
+    const { geometry, outline } = shell(key);
+    const cap = plastic(geometry, faces[tone]);
+    const focus = new T.Mesh(outline, focusMaterial);
+    focus.visible = false;
+    group.add(focus);
     const svg = tile.querySelector("svg")!;
     const { paths } = loader.parse(new XMLSerializer().serializeToString(svg));
     const { width: w, height: h } = svg.viewBox.baseVal,
@@ -256,7 +272,7 @@ export async function build(canvas: HTMLCanvasElement, buttons: HTMLElement[], c
     for (let j = 0; j < p.count; j++) p.setZ(j, p.getZ(j) + surface(key, p.getX(j), p.getY(j)));
     const logo = new T.Mesh(geo, logoMaterial);
     group.add(cap, logo);
-    caps.push({ group, mechanism, cap, logo, key, face });
+    caps.push({ group, mechanism, cap, logo, key, face, focus });
   }
   if (initial) await yieldFrame();
   const keyLight = new T.DirectionalLight(0xfff6ea, 1.66);
